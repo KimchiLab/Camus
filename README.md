@@ -11,6 +11,7 @@ conda create --name Camus
 conda activate Camus  
 conda install -c conda-forge opencv  
 pip install opencv-contrib-python  
+conda update ffmpeg  
 
 ### Main Script
 Camus.py
