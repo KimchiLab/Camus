@@ -23,8 +23,8 @@ flag_color = False # True=Color, False=black&white/monochrome/grayscale, filesiz
 fps = 20.0 # Frames per second: Should be a float
 
 # Define the codec and then create VideoWriter object
-# fourcc = -1 # to display all available codecs: doesn't always work
-# codec=XVID/DIVX/FMP4 -> container=avi. This is about 1/2 the size of open H264/AVC1, at least with default settings
+# fourcc = -1 # to display all available codecs: only for windows and doesn't always work?
+# codec=XVID/DIVX/FMP4 -> container=avi. This is about 1/2 the size of open H264/AVC1, at least with default settings. Also used by https://github.com/AdaptiveMotorControlLab/Camera_Control/blob/master/camera_control_GUI.py
 fourcc = cv2.VideoWriter_fourcc(*'XVID')
 ext = 'avi'
 # For H264, need to place get the correct openh264-1.8.0-win64.dll version from 
