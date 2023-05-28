@@ -2,8 +2,8 @@
 Camera for homecage recordings of Mus musculus mice
 
 ### Contributors
-Andrew Lu  
-Eyal Kimchi
+Andrew Si-Zu Lu  
+Eyal Y. Kimchi
 
 # Installation
 Tested on Windows 11, using Anaconda  
