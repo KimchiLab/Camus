@@ -1,5 +1,5 @@
 # Camus
-Camera for home recordings of mus musculus mice
+Camera for homecage recordings of Mus musculus mice
 
 ### Contributors:
 Andrew Lu  
