@@ -1,7 +1,7 @@
 # Camus
 Camera for homecage recordings of Mus musculus mice
 
-### Contributors:
+### Contributors
 Andrew Lu  
 Eyal Kimchi
 
