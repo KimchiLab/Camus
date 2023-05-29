@@ -10,13 +10,19 @@ filename = 'test'
 idx_cam = 0 # This will return video from the first webcam on your computer (0 indexed).
 cap = cv2.VideoCapture(idx_cam)
 
-# Identify dimensions of incoming frames
-videoWidth = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-videoHeight = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-# cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-# cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
-print("width: ",videoWidth)
-print("height: ",videoHeight)
+# Identify dimensions of incoming frames: 
+# for ELP-USBFHD05MT : valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
+target_width = 1280
+target_height = 720
+cap.set(cv2.CAP_PROP_FRAME_WIDTH, target_width)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, target_height)
+vid_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+vid_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+print("width: ", vid_width)
+print("height: ", vid_height)
+
+# # Change filename if needed
+# filename = "%dx%d" % (vid_width, vid_height)
 
 # Camera settings
 flag_color = False # True=Color, False=black&white/monochrome/grayscale, filesize only about 5-10% smaller?
@@ -32,7 +38,7 @@ ext = 'avi'
 # And place in the same dir as the .py python script
 # fourcc = cv2.VideoWriter_fourcc(*'H264') # Same output as x264 & avc1
 # ext = 'mp4'
-out = cv2.VideoWriter(filename + "." + ext, fourcc, fps, (videoWidth, videoHeight), flag_color)
+out = cv2.VideoWriter(filename + "." + ext, fourcc, fps, (vid_width, vid_height), flag_color)
 
 # loop runs if capturing has been initialized. 
 while (True):

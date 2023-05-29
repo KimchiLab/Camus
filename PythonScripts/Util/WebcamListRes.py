@@ -14,6 +14,7 @@ table.columns = table.columns.droplevel()
 cap = cv2.VideoCapture(0)
 resolutions = {}
 for index, row in table[["W", "H"]].iterrows():
+    print(index, "/", table.shape[0])
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, row["W"])
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, row["H"])
     width = cap.get(cv2.CAP_PROP_FRAME_WIDTH)
