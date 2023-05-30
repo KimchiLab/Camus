@@ -8,10 +8,13 @@ Created on Sat May 27 08:43:28 2023
 import pandas as pd
 import cv2
 
+idx_cam = 1
+
 url = "https://en.wikipedia.org/wiki/List_of_common_resolutions"
 table = pd.read_html(url)[0]
 table.columns = table.columns.droplevel()
-cap = cv2.VideoCapture(0)
+
+cap = cv2.VideoCapture(idx_cam)
 resolutions = {}
 for index, row in table[["W", "H"]].iterrows():
     print(index, "/", table.shape[0])

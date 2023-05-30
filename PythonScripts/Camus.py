@@ -2,14 +2,20 @@
 # Hardware and software solution for Camera recordings within lab mouse home cages
 
 import cv2
+from datetime import datetime
 
 # Determine filename
 filename = 'test'
 
-# Choose and initialize webcam  
-idx_cam = 0 # This will return video from the first webcam on your computer (0 indexed).
-cap = cv2.VideoCapture(idx_cam)
+# Choose webcam  
+idx_cam = 1 # This will return video from the first webcam on your computer (0 indexed).
 
+# Change filename if needed
+dt = datetime.now()
+filename = "%s_%s_Cam%02d" % (filename, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
+
+# Initialize webcam
+cap = cv2.VideoCapture(idx_cam)
 # Identify dimensions of incoming frames: 
 # for ELP-USBFHD05MT : valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
 target_width = 1280
@@ -20,9 +26,6 @@ vid_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
 vid_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 print("width: ", vid_width)
 print("height: ", vid_height)
-
-# # Change filename if needed
-# filename = "%dx%d" % (vid_width, vid_height)
 
 # Camera settings
 flag_color = False # True=Color, False=black&white/monochrome/grayscale, filesize only about 5-10% smaller?
