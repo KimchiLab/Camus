@@ -8,7 +8,7 @@ from datetime import datetime
 filename = 'test'
 
 # Choose webcam  
-idx_cam = 1 # This will return video from the first webcam on your computer (0 indexed).
+idx_cam = 1 # This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
 
 # Change filename if needed
 dt = datetime.now()
