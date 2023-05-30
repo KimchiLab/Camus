@@ -6,7 +6,7 @@ Andrew Si-Zu Lu
 Eyal Y. Kimchi
 
 # Installation
-Tested on Windows 11, using Anaconda install:  
+Tested on Windows 10 & 11, using Anaconda install:  
 conda create --name Camus  
 conda activate Camus  
 conda install -c conda-forge opencv  
