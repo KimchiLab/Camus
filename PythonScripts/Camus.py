@@ -8,11 +8,11 @@ from datetime import datetime
 filename = 'test'
 
 # Choose webcam  
-idx_cam = 1 # This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
+idx_cam = 0 # This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
 
 # Change filename if needed
 dt = datetime.now()
-filename = "%s_%s_Cam%02d" % (filename, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
+filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
 
 # Initialize webcam
 cap = cv2.VideoCapture(idx_cam)
@@ -24,8 +24,8 @@ cap.set(cv2.CAP_PROP_FRAME_WIDTH, target_width)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, target_height)
 vid_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
 vid_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-print("width: ", vid_width)
-print("height: ", vid_height)
+print(" Width: Target=%4d, Video=%4d" % (target_width, vid_width))
+print("Height: Target=%4d, Video=%4d" % (target_height, vid_height))
 
 # Camera settings
 flag_color = False # True=Color, False=black&white/monochrome/grayscale, filesize only about 5-10% smaller?
@@ -43,10 +43,13 @@ ext = 'avi'
 # ext = 'mp4'
 out = cv2.VideoWriter(filename + "." + ext, fourcc, fps, (vid_width, vid_height), flag_color)
 
+num_frame = 0
+
 # loop runs if capturing has been initialized. 
 while (True):
     # reads frames from a camera, ret checks return at each frame
     ret, frame = cap.read() 
+    num_frame = num_frame + 1
   
     # Convert the frame to grayscale: need to add False flag at end of VideoWriter call above
     if flag_color == False:
@@ -70,3 +73,5 @@ out.release()
 
 # De-allocate any associated memory usage 
 cv2.destroyAllWindows()
+
+print(num_frame)
