@@ -5,10 +5,10 @@ Created on Sat May 27 08:43:28 2023
 @author: ekimc
 """
 
-import pandas as pd
+import pandas as pd # also need to install lxml
 import cv2
 
-idx_cam = 1
+idx_cam = 0
 
 url = "https://en.wikipedia.org/wiki/List_of_common_resolutions"
 table = pd.read_html(url)[0]

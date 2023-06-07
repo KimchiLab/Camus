@@ -20,21 +20,25 @@ print("height: ",videoHeight)
 
 # Camera settings
 flag_color = False # True=Color, False=black&white/monochrome/grayscale, filesize only about 5-10% smaller?
-fps = 20.0 # Frames per second: Should be a float
+target_fps = 20.0 # Frames per second: Should be a float
+fps = cap.get(cv2.CAP_PROP_FPS))
 
 # Define the codec and then create VideoWriter object
 # fourcc = -1 # to display all available codecs: doesn't always work
 # For H264, need to place get the correct openh264-1.8.0-win64.dll version from 
 # https://github.com/cisco/openh264/releases
 # And place in the same dir as the .py python script
-fourcc = cv2.VideoWriter_fourcc(*'avc1') # Same as h264, x264, & avc1 here
-ext = 'mp4'
-out = cv2.VideoWriter(filename + "." + ext, fourcc, fps, (videoWidth, videoHeight), flag_color)
+codec = 'MPJG'
+ext = 'mp4' # MPJG only works with mp4 on Windows? about 10x larger than DIVX/avi
+fourcc = cv2.VideoWriter_fourcc(*codec) # Same as h264, x264, & avc1 here
+out = cv2.VideoWriter(filename + "-" + codec + "." + ext, fourcc, fps_target, (videoWidth, videoHeight), flag_color)
 
 # Alternative codec=XVID -> container=avi
-fourcc = cv2.VideoWriter_fourcc(*'XVID') # DIVX, XVID -> FMP4 video
+#fourcc = cv2.VideoWriter_fourcc(*'XVID') # DIVX, XVID -> FMP4 video
+codec = 'XVID'
 ext = 'avi'
-out2 = cv2.VideoWriter(filename + "." + ext, fourcc, fps, (videoWidth, videoHeight), flag_color)
+fourcc = cv2.VideoWriter_fourcc(*codec) # Same as h264, x264, & avc1 here
+out2 = cv2.VideoWriter(filename + "-" + codec + "." + ext, fourcc, fps, (videoWidth, videoHeight), flag_color)
 
 # loop runs if capturing has been initialized. 
 while (True):
