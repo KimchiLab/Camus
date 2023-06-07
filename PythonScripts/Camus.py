@@ -5,7 +5,8 @@ import cv2
 from datetime import datetime
 
 # Determine filename
-filename = 'test'
+# filename_prefix = 'Test'
+filename_prefix = 'Spinel_Black_Channels2_Pipes2_Mice0_RevPlacePushedIn'
 
 # Choose webcam  
 idx_cam = 0 # This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
