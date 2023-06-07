@@ -8,17 +8,12 @@ idx_cam = 0 # This will return video from the nth webcam on your computer (but 0
 
 # Initialize webcam
 cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW) # Need to use this for windows compatibility in order to change settings correctly
+print("CAP_PROP_FOURCC: '{}'".format(cap.get(cv2.CAP_PROP_FOURCC)))
 
-print("CAP_PROP_FOURCC: '{}'".format(cap.get(cv2.CAP_PROP_FOURCC)))
-cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-print("CAP_PROP_FOURCC: '{}'".format(cap.get(cv2.CAP_PROP_FOURCC)))
-cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"YUY2"))
-print("CAP_PROP_FOURCC: '{}'".format(cap.get(cv2.CAP_PROP_FOURCC)))
-cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-print("CAP_PROP_FOURCC: '{}'".format(cap.get(cv2.CAP_PROP_FOURCC)))
 
 
 # showing values of the properties: https://docs.opencv.org/4.7.0/d4/d15/group__videoio__flags__base.html
+print("CAP_PROP_FOURCC: '{}'".format(cap.get(cv2.CAP_PROP_FOURCC)))
 print("CAP_PROP_POS_MSEC : '{}'".format(cap.get(cv2.CAP_PROP_POS_MSEC)))
 print("CAP_PROP_POS_FRAMES : '{}'".format(cap.get(cv2.CAP_PROP_POS_FRAMES)))
 print("CAP_PROP_POS_AVI_RATIO : '{}'".format(cap.get(cv2.CAP_PROP_POS_AVI_RATIO)))
@@ -36,32 +31,29 @@ print("CAP_PROP_HUE : '{}'".format(cap.get(cv2.CAP_PROP_HUE)))
 print("CAP_PROP_GAIN  : '{}'".format(cap.get(cv2.CAP_PROP_GAIN)))
 print("CAP_PROP_EXPOSURE : '{}'".format(cap.get(cv2.CAP_PROP_EXPOSURE)))
 print("CAP_PROP_CONVERT_RGB : '{}'".format(cap.get(cv2.CAP_PROP_CONVERT_RGB)))
-
 print("CAP_PROP_EXPOSURE : '{}'".format(cap.get(cv2.CAP_PROP_EXPOSURE)))
 print("CAP_PROP_WHITE_BALANCE_BLUE_U : '{}'".format(cap.get(cv2.CAP_PROP_WHITE_BALANCE_BLUE_U)))
 print("CAP_PROP_RECTIFICATION : '{}'".format(cap.get(cv2.CAP_PROP_RECTIFICATION)))
 print("CAP_PROP_MONOCRHOME: '{}'".format(cap.get(cv2.CAP_PROP_MONOCHROME)))
 print("CAP_PROP_SHARPNESS: '{}'".format(cap.get(cv2.CAP_PROP_SHARPNESS)))
-
-
 print("CAP_PROP_AUTO_EXPOSURE : '{}'".format(cap.get(cv2.CAP_PROP_AUTO_EXPOSURE )))
 
 
-ret_val , cap_for_exposure = cap.read()
-time.sleep(2) # Between some set calls?
-cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.75) # Doesn't work to set, even after read
-cap.set(cv2.CAP_PROP_EXPOSURE, -7.0) # Doesn't work to set, even after read
+# ret_val , cap_for_exposure = cap.read()
+# time.sleep(2) # Between some set calls?
+# cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.75) # Doesn't work to set, even after read
+# cap.set(cv2.CAP_PROP_EXPOSURE, -7.0) # Doesn't work to set, even after read
 
-time.sleep(2) # Between some set calls?
-cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 3) # auto mode
-time.sleep(2) # Between some set calls?
-cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1) # manual mode
-time.sleep(2) # Between some set calls?
-cap.set(cv2.CAP_PROP_EXPOSURE, -7.0)
+# time.sleep(2) # Between some set calls?
+# cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 3) # auto mode
+# time.sleep(2) # Between some set calls?
+# cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1) # manual mode
+# time.sleep(2) # Between some set calls?
+# cap.set(cv2.CAP_PROP_EXPOSURE, -7.0)
 
-time.sleep(2) # Between some set calls?
-print("CAP_PROP_AUTO_EXPOSURE : '{}'".format(cap.get(cv2.CAP_PROP_AUTO_EXPOSURE)))
-print("CAP_PROP_EXPOSURE : '{}'".format(cap.get(cv2.CAP_PROP_EXPOSURE)))
+# time.sleep(2) # Between some set calls?
+# print("CAP_PROP_AUTO_EXPOSURE : '{}'".format(cap.get(cv2.CAP_PROP_AUTO_EXPOSURE)))
+# print("CAP_PROP_EXPOSURE : '{}'".format(cap.get(cv2.CAP_PROP_EXPOSURE)))
 
 
 
