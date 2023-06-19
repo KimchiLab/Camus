@@ -24,7 +24,7 @@ cap_brightness = 20.0 # Min -64.0, Max 64.0, default 0.0
 cap_contrast = 32.0 # Min 0.0, Max 64.0, default 32.0
 cap_sharpness = 2.0 # Min 0.0, Max 6.0, default 2.0
 cap_gamma = 100.0 # Range 72.0 to 500.0, Default 100.0
-cap_exposure = -7.0 # Range -1.0 to -13.0; Default -6.0
+cap_exposure = -8.0 # Range -1.0 to -13.0; Default -6.0
 cap_gain = 0.0 # Range 0.0 to 100.0; Default 0.0
 cap_backlight = 1.0 # Range 0.0 to 2.0; Default 1.0
 cap_codec = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last after all other settings. Does not support 1280x720 full field of view?!
@@ -38,7 +38,6 @@ cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW) # Need to use this for windows co
 cap.set(cv2.CAP_PROP_FPS, cap_fps)
 cap.set(cv2.CAP_PROP_BRIGHTNESS, cap_brightness)
 cap.set(cv2.CAP_PROP_CONTRAST, cap_contrast)
-
 cap.set(cv2.CAP_PROP_SHARPNESS, cap_sharpness)
 cap.set(cv2.CAP_PROP_GAMMA, cap_gamma)
 cap.set(cv2.CAP_PROP_EXPOSURE, cap_exposure)
