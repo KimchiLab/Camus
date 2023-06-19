@@ -14,8 +14,7 @@ pip install opencv-contrib-python
 conda update ffmpeg  
 
 ### For some utility functions
-pip install pandas  
-pip install lxml  
+pip install pandas lxml  
 
 ### Main Script
 Camus.py
