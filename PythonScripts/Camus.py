@@ -6,7 +6,7 @@ from datetime import datetime
 import time
 
 # Determine filename
-filename_prefix = 'Spinel_Black_Channels2_Pipes2_Mice0_RevPlacePushedIn'
+filename_prefix = 'LightTest_IR_On'
 
 # Choose webcam  
 idx_cam = 0 # This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
@@ -17,17 +17,17 @@ filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx
 
 # Camera settings
 # for ELP-USBFHD05MT : valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
-cap_width = 1280
-cap_height = 720
+cap_width = 1920
+cap_height = 1080
 cap_fps = 30.0 # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
-cap_brightness = 0.0 # Min -64.0, Max 64.0, default 0.0
+cap_brightness = 20.0 # Min -64.0, Max 64.0, default 0.0
 cap_contrast = 32.0 # Min 0.0, Max 64.0, default 32.0
 cap_sharpness = 2.0 # Min 0.0, Max 6.0, default 2.0
 cap_gamma = 100.0 # Range 72.0 to 500.0, Default 100.0
-cap_exposure = -6.0 # Range -1.0 to -13.0; Default -6.0
+cap_exposure = -8 # Range -1.0 to -13.0; Default -6.0
 cap_gain = 0.0 # Range 0.0 to 100.0; Default 0.0
 cap_backlight = 1.0 # Range 0.0 to 2.0; Default 1.0
-cap_codec = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last after all other settings?
+cap_codec = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last after all other settings. Does not support 1280x720 full field of view?!
 # Not needed or supported:
 # cap_saturation = 60.0 # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
 # cap_hue = 0.0 # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
@@ -35,8 +35,6 @@ cap_codec = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster
 
 # Initialize webcam
 cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW) # Need to use this for windows compatibility in order to change settings correctly
-cap.set(cv2.CAP_PROP_FRAME_WIDTH, cap_width)
-cap.set(cv2.CAP_PROP_FRAME_HEIGHT, cap_height)
 cap.set(cv2.CAP_PROP_FPS, cap_fps)
 cap.set(cv2.CAP_PROP_BRIGHTNESS, cap_brightness)
 cap.set(cv2.CAP_PROP_CONTRAST, cap_contrast)
@@ -45,11 +43,16 @@ cap.set(cv2.CAP_PROP_GAMMA, cap_gamma)
 cap.set(cv2.CAP_PROP_EXPOSURE, cap_exposure)
 cap.set(cv2.CAP_PROP_GAIN, cap_gain)
 cap.set(cv2.CAP_PROP_BACKLIGHT, cap_backlight)
+cap.set(cv2.CAP_PROP_FRAME_WIDTH, cap_width)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, cap_height)
 cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*cap_codec)) 
 
 
 # Video settings, not set by camera settings
 vid_color = False # True=Color, False=black&white/monochrome/grayscale, filesize only about 5-10% smaller?
+scale = 3;
+vid_width = int(cap_width/scale)
+vid_height = int(cap_height/scale)
 # Video Settings: Define the outpt codec and then create VideoWriter object
 # fourcc = -1 # to display all available codecs: only for windows and doesn't always work?
 # codec=XVID/DIVX/FMP4 -> container=avi. This is about 1/2 the size of open H264/AVC1, at least with default settings. Also used by https://github.com/AdaptiveMotorControlLab/Camera_Control/blob/master/camera_control_GUI.py
@@ -61,7 +64,7 @@ vid_ext = 'avi'
 # fourcc = cv2.VideoWriter_fourcc(*'H264') # Same output as x264 & avc1
 # vid_ext = 'mp4'
 fourcc = cv2.VideoWriter_fourcc(*vid_codec) # Same output as x264 & avc1
-out = cv2.VideoWriter(filename + "." + vid_ext, fourcc, cap_fps, (cap_width, cap_height), vid_color)
+out = cv2.VideoWriter(filename + "." + vid_ext, fourcc, cap_fps, (vid_width, vid_height), vid_color)
 
 # Start counters (frames & time)
 num_frame = 0
@@ -79,6 +82,8 @@ print("cap_exposure: Target= %.1f, Set= %.1f" % (cap_exposure, cap.get(cv2.CAP_P
 print("cap_gain: Target= %.1f, Set= %.1f" % (cap_gain, cap.get(cv2.CAP_PROP_GAIN)))
 print("cap_backlight: Target= %.1f, Set= %.1f" % (cap_backlight, cap.get(cv2.CAP_PROP_BACKLIGHT)))
 print("codec: Target= %.1f, Set= %.1f" % (cv2.VideoWriter_fourcc(*cap_codec), cap.get(cv2.CAP_PROP_FOURCC)))
+# print("Vid width: Target= %.1f, Set= %.1f" % (vid_width, out.get(cv2.CAP_PROP_FRAME_WIDTH)))
+# print("Vid height: Target= %.1f, Set= %.1f" % (vid_height, out.get(cv2.CAP_PROP_FRAME_HEIGHT)))
 
 
 # LOOP runs if capturing has been initialized. 
@@ -92,6 +97,9 @@ while (True):
     if vid_color == False:
         frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
       
+    # Resize frame (if needed?)
+    frame = cv2.resize(frame, (vid_width, vid_height))
+      
     # output the frame after converting if necessary
     out.write(frame) 
     
@@ -103,7 +111,6 @@ while (True):
         break
   
 # Display number of frames collected & fps
-print("CAP_PROP_FOURCC: '{}'".format(cap.get(cv2.CAP_PROP_FOURCC)))
 ts_end = time.perf_counter()
 dur = ts_end - ts_start
 print(num_frame)
