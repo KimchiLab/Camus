@@ -15,7 +15,7 @@ idx_cam = 0 # This will return video from the nth webcam on your computer (but 0
 dt = datetime.now()
 filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
 
-# Camera settings
+# Camera settings: save these as 
 # for ELP-USBFHD05MT : valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
 cap_width = 1920
 cap_height = 1080
@@ -24,7 +24,7 @@ cap_brightness = 20.0 # Min -64.0, Max 64.0, default 0.0
 cap_contrast = 32.0 # Min 0.0, Max 64.0, default 32.0
 cap_sharpness = 2.0 # Min 0.0, Max 6.0, default 2.0
 cap_gamma = 100.0 # Range 72.0 to 500.0, Default 100.0
-cap_exposure = -8.0 # Range -1.0 to -13.0; Default -6.0
+cap_exposure = -8.0 # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
 cap_gain = 0.0 # Range 0.0 to 100.0; Default 0.0
 cap_backlight = 1.0 # Range 0.0 to 2.0; Default 1.0
 cap_codec = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last after all other settings. Does not support 1280x720 full field of view?!
@@ -66,6 +66,13 @@ vid_ext = 'avi'
 fourcc = cv2.VideoWriter_fourcc(*vid_codec) # Same output as x264 & avc1
 out = cv2.VideoWriter(filename + "." + vid_ext, fourcc, cap_fps, (vid_width, vid_height), vid_color)
 
+# Frame time text file output
+file_csv = open(filename + ".csv", "w")
+# To convert to a datetime number, can use the following formula in excel for cell C1:
+# =VALUE(CONCAT(LEFT(B1,4),"/",MID(B1,5,2),"/",MID(B1,7,2)," ", MID(B1,10,2),":", MID(B1,12,2),":", MID(B1,14,9)))
+# This number is in the units of days, to convert to seconds in cell D1:
+# =24*60*60*C1
+
 # Start counters (frames & time)
 num_frame = 0
 ts_start = time.perf_counter()
@@ -103,18 +110,21 @@ while (True):
     # output the frame after converting if necessary
     out.write(frame) 
     
+    # output current frame count/timestamp info
+    file_csv.write("%d,%s\n" % (num_frame, datetime.now().strftime("%Y%m%d-%H%M%S.%f")))
+    
     # The frame is shown in the window 
     cv2.imshow(filename, frame)
       
     # Wait for 'q' key to stop the program 
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
-  
+
 # Display number of frames collected & fps
 ts_end = time.perf_counter()
 dur = ts_end - ts_start
-print(num_frame)
-print(dur)
+print("num frames: ", num_frame)
+print("duration (sec): ", dur)
 print("fps actual: ", (num_frame / dur))
 
 # Close the window / Release webcam
@@ -122,6 +132,9 @@ cap.release()
   
 # After we release our webcam, we also release the output
 out.release() 
+
+# Close csv file
+file_csv.close()    
 
 # De-allocate any associated memory usage 
 cv2.destroyAllWindows()
