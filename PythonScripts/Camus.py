@@ -15,7 +15,7 @@ idx_cam = 0 # This will return video from the nth webcam on your computer (but 0
 dt = datetime.now()
 filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
 
-# Camera settings: save these as 
+# Camera settings: store/compare using dictionary vs. eval?
 # for ELP-USBFHD05MT : valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
 cap_width = 1920
 cap_height = 1080
@@ -32,6 +32,7 @@ cap_codec = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster
 # cap_saturation = 60.0 # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
 # cap_hue = 0.0 # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
 # cap_white_balance = # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
+
 
 # Initialize webcam
 cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW) # Need to use this for windows compatibility in order to change settings correctly
