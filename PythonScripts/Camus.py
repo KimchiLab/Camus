@@ -67,7 +67,7 @@ vid_ext = 'avi'
 fourcc = cv2.VideoWriter_fourcc(*vid_codec) # Same output as x264 & avc1
 out = cv2.VideoWriter(filename + "." + vid_ext, fourcc, cap_fps, (vid_width, vid_height), vid_color)
 
-# Frame time text file output
+# Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is unlikely unprecise for a webcam regardless)
 file_csv = open(filename + ".csv", "w")
 # To convert to a datetime number, can use the following formula in excel for cell C1:
 # =VALUE(CONCAT(LEFT(B1,4),"/",MID(B1,5,2),"/",MID(B1,7,2)," ", MID(B1,10,2),":", MID(B1,12,2),":", MID(B1,14,9)))
