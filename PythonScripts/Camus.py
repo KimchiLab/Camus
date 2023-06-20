@@ -20,14 +20,15 @@ filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx
 cap_width = 1920
 cap_height = 1080
 cap_fps = 30.0 # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
+cap_sharpness = 2.0 # Min 0.0, Max 6.0, default 2.0
+cap_codec = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last after all other settings. Does not support 1280x720 full field of view?!
+# Settings to change for brightness adjustments
 cap_brightness = 20.0 # Min -64.0, Max 64.0, default 0.0
 cap_contrast = 32.0 # Min 0.0, Max 64.0, default 32.0
-cap_sharpness = 2.0 # Min 0.0, Max 6.0, default 2.0
 cap_gamma = 100.0 # Range 72.0 to 500.0, Default 100.0
 cap_exposure = -8.0 # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
 cap_gain = 0.0 # Range 0.0 to 100.0; Default 0.0
 cap_backlight = 1.0 # Range 0.0 to 2.0; Default 1.0
-cap_codec = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last after all other settings. Does not support 1280x720 full field of view?!
 # Not needed or supported:
 # cap_saturation = 60.0 # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
 # cap_hue = 0.0 # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
