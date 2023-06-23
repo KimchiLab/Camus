@@ -1,19 +1,16 @@
 # Camus
 # Hardware and software solution for Camera recordings within lab mouse home cages
+# This will save in the current working directory, make sure you are in the right one
 
 import cv2
 from datetime import datetime
 import time
 
-# Determine filename
+# Set Filename
 filename_prefix = 'Test'
 
 # Choose webcam  
 idx_cam = 0 # This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
-
-# Change filename if needed
-dt = datetime.now()
-filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
 
 # Camera settings: store/compare using dictionary vs. eval?
 # for ELP-USBFHD05MT : valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
@@ -23,10 +20,10 @@ cap_fps = 30.0 # Frames per second: Should be a float. Setting to 30.0 requires 
 cap_sharpness = 2.0 # Min 0.0, Max 6.0, default 2.0
 cap_codec = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last after all other settings. Does not support 1280x720 full field of view?!
 # Settings to change for brightness adjustments
+cap_exposure = -8.0 # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
 cap_brightness = 20.0 # Min -64.0, Max 64.0, default 0.0
 cap_contrast = 32.0 # Min 0.0, Max 64.0, default 32.0
 cap_gamma = 100.0 # Range 72.0 to 500.0, Default 100.0
-cap_exposure = -8.0 # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
 cap_gain = 0.0 # Range 0.0 to 100.0; Default 0.0
 cap_backlight = 1.0 # Range 0.0 to 2.0; Default 1.0
 # Not needed or supported:
@@ -34,6 +31,9 @@ cap_backlight = 1.0 # Range 0.0 to 2.0; Default 1.0
 # cap_hue = 0.0 # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
 # cap_white_balance = # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
 
+# Change filename if needed
+dt = datetime.now()
+filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
 
 # Initialize webcam
 cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW) # Need to use this for windows compatibility in order to change settings correctly
@@ -48,7 +48,6 @@ cap.set(cv2.CAP_PROP_BACKLIGHT, cap_backlight)
 cap.set(cv2.CAP_PROP_FRAME_WIDTH, cap_width)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, cap_height)
 cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*cap_codec)) 
-
 
 # Video settings, not set by camera settings
 vid_color = False # True=Color, False=black&white/monochrome/grayscale, filesize only about 5-10% smaller?
