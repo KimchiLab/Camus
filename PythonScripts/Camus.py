@@ -101,6 +101,9 @@ while (True):
     if ret == True:
         num_frame = num_frame + 1
   
+    # output current frame count/timestamp info (nearest to when obtained)
+    file_csv.write("%d,%s\n" % (num_frame, datetime.now().strftime("%Y%m%d-%H%M%S.%f")))
+    
     # Convert the frame to grayscale: need to add False flag at end of VideoWriter call above
     if vid_color == False:
         frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -111,13 +114,10 @@ while (True):
     # output the frame after converting if necessary
     out.write(frame) 
     
-    # output current frame count/timestamp info
-    file_csv.write("%d,%s\n" % (num_frame, datetime.now().strftime("%Y%m%d-%H%M%S.%f")))
-    
-    # The frame is shown in the window 
+    # Show frame in window 
     cv2.imshow(filename, frame)
       
-    # Wait for 'q' key to stop the program 
+    # Quick wait/check for 'q' key to stop the program 
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
 
