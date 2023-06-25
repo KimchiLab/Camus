@@ -13,7 +13,7 @@ filename_prefix = 'Test'
 idx_cam = 0 # This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
 
 # Camera settings: store/compare using dictionary vs. eval?
-# for ELP-USBFHD05MT : valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
+# for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
 cap_width = 1920
 cap_height = 1080
 cap_fps = 30.0 # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps

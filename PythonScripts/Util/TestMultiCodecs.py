@@ -21,7 +21,7 @@ print("height: ",videoHeight)
 # Camera settings
 flag_color = False # True=Color, False=black&white/monochrome/grayscale, filesize only about 5-10% smaller?
 target_fps = 20.0 # Frames per second: Should be a float
-fps = cap.get(cv2.CAP_PROP_FPS))
+fps = cap.get(cv2.CAP_PROP_FPS)
 
 # Define the codec and then create VideoWriter object
 # fourcc = -1 # to display all available codecs: doesn't always work

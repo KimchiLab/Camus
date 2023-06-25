@@ -8,7 +8,7 @@ Created on Sat May 27 14:31:48 2023
 import cv2
 from pprint import pprint
 
-def is_fourcc_available(codec):
+def is_fourcc_available(codec): # Video writing codecs
     try:
         fourcc = cv2.VideoWriter_fourcc(*codec)
         temp_video = cv2.VideoWriter('temp.mkv', fourcc, 30, (640, 480), isColor=True)
