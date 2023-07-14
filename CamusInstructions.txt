@@ -1,0 +1,10 @@
+Run Anaconda Powershell from Desktop
+conda activate Camus
+[Will change to Camus environment]
+Go to the python script directory
+cd C:\GitHub\Camus\PythonScripts
+python Camus.py
+OR
+python Camus1.py
+python Camus2.py
+python Camus3.py
