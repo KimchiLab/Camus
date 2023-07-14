@@ -1,16 +1,26 @@
 # Camus
 # Hardware and software solution for Camera recordings within lab mouse home cages
-# This will save in the current working directory, make sure you are in the right one
+# This will save in a sub folder Movies in the current working directory, make sure you are in the right one
 
 import cv2
 from datetime import datetime
 import time
+import os.path
+
+# Choose webcam: This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
+str_cam = input("Enter the camera index: ")
+if str_cam == "":
+    idx_cam = 0
+else:
+    idx_cam = int(str_cam) # integer input
+print("Using camera index = %d" % (idx_cam))
 
 # Set Filename
-filename_prefix = 'Test+twoLEDplates+mice'
+filename_prefix = input("Enter the filename prefix: ")
+if filename_prefix == "":
+    filename_prefix = "Test"
+print("Using filename prefix = %s" % (filename_prefix))
 
-# Choose webcam  
-idx_cam = 0 # This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
 
 # Camera settings: store/compare using dictionary vs. eval?
 # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
@@ -34,6 +44,12 @@ cap_backlight = 1.0 # Range 0.0 to 2.0; Default 1.0
 # Change filename if needed
 dt = datetime.now()
 filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
+save_path = 'Movies/'
+if not os.path.exists(save_path):
+    save_path = ''
+
+# Make sure path exists?
+path_filename = os.path.join(save_path, filename)
 
 # Initialize webcam
 cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW) # Need to use this for windows compatibility in order to change settings correctly
@@ -65,10 +81,10 @@ vid_ext = 'avi'
 # fourcc = cv2.VideoWriter_fourcc(*'H264') # Same output as x264 & avc1
 # vid_ext = 'mp4'
 fourcc = cv2.VideoWriter_fourcc(*vid_codec) # Same output as x264 & avc1
-out = cv2.VideoWriter(filename + "." + vid_ext, fourcc, cap_fps, (vid_width, vid_height), vid_color)
+out = cv2.VideoWriter(path_filename + "." + vid_ext, fourcc, cap_fps, (vid_width, vid_height), vid_color)
 
 # Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is unlikely unprecise for a webcam regardless)
-file_csv = open(filename + ".csv", "w")
+file_csv = open(path_filename + ".csv", "w")
 # To convert to a datetime number, can use the following formula in excel for cell C1:
 # =VALUE(CONCAT(LEFT(B1,4),"/",MID(B1,5,2),"/",MID(B1,7,2)," ", MID(B1,10,2),":", MID(B1,12,2),":", MID(B1,14,9)))
 # This number is in the units of days, to convert to seconds in cell D1:
