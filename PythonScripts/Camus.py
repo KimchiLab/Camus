@@ -45,10 +45,8 @@ cap_backlight = 1.0 # Range 0.0 to 2.0; Default 1.0
 dt = datetime.now()
 filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
 save_path = 'Movies/'
-if not os.path.exists(save_path):
+if not os.path.exists(save_path): # Make sure path exists
     save_path = ''
-
-# Make sure path exists?
 path_filename = os.path.join(save_path, filename)
 
 # Initialize webcam
