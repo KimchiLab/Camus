@@ -4,7 +4,5 @@ conda activate Camus
 Go to the python script directory
 cd C:\GitHub\Camus\PythonScripts
 python Camus.py
-OR
-python Camus1.py
-python Camus2.py
-python Camus3.py
+This will prompt you to enter the camera index (default = 0) and filename (default = "Test")
+Files will be saved to the movies subfolder if it exists
