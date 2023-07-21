@@ -8,17 +8,19 @@ import time
 import os.path
 
 # Choose webcam: This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
-str_cam = input("Enter the camera index: ")
+idx_default = 0
+str_cam = input("Enter the camera index (default=%d): " % (idx_default))
 if str_cam == "":
-    idx_cam = 0
+    idx_cam = idx_default
 else:
     idx_cam = int(str_cam) # integer input
 print("Using camera index = %d" % (idx_cam))
 
 # Set Filename
-filename_prefix = input("Enter the filename prefix: ")
+filename_default = "Test"
+filename_prefix = input("Enter the filename prefix (default=%s): " % (filename_default))
 if filename_prefix == "":
-    filename_prefix = "Test"
+    filename_prefix = filename_default
 print("Using filename prefix = %s" % (filename_prefix))
 
 
@@ -50,7 +52,7 @@ if not os.path.exists(save_path): # Make sure path exists
 path_filename = os.path.join(save_path, filename)
 
 # Initialize webcam
-cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW) # Need to use this for windows compatibility in order to change settings correctly
+cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW) # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
 cap.set(cv2.CAP_PROP_FPS, cap_fps)
 cap.set(cv2.CAP_PROP_BRIGHTNESS, cap_brightness)
 cap.set(cv2.CAP_PROP_CONTRAST, cap_contrast)
