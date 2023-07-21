@@ -7,6 +7,13 @@ from datetime import datetime
 import time
 import os.path
 
+# Set Filename/Participant name
+filename_default = "Test"
+filename_prefix = input("Enter the filename prefix (default=%s): " % (filename_default))
+if filename_prefix == "":
+    filename_prefix = filename_default
+print("Using filename prefix = %s" % (filename_prefix))
+
 # Choose webcam: This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
 idx_default = 0
 str_cam = input("Enter the camera index (default=%d): " % (idx_default))
@@ -15,14 +22,6 @@ if str_cam == "":
 else:
     idx_cam = int(str_cam) # integer input
 print("Using camera index = %d" % (idx_cam))
-
-# Set Filename
-filename_default = "Test"
-filename_prefix = input("Enter the filename prefix (default=%s): " % (filename_default))
-if filename_prefix == "":
-    filename_prefix = filename_default
-print("Using filename prefix = %s" % (filename_prefix))
-
 
 # Camera settings: store/compare using dictionary vs. eval?
 # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
@@ -53,6 +52,7 @@ path_filename = os.path.join(save_path, filename)
 
 # Initialize webcam
 cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW) # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
+assert cap.isOpened(), "Could not open camera index %d" % (idx_cam) # Ensure capture index device has been opened
 cap.set(cv2.CAP_PROP_FPS, cap_fps)
 cap.set(cv2.CAP_PROP_BRIGHTNESS, cap_brightness)
 cap.set(cv2.CAP_PROP_CONTRAST, cap_contrast)
