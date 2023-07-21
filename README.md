@@ -12,7 +12,6 @@ conda activate Camus
 conda install -c conda-forge opencv  
 pip install opencv-contrib-python  
 conda update ffmpeg  
-pip install pygrabber==0.1
 
 ### For some utility functions
 pip install pandas lxml  
