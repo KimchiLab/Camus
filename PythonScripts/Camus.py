@@ -5,7 +5,13 @@
 import cv2
 from datetime import datetime
 import time
+import platform # To check windwos specific settings
 import os.path
+
+# Check platform/OS
+current_platform = platform.system()
+target_platform = "Windows"
+assert current_platform == target_platform, "Only %s platform currently supported, not %s" % (target_platform, current_platform)
 
 # Set Filename/Participant name
 filename_default = "Test"
