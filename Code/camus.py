@@ -1,6 +1,6 @@
 # Camus: Cameras for Mus musculus
 # Hardware and software solution for Camera recordings within lab mouse home cages
-# This will save in a sub folder Movies in the current working directory, make sure you are in the right one
+# This will save in a sub folder Data in the current working directory, make sure you are in the right one
 
 import cv2 # OpenCV
 from datetime import datetime
@@ -56,7 +56,7 @@ def main():
     # Change filename if needed
     dt = datetime.now()
     filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
-    save_path = 'Movies/'
+    save_path = 'Data/'
     if not os.path.exists(save_path): # Make sure path exists
         save_path = ''
     path_filename = os.path.join(save_path, filename)
