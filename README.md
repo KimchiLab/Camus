@@ -2,8 +2,9 @@
 Camera for homecage recordings of Mus musculus mice
 
 ### Contributors
+Eyal Y. Kimchi  
 Andrew Si-Zu Lu  
-Eyal Y. Kimchi
+Nicholas Angulo  
 
 This package also makes use of modifications of the pygrabber python package, released under the MIT license at https://github.com/bunkahle/pygrabber  
 
@@ -15,19 +16,17 @@ conda activate Camus
 conda install -c conda-forge opencv  
 pip install opencv-contrib-python  
 conda update ffmpeg  
-
-### For some utility functions
 pip install pandas lxml comtypes 
 
 ### Main Script
-camus.py
+Code\camus.py
 
 ### To Run 
 Run Anaconda Powershell from Desktop  
 conda activate Camus  
 [Will change to Camus environment]  
 Go to the python script directory  
-cd C:\GitHub\Camus\PythonScripts  
+cd C:\GitHub\Camus\Code
 python camus.py  
 This will prompt you to enter the filename (default = "Test") and camera index (default = 0)  
 Files will be saved to the movies subfolder if it exists  
