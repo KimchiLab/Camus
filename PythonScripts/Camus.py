@@ -1,15 +1,15 @@
-# Camus
+# Camus: Cameras for Mus musculus
 # Hardware and software solution for Camera recordings within lab mouse home cages
 # This will save in a sub folder Movies in the current working directory, make sure you are in the right one
 
-import cv2
+import cv2 # OpenCV
 from datetime import datetime
 import time
 import platform # To check windwos specific settings
-import os.path
-from pygrabber.dshow_graph import FilterGraph
-import re
-import pandas as pd
+import os.path # To navigate paths within the OS
+import re # Regular Expressions
+import pandas as pd # To load csv files using pandas
+from pygrabber.dshow_graph import FilterGraph # To get Windows DevicePath info for each camera
 
 def main():
     # Check platform/OS
@@ -33,7 +33,6 @@ def main():
         idx_cam = int(str_cam) # integer input
     print("Using camera index = %d" % (idx_cam))
     idx_cam = CamusIndex()
-    
     
     # Camera settings: store/compare using dictionary vs. eval?
     # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
