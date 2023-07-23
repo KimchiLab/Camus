@@ -20,7 +20,7 @@ conda update ffmpeg
 pip install pandas lxml comtypes 
 
 ### Main Script
-Camus.py
+camus.py
 
 ### To Run 
 Run Anaconda Powershell from Desktop  
@@ -28,11 +28,12 @@ conda activate Camus
 [Will change to Camus environment]  
 Go to the python script directory  
 cd C:\GitHub\Camus\PythonScripts  
-python Camus.py  
+python camus.py  
 This will prompt you to enter the filename (default = "Test") and camera index (default = 0)  
 Files will be saved to the movies subfolder if it exists  
 
 ### Single command line run
 Or to do this all in one line:  
-%windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat Camus && python Camus.py"  
-This is stored in Camus\PythonScripts\Camus.bat  
+%windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat Camus && python camus.py"  
+This is stored in Camus\PythonScripts\camus.bat  
+
