@@ -155,10 +155,10 @@ for prop in cap_set:
     temp_prop = 'CAP_PROP_' + prop.upper()
     ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
     if not ret:
-        print("Could not set %s correctly" % (prop))
+        print("Could not adjust camera/capture setting for %s" % (prop))
 ret = cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*cap_codec)) 
 if not ret:
-    print("Could not set codec correctly")
+    print("Could not adjust camera/capture setting for codec")
 
 # Video settings for saving, not set by camera settings
 vid_color = False # True=Color, False=black&white/monochrome/grayscale, filesize only about 5-10% smaller?
@@ -188,10 +188,14 @@ file_csv = open(path_filename + ".csv", "w")
 # Check camera settings applied as expected just before running recording loop
 for prop in cap_set:
     temp_prop = 'CAP_PROP_' + prop.upper()
-    print("%s: Target= %.1f, Set= %.1f" % (prop, cap_set[prop], cap.get(getattr(cv2, temp_prop))))
-print("codec: Target= %.1f, Set= %.1f" % (cv2.VideoWriter_fourcc(*cap_codec), cap.get(cv2.CAP_PROP_FOURCC)))
-print("Vid width: Target= %.1f, Set= %.1f" % (vid_width, out.get(cv2.CAP_PROP_FRAME_WIDTH)))
-print("Vid height: Target= %.1f, Set= %.1f" % (vid_height, out.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+    if cap_set[prop] != cap.get(getattr(cv2, temp_prop)):
+        print("%s: Target= %.1f, Set= %.1f" % (prop, cap_set[prop], cap.get(getattr(cv2, temp_prop))))
+if cv2.VideoWriter_fourcc(*cap_codec) != cap.get(cv2.CAP_PROP_FOURCC):
+    print("codec: Target= %.1f, Set= %.1f" % (cv2.VideoWriter_fourcc(*cap_codec), cap.get(cv2.CAP_PROP_FOURCC)))
+if vid_width != out.get(cv2.CAP_PROP_FRAME_WIDTH):
+    print("Vid width: Target= %.1f, Set= %.1f" % (vid_width, out.get(cv2.CAP_PROP_FRAME_WIDTH)))
+if vid_height != out.get(cv2.CAP_PROP_FRAME_HEIGHT):
+    print("Vid height: Target= %.1f, Set= %.1f" % (vid_height, out.get(cv2.CAP_PROP_FRAME_HEIGHT)))
 
 # Start counters (frames & time)
 num_frame = 0
