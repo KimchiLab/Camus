@@ -36,3 +36,13 @@ Or to do this all in one line:
 %windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat Camus && python camus.py"  
 This is stored in Camus\PythonScripts\camus.bat  
 
+### Camera ID Tracking
+OpenCV in python does not track the same camera consistently. When cameras are unplugged and replugged, the camera indexes can change, sometimes unpredictably. To keep camera identification somewhat consistent or systematic, we use Windows DevicePath assignments for each camera. This can be found using device manager.  
+
+To find a DevicePath for a specific camera and a specific USB port:  
+Plug in a specific camera to a specific USB port, ideally an independent one.  
+Go to Device Mananger (either run devmgmt.msc OR click Windows key -> start searching for Device Manager, and select it)  
+Expand the camera section and Right click on the new camera and select properties  
+Click on the details tab, and under property, select Device instance path  
+Right click and copy this value 
+Paste the value to a CamusInfo.csv file   
