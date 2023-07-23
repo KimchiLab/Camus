@@ -100,7 +100,7 @@ def get_camera_index():
 
 
 # __________________________________________________________________________
-# ### Start main function in script form
+# ### Start main function in script form for debugging
 # Check platform/OS
 current_platform = platform.system()
 target_platform = "Windows"
@@ -159,9 +159,9 @@ if not ret:
 for prop in cap_set:
     temp_prop = 'CAP_PROP_' + prop.upper()
     if cap_set[prop] != cap.get(getattr(cv2, temp_prop)):
-        print("%s: Target= %.1f, Set= %.1f" % (prop, cap_set[prop], cap.get(getattr(cv2, temp_prop))))
+        print("FYI: %s: Target= %.1f, Set= %.1f" % (prop, cap_set[prop], cap.get(getattr(cv2, temp_prop))))
 if cv2.VideoWriter_fourcc(*cap_codec) != cap.get(cv2.CAP_PROP_FOURCC):
-    print("codec: Target= %.1f, Set= %.1f" % (cv2.VideoWriter_fourcc(*cap_codec), cap.get(cv2.CAP_PROP_FOURCC)))
+    print("FYI: codec: Target= %.1f, Set= %.1f" % (cv2.VideoWriter_fourcc(*cap_codec), cap.get(cv2.CAP_PROP_FOURCC)))
 
 
 # Video settings for saving, not set by camera settings
