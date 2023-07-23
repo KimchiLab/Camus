@@ -105,10 +105,13 @@ def get_camera_index():
 current_platform = platform.system()
 target_platform = "Windows"
 assert current_platform == target_platform, "Only %s platform currently supported, not %s" % (target_platform, current_platform)
+save_path = 'Data/'
+if not os.path.exists(save_path): # Make sure path exists
+    save_path = ''
 
 # Set Filename/Participant name
 filename_default = "Test"
-filename_prefix = input("Enter the filename prefix (default=%s): " % (filename_default))
+filename_prefix = input("Enter the filename prefix, typically the participant ID (default=%s): " % (filename_default))
 if filename_prefix == "":
     filename_prefix = filename_default
 print("Using filename prefix = %s\n" % (filename_prefix))
@@ -116,14 +119,6 @@ print("Using filename prefix = %s\n" % (filename_prefix))
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
 idx_cam = get_camera_index()
 assert idx_cam >= 0, "No valid camera chosen, check active valid camera and info file, quitting"
-
-# Format filename
-dt = datetime.now()
-filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
-save_path = 'Data/'
-if not os.path.exists(save_path): # Make sure path exists
-    save_path = ''
-path_filename = os.path.join(save_path, filename)
 
 # Camera/Capture settings: 
 # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
@@ -160,6 +155,15 @@ ret = cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*cap_codec))
 if not ret:
     print("Could not adjust camera/capture setting for codec")
 
+# Check camera settings applied as expected
+for prop in cap_set:
+    temp_prop = 'CAP_PROP_' + prop.upper()
+    if cap_set[prop] != cap.get(getattr(cv2, temp_prop)):
+        print("%s: Target= %.1f, Set= %.1f" % (prop, cap_set[prop], cap.get(getattr(cv2, temp_prop))))
+if cv2.VideoWriter_fourcc(*cap_codec) != cap.get(cv2.CAP_PROP_FOURCC):
+    print("codec: Target= %.1f, Set= %.1f" % (cv2.VideoWriter_fourcc(*cap_codec), cap.get(cv2.CAP_PROP_FOURCC)))
+
+
 # Video settings for saving, not set by camera settings
 vid_color = False # True=Color, False=black&white/monochrome/grayscale, filesize only about 5-10% smaller?
 scale = 3; # How much smaller to make the image, e.g. 3=1/3 of original size
@@ -176,32 +180,26 @@ vid_ext = 'avi'
 # fourcc = cv2.VideoWriter_fourcc(*'H264') # Same output as x264 & avc1
 # vid_ext = 'mp4'
 fourcc = cv2.VideoWriter_fourcc(*vid_codec) # Same output as x264 & avc1
-out = cv2.VideoWriter(path_filename + "." + vid_ext, fourcc, cap_set["fps"], (vid_width, vid_height), vid_color)
 
+
+print("Starting recording...")
+# Format filenames
+dt = datetime.now()
+filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
+path_filename = os.path.join(save_path, filename)
+
+# Open save files: video out + csv
+out = cv2.VideoWriter(path_filename + "." + vid_ext, fourcc, cap_set["fps"], (vid_width, vid_height), vid_color)
 # Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is likely not precise for a webcam regardless)
 file_csv = open(path_filename + ".csv", "w")
 # To convert to a datetime number, can use the following formula in excel for cell C1:
 # =VALUE(CONCAT(LEFT(B1,4),"/",MID(B1,5,2),"/",MID(B1,7,2)," ", MID(B1,10,2),":", MID(B1,12,2),":", MID(B1,14,9)))
-# This number is in the units of days, to convert to seconds in cell D1:
-# =24*60*60*C1
-
-# Check camera settings applied as expected just before running recording loop
-for prop in cap_set:
-    temp_prop = 'CAP_PROP_' + prop.upper()
-    if cap_set[prop] != cap.get(getattr(cv2, temp_prop)):
-        print("%s: Target= %.1f, Set= %.1f" % (prop, cap_set[prop], cap.get(getattr(cv2, temp_prop))))
-if cv2.VideoWriter_fourcc(*cap_codec) != cap.get(cv2.CAP_PROP_FOURCC):
-    print("codec: Target= %.1f, Set= %.1f" % (cv2.VideoWriter_fourcc(*cap_codec), cap.get(cv2.CAP_PROP_FOURCC)))
-if vid_width != out.get(cv2.CAP_PROP_FRAME_WIDTH):
-    print("Vid width: Target= %.1f, Set= %.1f" % (vid_width, out.get(cv2.CAP_PROP_FRAME_WIDTH)))
-if vid_height != out.get(cv2.CAP_PROP_FRAME_HEIGHT):
-    print("Vid height: Target= %.1f, Set= %.1f" % (vid_height, out.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+# This number is in the units of days, to convert to seconds in cell D1: =24*60*60*C1
 
 # Start counters (frames & time)
 num_frame = 0
 ts_start = time.perf_counter()
 
-print("Recording...")
 # LOOP runs if capturing has been initialized. 
 while (True):
     # reads frames from a camera, ret checks return at each frame
@@ -236,16 +234,12 @@ print("num frames: ", num_frame)
 print("duration (sec): ", dur)
 print("fps actual: ", (num_frame / dur))
 
-# Close the window / Release webcam
-cap.release()
-  
-# After we release our webcam, we also release the output
-out.release() 
+# Close/release output/files
+out.release() # Video output
+file_csv.close() # Close csv file
 
-# Close csv file
-file_csv.close()    
-
-# De-allocate any associated memory usage 
-cv2.destroyAllWindows()
+# When completely done, close windows/release webcam
+cap.release() # Release webcam
+cv2.destroyAllWindows() # De-allocate any associated memory usage 
 print("Done!")
 
