@@ -42,7 +42,9 @@ OpenCV in python does not track the same camera consistently. When cameras are u
 To find a DevicePath for a specific camera and a specific USB port:  
 Plug in a specific camera to a specific USB port, ideally an independent one.  
 Go to Device Mananger (either run devmgmt.msc OR click Windows key -> start searching for Device Manager, and select it)  
-Expand the camera section and Right click on the new camera and select properties  
+Expand the Cameras section, Right click on the new camera, select properties  
 Click on the details tab, and under property, select Device instance path  
 Right click and copy this value 
 Paste the value to a CamusInfo.csv file   
+
+Please note that windows will assign the same Device instance path to any camera of the same type connected to a specific USB port. To keep things stable, always connect the same intended camera to the same USB port. It is helpful to label the port and any USB cable with the intended number  
