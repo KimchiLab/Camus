@@ -182,33 +182,48 @@ vid_ext = 'avi'
 fourcc = cv2.VideoWriter_fourcc(*vid_codec) # Same output as x264 & avc1
 
 
-print("Starting recording...")
-# Format filenames
-dt = datetime.now()
-filename = "%s_%s_Cam%02d" % (filename_prefix, dt.strftime("%Y%m%d-%H%M%S"), idx_cam)
-path_filename = os.path.join(save_path, filename)
-
-# Open save files: video out + csv
-out = cv2.VideoWriter(path_filename + "." + vid_ext, fourcc, cap_set["fps"], (vid_width, vid_height), vid_color)
-# Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is likely not precise for a webcam regardless)
-file_csv = open(path_filename + ".csv", "w")
-# To convert to a datetime number, can use the following formula in excel for cell C1:
-# =VALUE(CONCAT(LEFT(B1,4),"/",MID(B1,5,2),"/",MID(B1,7,2)," ", MID(B1,10,2),":", MID(B1,12,2),":", MID(B1,14,9)))
-# This number is in the units of days, to convert to seconds in cell D1: =24*60*60*C1
+# Setup dummy vars
+out = ''
+file_csv = ''
 
 # Start counters (frames & time)
-num_frame = 0
+print("Starting recording...")
+idx_file = 0
+num_frame_in_file = [0] # keep as list
+max_frame_in_file = 1 * 60 * 60 * cap_set['fps'] # hr * min * sec * fps = Guessing at how much time is less than 2GB file, need to confirm
+# max_frame_in_file = 10 * cap_set['fps'] # Guessing at how much time is less than 2GB file, need to confirm
 ts_start = time.perf_counter()
+window_name = "%s_Cam%02d" % (filename_prefix, idx_cam)
 
 # LOOP runs if capturing has been initialized. 
 while (True):
+    # Check if need to setup new files: has the "odometer" rolled over?
+    if num_frame_in_file[idx_file] > max_frame_in_file:
+        # Close/release prior output/files
+        out.release() # Video output
+        file_csv.close() # Close csv file
+        num_frame_in_file.append(0) # reset file/frame counter
+        idx_file += 1
+        
+    if num_frame_in_file[idx_file] == 0:
+        # Format filenames and open output files for saving: video out + csv
+        filename = "%s_%s_Cam%02d" % (filename_prefix, datetime.now().strftime("%Y%m%d-%H%M%S"), idx_cam)
+        path_filename = os.path.join(save_path, filename)
+        out = cv2.VideoWriter(path_filename + "." + vid_ext, fourcc, cap_set["fps"], (vid_width, vid_height), vid_color)
+        # Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is likely not precise for a webcam regardless)
+        file_csv = open(path_filename + ".csv", "w")
+        # To convert to a datetime number, can use the following formula in excel for cell C1:
+        # =VALUE(CONCAT(LEFT(B1,4),"/",MID(B1,5,2),"/",MID(B1,7,2)," ", MID(B1,10,2),":", MID(B1,12,2),":", MID(B1,14,9)))
+        # This number is in the units of days, to convert to seconds in cell D1: =24*60*60*C1
+        print(f'{idx_file:3d}: {path_filename}')
+    
     # reads frames from a camera, ret checks return at each frame
     ret, frame = cap.read() 
     if ret == True:
-        num_frame = num_frame + 1
+        num_frame_in_file[idx_file] += 1
   
-    # output current frame count/timestamp info (nearest to when obtained)
-    file_csv.write("%d,%s\n" % (num_frame, datetime.now().strftime("%Y%m%d-%H%M%S.%f")))
+    # output current frame count/timestamp info (nearest to when obtained), using file counter
+    file_csv.write("%d,%s\n" % (num_frame_in_file[idx_file], datetime.now().strftime("%Y%m%d-%H%M%S.%f")))
     
     # Convert the frame to grayscale: need to add False flag at end of VideoWriter call above
     if vid_color == False:
@@ -218,25 +233,22 @@ while (True):
     frame = cv2.resize(frame, (vid_width, vid_height))
       
     # output the frame after converting if necessary
-    out.write(frame) 
+    out.write(frame)
     
     # Show frame in window 
-    cv2.imshow(filename, frame)
+    cv2.imshow(window_name, frame)
       
     # Quick wait/check for 'q' key to stop the program 
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
+    
 
 # Display number of frames collected & fps
 ts_end = time.perf_counter()
 dur = ts_end - ts_start
-print("num frames: ", num_frame)
+print("num total frames: ", sum(num_frame_in_file))
 print("duration (sec): ", dur)
-print("fps actual: ", (num_frame / dur))
-
-# Close/release output/files
-out.release() # Video output
-file_csv.close() # Close csv file
+print("fps actual: ", (sum(num_frame_in_file) / dur))
 
 # When completely done, close windows/release webcam
 cap.release() # Release webcam
