@@ -21,8 +21,8 @@ pip install pandas lxml comtypes
 ### Main Script
 Code\camus.py
 
-### To Run 
-Run Anaconda Powershell from Desktop  
+## To Run 
+Run Anaconda Prompt or Powershell from Desktop  
 conda activate Camus  
 [Will change to Camus environment]  
 Go to the python script directory  
@@ -36,17 +36,17 @@ Or to do this all in one line:
 %windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat Camus && python camus.py"  
 This is stored in Camus\PythonScripts\camus.bat  
 
-### Camera ID Tracking
+## Camera ID Tracking
 OpenCV in python does not track the same camera consistently. When cameras are unplugged and replugged, the camera indexes can change, sometimes unpredictably. To keep camera identification somewhat consistent or systematic, we use Windows DevicePath assignments for each camera. These assignments can be found using device manager and saved in the CamusInfo.csv file.  
 
-#### CamusInfo.csv
+### CamusInfo.csv
 To setup the CamusInfo.csv file, rename the Code/SampleCamusInfo.csv file to Code/CamusInfo.csv . Open it in a notepad or spreadsheet software for editing.  
 The 3 columns are:  
 CameraNum : User chosen number for each camera  
 DevicePath : Windows defined DevicePath specific to a camera/USB port combination  
 Notes : Optional notes for each camera that will be displayed when selecting a camera  
 
-#### Windows Device Paths
+### Windows Device Paths
 To find a DevicePath for a specific camera and a specific USB port:  
 Plug in a specific camera to a specific USB port, ideally an independent port.  
 Go to Device Mananger (either Run devmgmt.msc OR click Windows key -> start searching for Device Manager, and select it)  
