@@ -37,14 +37,22 @@ Or to do this all in one line:
 This is stored in Camus\PythonScripts\camus.bat  
 
 ### Camera ID Tracking
-OpenCV in python does not track the same camera consistently. When cameras are unplugged and replugged, the camera indexes can change, sometimes unpredictably. To keep camera identification somewhat consistent or systematic, we use Windows DevicePath assignments for each camera. This can be found using device manager.  
+OpenCV in python does not track the same camera consistently. When cameras are unplugged and replugged, the camera indexes can change, sometimes unpredictably. To keep camera identification somewhat consistent or systematic, we use Windows DevicePath assignments for each camera. These assignments can be found using device manager and saved in the CamusInfo.csv file.  
 
+#### CamusInfo.csv
+To setup the CamusInfo.csv file, rename the Code/SampleCamusInfo.csv file to Code/CamusInfo.csv . Open it in a notepad or spreadsheet software for editing.  
+The 3 columns are:  
+CameraNum : User chosen number for each camera  
+DevicePath : Windows defined DevicePath specific to a camera/USB port combination  
+Notes : Optional notes for each camera that will be displayed when selecting a camera  
+
+#### Windows Device Paths
 To find a DevicePath for a specific camera and a specific USB port:  
-Plug in a specific camera to a specific USB port, ideally an independent one.  
-Go to Device Mananger (either run devmgmt.msc OR click Windows key -> start searching for Device Manager, and select it)  
-Expand the Cameras section, Right click on the new camera, select properties  
+Plug in a specific camera to a specific USB port, ideally an independent port.  
+Go to Device Mananger (either Run devmgmt.msc OR click Windows key -> start searching for Device Manager, and select it)  
+Expand the Cameras section, Right click on the desired/new camera, select properties  
 Click on the details tab, and under property, select Device instance path  
 Right click and copy this value 
-Paste the value to a CamusInfo.csv file   
+Paste the value to the CamusInfo.csv file   
 
-Please note that windows will assign the same Device instance path to any camera of the same type connected to a specific USB port. To keep things stable, always connect the same intended camera to the same USB port. It is helpful to label the port and any USB cable with the intended number  
+Please note that windows will assign the same Device instance path to any camera of the same type connected to a specific USB port. To keep things stable, always connect the same intended camera to the same USB port. It can be helpful to label the port and any USB cable with the intended number.  
