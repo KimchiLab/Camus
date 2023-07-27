@@ -53,7 +53,7 @@ def get_camera_index():
             print("Trying camera index = %d, %s: %s" % (idx_cam, df["Notes"][idx_cam], df["DevicePath"][idx_cam]))
         else:
             print("Camera index %d vot valid" % (idx_cam))
-            return idx_return
+            return idx_return, idx_cam
         
         # Make sure camera selected from info file is currently registered
         # Find intended target camera number and translate to devicepath (unique Windows info)
@@ -61,7 +61,7 @@ def get_camera_index():
         # Make sure camera is in the csv info file
         if sum(mask) == 0:
             print("Target camera %d not found in Camus info file %s from %s" % (idx_cam, file_info, os.getcwd()))
-            return idx_return
+            return idx_return, idx_cam
         # If found, identify target_devicepath for the selected camera
         target_devicepath = df["DevicePath"][mask]
         target_devicepath = target_devicepath.to_string(index = False) # convert to string
@@ -87,7 +87,7 @@ def get_camera_index():
             idx_cam = int(str_cam) # integer input
         print("Using camera index = %d, %s" % (idx_cam, device_names[idx_cam]))
         idx_return = idx_cam
-    return idx_return
+    return idx_return, idx_cam
 
     # # Choose webcam: This will return video from the nth webcam on your computer (but 0 indexed, i.e. 0=first)
     # idx_default = 0
@@ -117,7 +117,7 @@ if filename_prefix == "":
 print("Using filename prefix = %s\n" % (filename_prefix))
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
-idx_cam = get_camera_index()
+idx_cam, idx_intent = get_camera_index()
 assert idx_cam >= 0, "No valid camera chosen, check active valid camera and info file, quitting"
 
 # Camera/Capture settings: 
@@ -145,7 +145,7 @@ cap_codec = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster
 # Initialize webcam & check settings
 print("Opening camera...")
 cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW) # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
-assert cap.isOpened(), "Could not open camera index %d" % (idx_cam) # Ensure capture index device has been opened
+assert cap.isOpened(), "Could not open camera index %d, intended index %d" % (idx_cam, idx_intent) # Ensure capture index device has been opened
 for prop in cap_set:
     temp_prop = 'CAP_PROP_' + prop.upper()
     ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
@@ -193,7 +193,7 @@ num_frame_in_file = [0] # keep as list
 max_frame_in_file = 1 * 60 * 60 * cap_set['fps'] # hr * min * sec * fps = Guessing at how much time is less than 2GB file, need to confirm
 # max_frame_in_file = 10 * cap_set['fps'] # Guessing at how much time is less than 2GB file, need to confirm
 ts_start = time.perf_counter()
-window_name = "%s_Cam%02d" % (filename_prefix, idx_cam)
+window_name = "%s_Cam%02d" % (filename_prefix, idx_intent)
 
 # LOOP runs if capturing has been initialized. 
 while (True):
