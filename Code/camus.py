@@ -26,8 +26,6 @@ def get_camera_index():
     # Strip device paths to unique part for matching with device details
     format_device_paths = []
     for temp_path in device_paths:
-        # print(re.findall("mi_00#([\d&a-zA-Z]*)#{", temp_path))
-        # print(i, re.findall("\\\\\\\\\\?\\\(.*)#{", temp_path)) # Diff is lowercase vs uppercase, and # -> \
         temp_format = re.findall("\\\\\\\\\\?\\\(.*)#{", temp_path)
         temp_format = temp_format[0]
         temp_format = temp_format.replace("#", "\\")
@@ -37,10 +35,12 @@ def get_camera_index():
     file_info = r'CamusInfo.csv'
     flag_file_info_found = os.path.isfile(file_info)
     if flag_file_info_found:
-        print("Camera Selection: file %s found" % (file_info))
+        print(f'Camera Selection: file {file_info} found')
+        # print("Camera Selection: file %s found" % (file_info))
         df = pd.read_csv(file_info)
         for (count, device_path) in enumerate(df['DevicePath']):
-            print("%2d: %s (%s)" % (df["CameraNum"][count], df["Notes"][count], device_path))
+            # print("%2d: %s (%s)" % (df["CameraNum"][count], df["Notes"][count], device_path))
+            print(f'{df["CameraNum"][count]:2d}: {df["Notes"][count]} ({device_path})')
             
         # Choose camera from list
         idx_default = df["CameraNum"][0]
@@ -50,9 +50,11 @@ def get_camera_index():
         else:
             idx_cam = int(str_cam) # integer input
         if 0 <= idx_cam and idx_cam <= count:
-            print("Trying camera index = %d, %s: %s" % (idx_cam, df["Notes"][idx_cam], df["DevicePath"][idx_cam]))
+            # print("Trying camera index = %d, %s: %s" % (idx_cam, df["Notes"][idx_cam], df["DevicePath"][idx_cam]))
+            print(f'Trying camera index = {idx_cam}, {df["Notes"][idx_cam]}: {df["DevicePath"][idx_cam]}')
         else:
-            print("Camera index %d vot valid" % (idx_cam))
+            # print("Camera index %d vot valid" % (idx_cam))
+            print(f'Camera index {idx_cam} vot valid')
             return idx_return, idx_cam
         
         # Make sure camera selected from info file is currently registered
@@ -60,7 +62,8 @@ def get_camera_index():
         mask = df["CameraNum"] == idx_cam
         # Make sure camera is in the csv info file
         if sum(mask) == 0:
-            print("Target camera %d not found in Camus info file %s from %s" % (idx_cam, file_info, os.getcwd()))
+            # print("Target camera %d not found in Camus info file %s from %s" % (idx_cam, file_info, os.getcwd()))
+            print(f'Target camera {idx_cam} not found in Camus info file {file_info} from {os.getcwd()}')
             return idx_return, idx_cam
         # If found, identify target_devicepath for the selected camera
         target_devicepath = df["DevicePath"][mask]
@@ -71,21 +74,27 @@ def get_camera_index():
             if temp_path.upper() == target_devicepath.upper():
                 idx_return = i
         if idx_return == -1:
-            print("Target camera %d not found (%s: %s)" % (idx_cam, df["Notes"][idx_cam], df["DevicePath"][idx_cam]))
+            # print("Target camera %d not found (%s: %s)" % (idx_cam, df["Notes"][idx_cam], df["DevicePath"][idx_cam]))
+            print(f'Target camera {idx_cam} not found ({df["Notes"][idx_cam]}: {df["DevicePath"][idx_cam]})')
         else:
-            print("Target camera %d found at registered index %d (%s: %s)" % (idx_cam, idx_return, df["Notes"][idx_cam], df["DevicePath"][idx_cam]))
+            # print("Target camera %d found at registered index %d (%s: %s)" % (idx_cam, idx_return, df["Notes"][idx_cam], df["DevicePath"][idx_cam]))
+            print(f'Target camera {idx_cam} found at registered index {idx_return} ({df["Notes"][idx_cam]}: {df["DevicePath"][idx_cam]})')
     else:
-        print("Camera Selection: Camus info file %s was not found in %s" % (file_info, os.getcwd()))
-        print("Choose from currently registered cameras:")
+        # print("Camera Selection: Camus info file %s was not found in %s" % (file_info, os.getcwd()))
+        print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
+        print('Choose from currently registered cameras:')
         for (count, device_name) in enumerate(device_names):
-            print("%2d: %s" % (count, device_name))
+            # print("%2d: %s" % (count, device_name))
+            print(f'{count:2d}: {device_name}')
         idx_default = 0
-        str_cam = input("Enter the camera index (default=%d): " % (idx_default))
+        # str_cam = input("Enter the camera index (default=%d): " % (idx_default))
+        str_cam = input(f'Enter the camera index (default={idx_default}): ')
         if str_cam == "":
             idx_cam = idx_default
         else:
             idx_cam = int(str_cam) # integer input
-        print("Using camera index = %d, %s" % (idx_cam, device_names[idx_cam]))
+        # print("Using camera index = %d, %s" % (idx_cam, device_names[idx_cam]))
+        print(f'Using camera index = {idx_cam}, {device_names[idx_cam]}')
         idx_return = idx_cam
     return idx_return, idx_cam
 
@@ -104,17 +113,20 @@ def get_camera_index():
 # Check platform/OS
 current_platform = platform.system()
 target_platform = "Windows"
-assert current_platform == target_platform, "Only %s platform currently supported, not %s" % (target_platform, current_platform)
+# assert current_platform == target_platform, "Only %s platform currently supported, not %s" % (target_platform, current_platform)
+assert current_platform == target_platform, f'Only {target_platform} platform currently supported, not {current_platform}'
 save_path = 'Data/'
 if not os.path.exists(save_path): # Make sure path exists
     save_path = ''
 
 # Set Filename/Participant name
 filename_default = "Test"
-filename_prefix = input("Enter the filename prefix, typically the participant ID (default=%s): " % (filename_default))
+# filename_prefix = input("Enter the filename prefix, typically the participant ID (default=%s): " % (filename_default))
+filename_prefix = input(f'Enter the filename prefix, typically the participant ID (default={filename_default}): ')
 if filename_prefix == "":
     filename_prefix = filename_default
-print("Using filename prefix = %s\n" % (filename_prefix))
+# print("Using filename prefix = %s\n" % (filename_prefix))
+print(f'Using filename prefix = {filename_prefix}\n')
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
 idx_cam, idx_intent = get_camera_index()
@@ -150,7 +162,7 @@ for prop in cap_set:
     temp_prop = 'CAP_PROP_' + prop.upper()
     ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
     if not ret:
-        print("Could not adjust camera/capture setting for %s" % (prop))
+        print(f'Could not adjust camera/capture setting for {prop}')
 ret = cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*cap_codec)) 
 if not ret:
     print("Could not adjust camera/capture setting for codec")
@@ -159,9 +171,11 @@ if not ret:
 for prop in cap_set:
     temp_prop = 'CAP_PROP_' + prop.upper()
     if cap_set[prop] != cap.get(getattr(cv2, temp_prop)):
-        print("FYI: %s: Target= %.1f, Set= %.1f" % (prop, cap_set[prop], cap.get(getattr(cv2, temp_prop))))
+        # print("FYI: %s: Target= %.1f, Set= %.1f" % (prop, cap_set[prop], cap.get(getattr(cv2, temp_prop))))
+        print(f'FYI: {prop}: Target= {cap_set[prop]:.1f}, Set= {cap.get(getattr(cv2, temp_prop)):.1f}')
 if cv2.VideoWriter_fourcc(*cap_codec) != cap.get(cv2.CAP_PROP_FOURCC):
-    print("FYI: codec: Target= %.1f, Set= %.1f" % (cv2.VideoWriter_fourcc(*cap_codec), cap.get(cv2.CAP_PROP_FOURCC)))
+    # print("FYI: codec: Target= %.1f, Set= %.1f" % (cv2.VideoWriter_fourcc(*cap_codec), cap.get(cv2.CAP_PROP_FOURCC)))
+    print(f'FYI: codec: Target= {cv2.VideoWriter_fourcc(*cap_codec):.1f}, Set= {cap.get(cv2.CAP_PROP_FOURCC)}')
 
 
 # Video settings for saving, not set by camera settings
@@ -207,7 +221,8 @@ while (True):
         
     if num_frame_in_file[idx_file] == 0:
         # Format filenames and open output files for saving: video out + csv
-        filename = "%s_%s_Cam%02d" % (filename_prefix, datetime.now().strftime("%Y%m%d-%H%M%S"), idx_cam)
+        # filename = "%s_%s_Cam%02d" % (filename_prefix, datetime.now().strftime("%Y%m%d-%H%M%S"), idx_cam)
+        filename = f'{filename_prefix}_{datetime.now().strftime("%Y%m%d-%H%M%S")}_Cam{idx_cam:%02d}'
         path_filename = os.path.join(save_path, filename)
         out = cv2.VideoWriter(path_filename + "." + vid_ext, fourcc, cap_set["fps"], (vid_width, vid_height), vid_color)
         # Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is likely not precise for a webcam regardless)
@@ -223,7 +238,8 @@ while (True):
         num_frame_in_file[idx_file] += 1
   
     # output current frame count/timestamp info (nearest to when obtained), using file counter
-    file_csv.write("%d,%s\n" % (num_frame_in_file[idx_file], datetime.now().strftime("%Y%m%d-%H%M%S.%f")))
+    # file_csv.write("%d,%s\n" % (num_frame_in_file[idx_file], datetime.now().strftime("%Y%m%d-%H%M%S.%f")))
+    file_csv.write(f'{num_frame_in_file[idx_file]},{datetime.now().strftime("%Y%m%d-%H%M%S.%f")}\n')
     
     # Convert the frame to grayscale: need to add False flag at end of VideoWriter call above
     if vid_color == False:
@@ -246,9 +262,12 @@ while (True):
 # Display number of frames collected & fps
 ts_end = time.perf_counter()
 dur = ts_end - ts_start
-print("num total frames: ", sum(num_frame_in_file))
-print("duration (sec): ", dur)
-print("fps actual: ", (sum(num_frame_in_file) / dur))
+# print("num total frames: ", sum(num_frame_in_file))
+# print("duration (sec): ", dur)
+# print("fps actual: ", (sum(num_frame_in_file) / dur))
+print(f'num total frames: {sum(num_frame_in_file)}')
+print(f'duration (sec): {dur}')
+print(f'fps actual: {sum(num_frame_in_file) / dur}')
 
 # When completely done, close windows/release webcam
 cap.release() # Release webcam
