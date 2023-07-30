@@ -45,7 +45,7 @@ def get_camera_index():
                     df["Status"][count] = "Found"
                     break
             print(f'{df["CameraNum"][count]:2d} = {df["Status"][count]}: {df["Notes"][count]} ({device_path})')
-                
+
         # Choose camera from list
         idx_default = df.Status.where(df.Status == "Found").first_valid_index()
         idx_cam_target = input(f"Enter the camera index (default={idx_default}): ") or idx_default
@@ -84,7 +84,7 @@ def get_camera_index():
         print('Choose from currently registered cameras:')
         for (count, device_name) in enumerate(device_names):
             print(f'{count:2d}: {device_name}')
-            
+
         idx_default = 0
         idx_cam_target = input(f'Enter the camera index (default={idx_default}): ') or idx_default
         if isinstance(idx_cam_target, str):
