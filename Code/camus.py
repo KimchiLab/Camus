@@ -101,7 +101,7 @@ file_csv = ''
 print("Starting recording...")
 idx_file = 0
 num_frame_in_file = [0] # keep as list
-max_frame_in_file = 1 * 60 * 60 * cap_set['fps'] # hr * min * sec * fps = Guessing at how much time is less than 2GB file, need to confirm
+max_frame_in_file = 2 * 60 * 60 * cap_set['fps'] # hr * min * sec * fps = Guessing at how much time is less than 2GB file, need to confirm
 # max_frame_in_file = 10 * cap_set['fps'] # Guessing at how much time is less than 2GB file, need to confirm
 ts_start = time.perf_counter()
 window_name = f"{filename_prefix}_Cam{idx_intent:02d}"
