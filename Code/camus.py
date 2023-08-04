@@ -118,7 +118,7 @@ while True:
 
     if num_frame_in_file[idx_file] == 0:
         # Format filenames and open output files for saving: video out + csv
-        filename = f'{filename_prefix}_{datetime.now().strftime("%Y%m%d-%H%M%S")}_Cam{idx_cam:02d}'
+        filename = f'{filename_prefix}_{datetime.now().strftime("%Y%m%d-%H%M%S")}_Cam{idx_intent:02d}'
         path_filename = os.path.join(save_path, filename)
         out = cv2.VideoWriter(path_filename + "." + vid_ext, fourcc, cap_set["fps"], (vid_width, vid_height), vid_color)
         # Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is likely not precise for a webcam regardless)
@@ -126,7 +126,7 @@ while True:
         # To convert to a datetime number, can use the following formula in excel for cell C1:
         # =VALUE(CONCAT(LEFT(B1,4),"/",MID(B1,5,2),"/",MID(B1,7,2)," ", MID(B1,10,2),":", MID(B1,12,2),":", MID(B1,14,9)))
         # This number is in the units of days, to convert to seconds in cell D1: =24*60*60*C1
-        print(f'{idx_file:3d}: {path_filename}')
+        print(f'  Video file {idx_file:3d}: {path_filename}')
 
     # reads frames from a camera, ret checks return at each frame
     ret, frame = cap.read()
