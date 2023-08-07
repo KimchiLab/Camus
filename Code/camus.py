@@ -7,56 +7,71 @@ Make sure you are in the correct working directory
 """
 
 import time
+import sys
 from datetime import datetime
-import platform # To check the platform given windwos specific settings
-import os.path # To navigate paths within the OS
-import cv2 # OpenCV
-from get_camera_index import get_camera_index # Utility file for camus
+import platform  # To check the platform given windwos specific settings
+import os.path  # To navigate paths within the OS
+import cv2  # OpenCV
+from get_camera_index import get_camera_index  # Utility file for camus
 
+# CONSTANTS
+TIME_DELAY_EXIT_SEC = 5
 
 # Check platform/OS
 current_platform = platform.system()
 TARGET_PLATFORM = "Windows"
-assert current_platform == TARGET_PLATFORM, f'Only {TARGET_PLATFORM} platform currently supported, not {current_platform}'
-save_path = 'Data/'
-if not os.path.exists(save_path): # Make sure path exists
-    save_path = ''
+if current_platform != TARGET_PLATFORM:
+    print(f'Only {TARGET_PLATFORM} platform currently supported, not {current_platform}')
+    time.sleep(TIME_DELAY_EXIT_SEC)
+    sys.exit()
+
+# Define save path
+SAVE_PATH = 'Data/'
+if not os.path.exists(SAVE_PATH):  # Make sure path exists
+    SAVE_PATH = ''
 
 # Set Filename/Participant name
-filename_default = "Test"
-filename_prefix = input(f'Enter the filename prefix, typically the participant ID (default={filename_default}): ') or filename_default
+FILENAME_DEFAULT = "Test"
+filename_prefix = input(f'Enter the filename prefix, typically the participant ID (default={FILENAME_DEFAULT}): ') or FILENAME_DEFAULT
 print(f'Using filename prefix = {filename_prefix}\n')
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
 idx_cam, idx_intent = get_camera_index()
-assert idx_cam >= 0, "No valid camera chosen, check active valid camera and info file, quitting"
+if idx_cam < 0:
+    print(f'No valid camera chosen, check active valid camera and info file, quitting in {TIME_DELAY_EXIT_SEC} seconds...')
+    time.sleep(TIME_DELAY_EXIT_SEC)
+    sys.exit()
+
 
 # Camera/Capture settings:
 # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
 cap_set = {
     "frame_width": 1920,
     "frame_height": 1080,
-    "fps": 30.0, # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
-    "sharpness": 2.0, # Min 0.0, Max 6.0, default 2.0
+    "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
+    "sharpness": 2.0,  # Min 0.0, Max 6.0, default 2.0
     # Settings to change for brightness adjustments
-    "exposure": -8.0, # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
-    "brightness": 20.0, # Min -64.0, Max 64.0, default 0.0
-    "contrast": 32.0, # Min 0.0, Max 64.0, default 32.0
-    "gamma": 100.0, # Range 72.0 to 500.0, Default0 100.0
-    "gain": 0.0, # Range 0.0 to 100.0; Default 0.0
-    "backlight": 1.0, # Range 0.0 to 2.0; Default 1.0
+    "exposure": -8.0,  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
+    "brightness": 20.0,  # Min -64.0, Max 64.0, default 0.0
+    "contrast": 32.0,  # Min 0.0, Max 64.0, default 32.0
+    "gamma": 100.0,  # Range 72.0 to 500.0, Default0 100.0
+    "gain": 0.0,  # Range 0.0 to 100.0; Default 0.0
+    "backlight": 1.0,  # Range 0.0 to 2.0; Default 1.0
     # Not needed or supported:
-    # cap_saturation = 60.0 # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
+    # cap_saturation = 60.0  # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
     # cap_hue = 0.0 # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
-    # cap_white_balance = # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
+    # cap_white_balance =  # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
 }
 # Folloiwng settings need to be formatted differently
 CAP_CODEC = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last after all other settings. Does not support 1280x720 full field of view?!
 
 # Initialize webcam & check settings
 print("Opening camera...")
-cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW) # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
-assert cap.isOpened(), f"Could not open camera index {idx_cam}, intended index {idx_intent}" # Ensure capture index device has been opened
+cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
+if not cap.isOpened():
+    print(f"Could not open camera index {idx_cam}, intended index {idx_intent}")  # Ensure capture index device has been opened
+    time.sleep(TIME_DELAY_EXIT_SEC)
+    sys.exit()
 for prop in cap_set:
     temp_prop = 'CAP_PROP_' + prop.upper()
     ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
@@ -76,21 +91,22 @@ if cv2.VideoWriter_fourcc(*CAP_CODEC) != cap.get(cv2.CAP_PROP_FOURCC):
 
 
 # Video settings for saving, not set by camera settings
-vid_color = False # True=Color, False=black&white/monochrome/grayscale, filesize only about 5-10% smaller?
-scale = 3 # How much smaller to make the image, e.g. 3=1/3 of original size
-vid_width = int(cap_set["frame_width"]/scale)
-vid_height = int(cap_set["frame_height"]/scale)
+VID_COLOR = False  # True=Color, False=black&white/monochrome/graySCALE, filesize only about 5-10% smaller?
+SCALE = 3  # How much smaller to make the image, e.g. 3=1/3 of original size
+VID_WIDTH = int(cap_set["frame_width"]/SCALE)
+VID_HEIGHT = int(cap_set["frame_height"]/SCALE)
 # Video Settings: Define the outpt codec and then create VideoWriter object
 # fourcc = -1 # to display all available codecs: only for windows and doesn't always work?
-# codec=XVID/DIVX/FMP4 -> container=avi. This is about 1/2 the size of open H264/AVC1, at least with default settings. Also used by https://github.com/AdaptiveMotorControlLab/Camera_Control/blob/master/camera_control_GUI.py
-vid_codec = 'XVID'
-vid_ext = 'avi'
+# codec=XVID/DIVX/FMP4 -> container=avi. This is about 1/2 the size of open H264/AVC1, at least with default settings.
+# Also used by https://github.com/AdaptiveMotorControlLab/Camera_Control/blob/master/camera_control_GUI.py
+VID_CODEC = 'XVID'
+VID_EXT = 'avi'
 # For H264, need to place get the correct openh264-1.8.0-win64.dll version from
 # https://github.com/cisco/openh264/releases
 # And place in the same dir as the .py python script
-# fourcc = cv2.VideoWriter_fourcc(*'H264') # Same output as x264 & avc1
-# vid_ext = 'mp4'
-fourcc = cv2.VideoWriter_fourcc(*vid_codec) # Same output as x264 & avc1
+# fourcc = cv2.VideoWriter_fourcc(*'H264')  # Same output as x264 & avc1
+# VID_EXT = 'mp4'
+fourcc = cv2.VideoWriter_fourcc(*VID_CODEC)  # Same output as x264 & avc1
 
 
 # Setup dummy vars
@@ -100,27 +116,27 @@ file_csv = ''
 # Start counters (frames & time)
 print("Starting recording...")
 idx_file = 0
-num_frame_in_file = [0] # keep as list
-max_frame_in_file = 2 * 60 * 60 * cap_set['fps'] # hr * min * sec * fps = Guessing at how much time is less than 2GB file, need to confirm
-# max_frame_in_file = 10 * cap_set['fps'] # Guessing at how much time is less than 2GB file, need to confirm
+num_frame_in_file = [0]  # keep as list
+MAX_FRAME_IN_FILE = 2 * 60 * 60 * cap_set['fps']  # hr * min * sec * fps = Guessing at how much time is less than 2GB file, need to confirm
+# MAX_FRAME_IN_FILE = 10 * cap_set['fps']  # Guessing at how much time is less than 2GB file, need to confirm
 ts_start = time.perf_counter()
 window_name = f"{filename_prefix}_Cam{idx_intent:02d}"
 
 # LOOP runs if capturing has been initialized.
 while True:
     # Check if need to setup new files: has the "odometer" rolled over?
-    if num_frame_in_file[idx_file] > max_frame_in_file:
+    if num_frame_in_file[idx_file] > MAX_FRAME_IN_FILE:
         # Close/release prior output/files
-        out.release() # Video output
-        file_csv.close() # Close csv file
-        num_frame_in_file.append(0) # reset file/frame counter
+        out.release()  # Video output
+        file_csv.close()  # Close csv file
+        num_frame_in_file.append(0)  # reset file/frame counter
         idx_file += 1
 
     if num_frame_in_file[idx_file] == 0:
         # Format filenames and open output files for saving: video out + csv
         filename = f'{filename_prefix}_{datetime.now().strftime("%Y%m%d-%H%M%S")}_Cam{idx_intent:02d}'
-        path_filename = os.path.join(save_path, filename)
-        out = cv2.VideoWriter(path_filename + "." + vid_ext, fourcc, cap_set["fps"], (vid_width, vid_height), vid_color)
+        path_filename = os.path.join(SAVE_PATH, filename)
+        out = cv2.VideoWriter(path_filename + "." + VID_EXT, fourcc, cap_set["fps"], (VID_WIDTH, VID_HEIGHT), VID_COLOR)
         # Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is likely not precise for a webcam regardless)
         file_csv = open(path_filename + ".csv", "w", encoding="utf8")
         # To convert to a datetime number, can use the following formula in excel for cell C1:
@@ -136,12 +152,12 @@ while True:
     # output current frame count/timestamp info (nearest to when obtained), using file counter
     file_csv.write(f'{num_frame_in_file[idx_file]},{datetime.now().strftime("%Y%m%d-%H%M%S.%f")}\n')
 
-    # Convert the frame to grayscale: need to add False flag at end of VideoWriter call above
-    if not vid_color:
+    # Convert the frame to graySCALE: need to add False flag at end of VideoWriter call above
+    if not VID_COLOR:
         frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
     # Resize frame (if needed?)
-    frame = cv2.resize(frame, (vid_width, vid_height))
+    frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
 
     # output the frame after converting if necessary
     out.write(frame)
@@ -161,6 +177,6 @@ print(f'duration (sec): {dur}')
 print(f'fps actual: {sum(num_frame_in_file) / dur}')
 
 # When completely done, close windows/release webcam
-cap.release() # Release webcam
-cv2.destroyAllWindows() # De-allocate any associated memory usage
+cap.release()  # Release webcam
+cv2.destroyAllWindows()  # De-allocate any associated memory usage
 print("Done!")

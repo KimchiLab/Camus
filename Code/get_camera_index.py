@@ -71,8 +71,12 @@ def get_camera_index():
     idx_default = df.where((df.Status == "Found") | (df.Status == "Plugged in, Not in file")).first_valid_index()
     idx_cam_target = input(f"Enter the camera index (default={idx_default}): ") or idx_default
     if isinstance(idx_cam_target, str):
-        idx_cam_target = int(idx_cam_target)
-    if isinstance(idx_cam_target, int) and 0 <= idx_cam_target <= len(df):
+        try:
+            idx_cam_target = int(idx_cam_target)
+        except ValueError:
+            print(f'ERROR: "{idx_cam_target}" could not be converted to integer camera index')
+            return idx_return, idx_cam_target
+    if isinstance(idx_cam_target, int) and 0 <= idx_cam_target < len(df):
         print(f'Trying camera index = {idx_cam_target}, {df.loc[idx_cam_target, "Notes"]}: {df.loc[idx_cam_target, "DevicePath"]}')
     else:
         print(f'Camera index {idx_cam_target} not valid')
