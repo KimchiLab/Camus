@@ -91,7 +91,8 @@ if cv2.VideoWriter_fourcc(*CAP_CODEC) != cap.get(cv2.CAP_PROP_FOURCC):
 
 
 # Video settings for saving, not set by camera settings
-VID_COLOR = False  # True=Color, False=black&white/monochrome/graySCALE, filesize only about 5-10% smaller?
+VID_COLOR = True  # True=Color, False=black&white/monochrome/graySCALE, filesize only about 5-10% smaller?
+# VID_COLOR = False  # True=Color, False=black&white/monochrome/graySCALE, filesize only about 5-10% smaller?
 SCALE = 3  # How much smaller to make the image, e.g. 3=1/3 of original size
 VID_WIDTH = int(cap_set["frame_width"]/SCALE)
 VID_HEIGHT = int(cap_set["frame_height"]/SCALE)
