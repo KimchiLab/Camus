@@ -37,7 +37,7 @@ Or to do this all in one line:
 This is stored in Camus\PythonScripts\camus.bat  
 
 ## Camera ID Tracking
-OpenCV in python does not track the same camera consistently. When cameras are unplugged and replugged, the camera indexes can change, sometimes unpredictably. To keep camera identification somewhat consistent or systematic, we use Windows DevicePath assignments for each camera. These assignments can be found using device manager and saved in the CamusInfo.csv file.  
+OpenCV in python does not track the same camera consistently. When cameras are unplugged and replugged, the camera indexes can change, sometimes unpredictably. If you have more than one camera and would like to keep camera identification somewhat consistent or systematic, we use Windows DevicePath assignments for each camera. These assignments can be found using device manager and saved in the CamusInfo.csv file.  
 
 ### CamusInfo.csv
 To setup the CamusInfo.csv file, rename the Code/SampleCamusInfo.csv file to Code/CamusInfo.csv . Open it in a notepad or spreadsheet software for editing.  
