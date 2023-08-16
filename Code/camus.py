@@ -32,7 +32,7 @@ if not os.path.exists(SAVE_PATH):  # Make sure path exists
 
 # Set Filename/Participant name
 FILENAME_DEFAULT = "Test"
-filename_prefix = input(f'Enter the filename prefix, typically the participant ID (default={FILENAME_DEFAULT}): ') or FILENAME_DEFAULT
+filename_prefix = input(f'Enter the filename prefix, typically the participant ID (default={FILENAME_DEFAULT}, if recording more than one, put dashes between each, e.g. 01-02-04): ') or FILENAME_DEFAULT
 print(f'Using filename prefix = {filename_prefix}\n')
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
