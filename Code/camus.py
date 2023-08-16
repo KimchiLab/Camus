@@ -32,7 +32,7 @@ if not os.path.exists(SAVE_PATH):  # Make sure path exists
 
 # Set Filename/Participant name
 FILENAME_DEFAULT = "Test"
-filename_prefix = input(f'Enter the filename prefix, typically the participant ID (default={FILENAME_DEFAULT}): ') or FILENAME_DEFAULT
+filename_prefix = input(f'Enter the filename prefix, typically the participant ID (default={FILENAME_DEFAULT})\nif recording more than one, put dashes between each, e.g. 01-02-04: ') or FILENAME_DEFAULT
 print(f'Using filename prefix = {filename_prefix}\n')
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
@@ -58,8 +58,8 @@ cap_set = {
     "gain": 0.0,  # Range 0.0 to 100.0; Default 0.0
     "backlight": 1.0,  # Range 0.0 to 2.0; Default 1.0
     # Not needed or supported:
-    # cap_saturation = 60.0  # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
-    # cap_hue = 0.0 # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
+    # "saturation": 32.0,  # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
+    # "hue": 0.0, # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
     # cap_white_balance =  # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
 }
 # Folloiwng settings need to be formatted differently
@@ -91,8 +91,7 @@ if cv2.VideoWriter_fourcc(*CAP_CODEC) != cap.get(cv2.CAP_PROP_FOURCC):
 
 
 # Video settings for saving, not set by camera settings
-VID_COLOR = True  # True=Color, False=black&white/monochrome/graySCALE, filesize only about 5-10% smaller?
-# VID_COLOR = False  # True=Color, False=black&white/monochrome/graySCALE, filesize only about 5-10% smaller?
+VID_COLOR = False  # True=Color, False=black&white/monochrome/graySCALE, filesize only about 5-10% smaller?
 SCALE = 3  # How much smaller to make the image, e.g. 3=1/3 of original size
 VID_WIDTH = int(cap_set["frame_width"]/SCALE)
 VID_HEIGHT = int(cap_set["frame_height"]/SCALE)
