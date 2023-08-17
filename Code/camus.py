@@ -36,7 +36,7 @@ filename_prefix = input(f'Enter the filename prefix, typically the participant I
 print(f'Using filename prefix = {filename_prefix}\n')
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
-idx_cam, idx_intent = get_camera_index()
+idx_cam, num_cam_target = get_camera_index()
 if idx_cam < 0:
     print(f'No valid camera chosen, check active valid camera and info file, quitting in {TIME_DELAY_EXIT_SEC} seconds...')
     time.sleep(TIME_DELAY_EXIT_SEC)
@@ -69,7 +69,7 @@ CAP_CODEC = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster
 print("Opening camera...")
 cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
 if not cap.isOpened():
-    print(f"Could not open camera index {idx_cam}, intended index {idx_intent}")  # Ensure capture index device has been opened
+    print(f"Could not open camera number {num_cam_target}, index {idx_cam}, intended camera number {num_cam_target}")  # Ensure capture index device has been opened
     time.sleep(TIME_DELAY_EXIT_SEC)
     sys.exit()
 for prop in cap_set:
@@ -120,7 +120,7 @@ num_frame_in_file = [0]  # keep as list
 MAX_FRAME_IN_FILE = 2 * 60 * 60 * cap_set['fps']  # hr * min * sec * fps = Guessing at how much time is less than 2GB file, need to confirm
 # MAX_FRAME_IN_FILE = 10 * cap_set['fps']  # Guessing at how much time is less than 2GB file, need to confirm
 ts_start = time.perf_counter()
-window_name = f"{filename_prefix}_Cam{idx_intent:02d}"
+window_name = f"{filename_prefix}_Cam{num_cam_target:02d}"
 
 # LOOP runs if capturing has been initialized.
 while True:
@@ -134,7 +134,7 @@ while True:
 
     if num_frame_in_file[idx_file] == 0:
         # Format filenames and open output files for saving: video out + csv
-        filename = f'{filename_prefix}_{datetime.now().strftime("%Y%m%d-%H%M%S")}_Cam{idx_intent:02d}'
+        filename = f'{filename_prefix}_{datetime.now().strftime("%Y%m%d-%H%M%S")}_Cam{num_cam_target:02d}'
         path_filename = os.path.join(SAVE_PATH, filename)
         out = cv2.VideoWriter(path_filename + "." + VID_EXT, fourcc, cap_set["fps"], (VID_WIDTH, VID_HEIGHT), VID_COLOR)
         # Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is likely not precise for a webcam regardless)
@@ -166,7 +166,7 @@ while True:
     cv2.imshow(window_name, frame)
 
     # Quick wait/check for 'q' key to stop the program
-    if cv2.waitKey(1) & 0xFF == ord('q'):
+    if (cv2.waitKey(1) & 0xFF) == ord('q'):
         break
 
 # Display number of frames collected & fps
