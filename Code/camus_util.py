@@ -7,8 +7,30 @@ Created on Sat Jul 29 23:21:32 2023
 
 import os.path # To navigate paths within the OS
 import re # Regular Expressions
+import platform  # To check the platform given windwos specific settings
+import sys
+import time
 import pandas as pd # To load csv files using pandas
 from pygrabber.dshow_graph import FilterGraph # To get Windows DevicePath info for each camera
+
+
+def camus_error(msg):
+    # CONSTANTS
+    TIME_DELAY_EXIT_SEC = 5
+    print('\x1b[31;1mError: ' + msg + '\x1b[0m')
+    print('\x1b[31;1m' + f'Quitting in {TIME_DELAY_EXIT_SEC} seconds...' + '\x1b[0m')
+    time.sleep(TIME_DELAY_EXIT_SEC)
+    sys.exit()
+
+
+# Check platform/OS
+def check_platform():
+    current_platform = platform.system()
+    TARGET_PLATFORM = "Windows"
+    if current_platform != TARGET_PLATFORM:
+        camus_error(f'Only {TARGET_PLATFORM} platform currently supported, not {current_platform}')
+
+
 
 def get_camera_index():
     """ Try to identify a specific windows camera to get OpencCV index, which may not be stable """
@@ -68,12 +90,17 @@ def get_camera_index():
 
     print('Choose from possible cameras:')
     for (count, device_path) in enumerate(df['DevicePath']):
-        # print(f'{df["CameraNum"][count]:2d} = {df["Status"][count]}: {df["Notes"][count]} ({device_path})')
-        print((f'Camera # {df["CameraNum"][count]:2d} = '
-               f'{df["Status"][count]}: '
-               f'{df["Notes"][count]} '
-               f'(Path= {device_path}) '
-               f'(temp index= {df["IndexCV2"][count]:2d})'))
+        if df["Status"][count] == 'Not found':
+            str_color = '\x1b[31;1m'
+        else:
+            str_color = '\x1b[36;1m'
+        print(str_color + 
+              f'Camera # {df["CameraNum"][count]:2d} = '
+              f'{df["Status"][count]}: '
+              f'{df["Notes"][count]} '
+              f'(Path= {device_path}) '
+              f'(temp index= {df["IndexCV2"][count]:2d})'
+              + '\x1b[0m')
 
     # Choose camera from list
     df_row_default = df.where((df.Status == "Found") | (df.Status == "Plugged in, Not in file")).first_valid_index()

@@ -6,25 +6,14 @@ and ask what index they should have assigned, to save into the CamusInfo.csv fil
 Make sure you are in the correct working directory
 """
 
-import time
-import sys
 import os.path # To navigate paths within the OS
-import platform  # To check the platform given windwos specific settings
 import re # Regular Expressions
 import pandas as pd # To load csv files using pandas
 import cv2  # OpenCV
 from pygrabber.dshow_graph import FilterGraph # To get Windows DevicePath info for each camera
+from camus_util import camus_error, check_platform  # Utility file for camus
 
-# CONSTANTS
-TIME_DELAY_EXIT_SEC = 5
-
-# Check platform/OS
-current_platform = platform.system()
-TARGET_PLATFORM = "Windows"
-if current_platform != TARGET_PLATFORM:
-    print(f'Only {TARGET_PLATFORM} platform currently supported, not {current_platform}')
-    time.sleep(TIME_DELAY_EXIT_SEC)
-    sys.exit()
+check_platform()
 
 # first find what cameras are currently connected to/registered with Windows
 # Get camera info using Windows DSHOW API from pygrabber
@@ -33,9 +22,8 @@ try:
     device_names = graph.get_input_devices() # Get device default friendly names, may have more than 1 with same name
     device_paths = graph.get_input_device_paths() # Get DevicePath for each device, unique even if same Friendly names
 except ValueError:
-    print('ERROR: No available cameras at the moment on this computer!\n')
-    time.sleep(TIME_DELAY_EXIT_SEC)
-    sys.exit()
+    camus_error('ERROR: No available cameras at the moment on this computer!\n')
+
 
 # Cycle through each current camera
 # Strip device paths to unique part for matching with device details
@@ -58,7 +46,6 @@ if flag_file_info_found:
 else:
     print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
     df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes'])
-
 
 
 # Camera/Capture settings:
@@ -90,9 +77,7 @@ for idx_cam, temp_path in enumerate(format_device_paths):
     print(f'({idx_cam+1}/{len(format_device_paths)}) Opening camera cv2 index= {idx_cam}, path= {temp_path}')
     cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
     if not cap.isOpened():
-        print(f'Could not open camera index {idx_cam}, device path {temp_path}')  # Ensure capture index device has been opened
-        time.sleep(TIME_DELAY_EXIT_SEC)
-        sys.exit()
+        camus_error(f'Could not open camera index {idx_cam}, device path {temp_path}')  # Ensure capture index device has been opened
     for prop in cap_set:
         temp_prop = 'CAP_PROP_' + prop.upper()
         ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
@@ -102,7 +87,12 @@ for idx_cam, temp_path in enumerate(format_device_paths):
     # if not ret:
     #     print("Could not adjust camera/capture setting for codec")
 
-    idx_info = -1
+    # Check if camera already in camus_info, if so present assigned camera num
+    temp_match = df['DevicePath'] == temp_path.upper()
+    if sum(temp_match):
+        assigned_cam_num = int(df.loc[temp_match,'CameraNum'])
+    else:
+        assigned_cam_num = -1
     
     # Text display settings
     font = cv2.FONT_HERSHEY_SIMPLEX
@@ -111,35 +101,36 @@ for idx_cam, temp_path in enumerate(format_device_paths):
     color = (255, 0, 0)  # Blue in BGR
     thickness = 2  # Line thickness in pixels
 
-    window_name = f'Camus Assign Camera Info: camera {idx_cam} ({idx_cam+1}/{len(format_device_paths)}) : {temp_path}'
+    window_name = f'Camus Assign Camera Info: camera ({idx_cam+1}/{len(format_device_paths)}) {assigned_cam_num} : {temp_path}'
     # LOOP runs if capturing has been initialized.
     while True:
         # reads frames from a camera, ret checks return at each frame
         ret, frame = cap.read()
     
         # Put text on image
-        frame = cv2.putText(frame, f'Assigned CameraNum= {idx_info}', org, font, fontScale, color, thickness, cv2.LINE_AA)
+        frame = cv2.putText(frame, f'Assigned CameraNum= {assigned_cam_num}', org, font, fontScale, color, thickness, cv2.LINE_AA)
         
         # Show frame in window
         cv2.imshow(window_name, frame)
     
         # Quick wait/check for key to stop the program
         temp_char = cv2.waitKey(1) & 0xFF
+        
         if (temp_char) == ord('q') or (temp_char) == ord('n'):
             break
         elif temp_char == ord('c') or temp_char == ord('i'):
             print('Change Index')
-            str_idx = input(f"What index should camera {temp_path} be? (enter number): ")
-            idx_info = int(str_idx)
+            str_idx = input(f"What number should camera {temp_path} be? (enter number): ")
+            assigned_cam_num = int(str_idx)
             
             # Save info back to InfoCamus.csv file
             temp_match = df['DevicePath'] == temp_path.upper()
             if sum(temp_match):
-                df.loc[temp_match,'CameraNum'] = idx_info
+                df.loc[temp_match,'CameraNum'] = assigned_cam_num
             else:
-                df = df.append({'CameraNum': idx_info
-                                , 'DevicePath': temp_path
-                                , 'Notes': 'Found during Camus Camera Search'}
+                df = df.append({'CameraNum': assigned_cam_num
+                                , 'DevicePath': temp_path.upper()
+                                , 'Notes': device_names[idx_cam]}
                                 , ignore_index = True)
             # Backup old csv file
             # Sort by camera numbers
@@ -152,72 +143,4 @@ for idx_cam, temp_path in enumerate(format_device_paths):
     cap.release()  # Release webcam
     cv2.destroyAllWindows()  # De-allocate any associated memory usage
     print(f'Done with camera {idx_cam}, path {temp_path}')
-
-
-
-
-
-
-# # Find the target device path info among the currently registered device paths
-# for i, temp_path in enumerate(format_device_paths):
-#     temp_match = df['DevicePath'] == temp_path.upper()
-#     if sum(temp_match):
-#         df.loc[temp_match,'IndexCV2'] = i
-#         df.loc[temp_match,'Status'] = "Found"
-#     # Check which cameras are not listed in Camus file and display them too at the end
-#     else:
-#         df = df.append({'CameraNum': len(df.index)
-#                         , 'DevicePath': temp_path
-#                         , 'Notes': device_names[i]
-#                         , 'IndexCV2': i
-#                         , 'Status': 'Plugged in, Not in file'}
-#                        , ignore_index = True)
-
-# print('Choose from possible cameras:')
-# for (count, device_path) in enumerate(df['DevicePath']):
-#     print(f'{df["CameraNum"][count]:2d} = {df["Status"][count]}: {df["Notes"][count]} ({device_path})')
-
-# # Choose camera from list
-# idx_default = df.where((df.Status == "Found") | (df.Status == "Plugged in, Not in file")).first_valid_index()
-# idx_cam_target = input(f"Enter the camera index (default={idx_default}): ") or idx_default
-# if isinstance(idx_cam_target, str):
-#     try:
-#         idx_cam_target = int(idx_cam_target)
-#     except ValueError:
-#         print(f'ERROR: "{idx_cam_target}" could not be converted to integer camera index')
-#         return idx_return, idx_cam_target
-# if isinstance(idx_cam_target, int) and 0 <= idx_cam_target < len(df):
-#     print(f'Trying camera index = {idx_cam_target}, {df.loc[idx_cam_target, "Notes"]}: {df.loc[idx_cam_target, "DevicePath"]}')
-# else:
-#     print(f'Camera index {idx_cam_target} not valid')
-#     idx_cam_target = -1 # Default error return value
-#     return idx_return, idx_cam_target
-
-# # Make sure camera selected from info file is currently registered
-# # Find intended target camera number and translate to devicepath (unique Windows info)
-# mask = df["CameraNum"] == idx_cam_target
-# # Make sure camera is in the csv info file
-# if sum(mask) == 0:
-#     print(f'Target camera {idx_cam_target} not found in Camus info file {file_info} from {os.getcwd()}')
-#     return idx_return, idx_cam_target
-# # If found, identify target_devicepath for the selected camera
-# target_devicepath = df.loc[mask, "DevicePath"]
-# target_devicepath = target_devicepath.to_string(index = False) # convert to string
-# idx_return = df.IndexCV2[mask].item()
-
-# # # Find the target device path info among the currently registered device paths
-# # for i, temp_path in enumerate(format_device_paths):
-# #     if temp_path.upper() == target_devicepath.upper():
-# #         idx_return = i
-# if idx_return >= 0:
-#     print(f'Target camera {idx_cam_target} found at registered index {idx_return} ({df.loc[idx_cam_target,"Notes"]}: {df.loc[idx_cam_target, "DevicePath"]})')
-# else:
-#     print(f'Target camera {idx_cam_target} not found ({df.loc[idx_cam_target, "Notes"]}: {df.loc[idx_cam_target, "DevicePath"]})')
-
-
-
-
-
-
-
 

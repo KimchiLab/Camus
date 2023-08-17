@@ -7,23 +7,12 @@ Make sure you are in the correct working directory
 """
 
 import time
-import sys
 from datetime import datetime
-import platform  # To check the platform given windwos specific settings
 import os.path  # To navigate paths within the OS
 import cv2  # OpenCV
-from get_camera_index import get_camera_index  # Utility file for camus
+from camus_util import get_camera_index, camus_error, check_platform  # Utility file for camus
 
-# CONSTANTS
-TIME_DELAY_EXIT_SEC = 5
-
-# Check platform/OS
-current_platform = platform.system()
-TARGET_PLATFORM = "Windows"
-if current_platform != TARGET_PLATFORM:
-    print(f'Only {TARGET_PLATFORM} platform currently supported, not {current_platform}')
-    time.sleep(TIME_DELAY_EXIT_SEC)
-    sys.exit()
+check_platform()
 
 # Define save path
 SAVE_PATH = 'Data/'
@@ -38,10 +27,7 @@ print(f'Using filename prefix = {filename_prefix}\n')
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
 idx_cam, num_cam_target = get_camera_index()
 if idx_cam < 0:
-    print(f'No valid camera chosen, check active valid camera and info file, quitting in {TIME_DELAY_EXIT_SEC} seconds...')
-    time.sleep(TIME_DELAY_EXIT_SEC)
-    sys.exit()
-
+    camus_error('No valid camera chosen, check active valid camera and info file')
 
 # Camera/Capture settings:
 # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
@@ -69,9 +55,7 @@ CAP_CODEC = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster
 print("Opening camera...")
 cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
 if not cap.isOpened():
-    print(f"Could not open camera number {num_cam_target}, index {idx_cam}, intended camera number {num_cam_target}")  # Ensure capture index device has been opened
-    time.sleep(TIME_DELAY_EXIT_SEC)
-    sys.exit()
+    camus_error(f'Could not open camera number {num_cam_target}, index {idx_cam}, intended camera number {num_cam_target}')  # Ensure capture index device has been opened
 for prop in cap_set:
     temp_prop = 'CAP_PROP_' + prop.upper()
     ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
@@ -180,3 +164,6 @@ print(f'fps actual: {sum(num_frame_in_file) / dur}')
 cap.release()  # Release webcam
 cv2.destroyAllWindows()  # De-allocate any associated memory usage
 print("Done!")
+
+
+
