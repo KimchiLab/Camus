@@ -123,6 +123,8 @@ for idx_cam, temp_path in enumerate(format_device_paths):
             str_idx = input(f"What number should camera {temp_path} be? (enter number): ")
             assigned_cam_num = int(str_idx)
             
+            # ### Check that this number is not already in use
+            
             # Save info back to InfoCamus.csv file
             temp_match = df['DevicePath'] == temp_path.upper()
             if sum(temp_match):
