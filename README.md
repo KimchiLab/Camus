@@ -34,7 +34,8 @@ Files will be saved to the movies subfolder if it exists
 ### Single command line run
 Or to do this all in one line:  
 %windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat Camus && python camus.py"  
-This is stored in Code\camus.bat  
+
+For ease of use this is already stored in Code\camus.bat  
 
 ## Camera ID Tracking
 OpenCV in python does not track the same camera consistently. When cameras are unplugged and replugged, the python OpenCV camera indexes can change, sometimes unpredictably. If you have more than one camera and would like to keep camera identification somewhat consistent or systematic, we use Windows DevicePath assignments for each camera. These assignments can be found using device manager and saved in the CamusInfo.csv file.  
