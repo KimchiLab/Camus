@@ -134,7 +134,8 @@ for idx_cam, temp_path in enumerate(format_device_paths):
                                 , 'DevicePath': temp_path.upper()
                                 , 'Notes': device_names[idx_cam]}
                                 , ignore_index = True)
-            # Backup old csv file
+            # ### Backup old csv file
+
             # Sort by camera numbers
             df = df.sort_values(by = ['CameraNum'])
                                 
