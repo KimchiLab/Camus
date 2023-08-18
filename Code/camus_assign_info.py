@@ -6,6 +6,7 @@ and ask what index they should have assigned, to save into the CamusInfo.csv fil
 Make sure you are in the correct working directory
 """
 
+from datetime import datetime
 import os.path # To navigate paths within the OS
 import re # Regular Expressions
 import pandas as pd # To load csv files using pandas
@@ -38,11 +39,19 @@ for temp_path in device_paths:
 # Load CamusInfo.csv info/details
 # Check if there is saved Camera and Device Path Info
 # Otherwise create a blank dataframe
-file_info = r'CamusInfo.csv'
+file_prefix = 'CamusInfo'
+file_info = file_prefix + '.csv'
 flag_file_info_found = os.path.isfile(file_info)
 if flag_file_info_found:
     print(f'Camera Selection: Camus info file {file_info} found')
     df = pd.read_csv(file_info)
+    # Backup old csv file
+    file_backup = f'{file_prefix}_{datetime.now().strftime("%Y%m%d-%H%M%S")}.csv'
+    SAVE_PATH = 'Backup/'
+    if not os.path.exists(SAVE_PATH):  # Make sure path exists
+        SAVE_PATH = ''
+    path_filename = os.path.join(SAVE_PATH, file_backup)
+    df.to_csv(path_filename, index=False)
 else:
     print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
     df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes'])
@@ -74,7 +83,16 @@ CAP_CODEC = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster
 
 # Initialize webcam & check settings
 for idx_cam, temp_path in enumerate(format_device_paths):
-    print(f'({idx_cam+1}/{len(format_device_paths)}) Opening camera cv2 index= {idx_cam}, path= {temp_path}')
+    # Check if camera already in camus_info, if so present assigned camera num
+    temp_match = df['DevicePath'] == temp_path.upper()
+    if sum(temp_match):
+        assigned_cam_num = int(df.loc[temp_match,'CameraNum'])
+        temp_name = df.loc[temp_match,'Notes'].values[0]
+    else:
+        assigned_cam_num = -1
+        temp_name = device_names[idx_cam]
+    
+    print(f'({idx_cam+1}/{len(format_device_paths)}) Opening camera OpenCV index= {idx_cam}, assigned num= {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
     cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
     if not cap.isOpened():
         camus_error(f'Could not open camera index {idx_cam}, device path {temp_path}')  # Ensure capture index device has been opened
@@ -87,13 +105,6 @@ for idx_cam, temp_path in enumerate(format_device_paths):
     # if not ret:
     #     print("Could not adjust camera/capture setting for codec")
 
-    # Check if camera already in camus_info, if so present assigned camera num
-    temp_match = df['DevicePath'] == temp_path.upper()
-    if sum(temp_match):
-        assigned_cam_num = int(df.loc[temp_match,'CameraNum'])
-    else:
-        assigned_cam_num = -1
-    
     # Text display settings
     font = cv2.FONT_HERSHEY_SIMPLEX
     org = (50, 50)
@@ -101,14 +112,14 @@ for idx_cam, temp_path in enumerate(format_device_paths):
     color = (255, 0, 0)  # Blue in BGR
     thickness = 2  # Line thickness in pixels
 
-    window_name = f'Camus Assign Camera Info: camera ({idx_cam+1}/{len(format_device_paths)}) {assigned_cam_num} : {temp_path}'
+    window_name = f'Camus Assign Camera Info: camera ({idx_cam+1}/{len(format_device_paths)}) {assigned_cam_num} : {temp_name} : {temp_path}'
     # LOOP runs if capturing has been initialized.
     while True:
         # reads frames from a camera, ret checks return at each frame
         ret, frame = cap.read()
     
         # Put text on image
-        frame = cv2.putText(frame, f'Assigned CameraNum= {assigned_cam_num}', org, font, fontScale, color, thickness, cv2.LINE_AA)
+        frame = cv2.putText(frame, f'Assigned CameraNum= {assigned_cam_num}, Notes= {temp_name}', org, font, fontScale, color, thickness, cv2.LINE_AA)
         
         # Show frame in window
         cv2.imshow(window_name, frame)
@@ -116,11 +127,11 @@ for idx_cam, temp_path in enumerate(format_device_paths):
         # Quick wait/check for key to stop the program
         temp_char = cv2.waitKey(1) & 0xFF
         
-        if (temp_char) == ord('q') or (temp_char) == ord('n'):
+        if (temp_char) == ord('q') or (temp_char) == ord('Q'):
             break
-        elif temp_char == ord('c') or temp_char == ord('i'):
-            print('Change Index')
-            str_idx = input(f"What number should camera {temp_path} be? (enter number): ")
+        elif temp_char == ord('c') or temp_char == ord('C'):
+            print('Change assigned camera number')
+            str_idx = input(f"What number should camera {temp_name}, {device_names[idx_cam]} = {temp_path} be? (enter number): ")
             assigned_cam_num = int(str_idx)
             
             # ### Check that this number is not already in use
@@ -132,9 +143,8 @@ for idx_cam, temp_path in enumerate(format_device_paths):
             else:
                 df = df.append({'CameraNum': assigned_cam_num
                                 , 'DevicePath': temp_path.upper()
-                                , 'Notes': device_names[idx_cam]}
-                                , ignore_index = True)
-            # ### Backup old csv file
+                                , 'Notes': temp_name
+                                }, ignore_index = True)
 
             # Sort by camera numbers
             df = df.sort_values(by = ['CameraNum'])
