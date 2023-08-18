@@ -1,8 +1,8 @@
 # Test Movies/Data
 Code/CamusInfo*.csv
 Code/Backup/CamusInfo*.csv
+Code/Data/*.csv
 Archive/
-Data/*.csv
 *.avi
 *.mp4
 
