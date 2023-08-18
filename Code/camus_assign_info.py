@@ -80,14 +80,13 @@ cap_set = {
 CAP_CODEC = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last after all other settings. Does not support 1280x720 full field of view?!
 
 
-
 # Initialize webcam & check settings
 for idx_cam, temp_path in enumerate(format_device_paths):
     # Check if camera already in camus_info, if so present assigned camera num
     temp_match = df['DevicePath'] == temp_path.upper()
     if sum(temp_match):
-        assigned_cam_num = int(df.loc[temp_match,'CameraNum'])
-        temp_name = df.loc[temp_match,'Notes'].values[0]
+        assigned_cam_num = int(df.loc[temp_match, 'CameraNum'])
+        temp_name = df.loc[temp_match, 'Notes'].values[0]
     else:
         assigned_cam_num = -1
         temp_name = device_names[idx_cam]
@@ -134,12 +133,17 @@ for idx_cam, temp_path in enumerate(format_device_paths):
             str_idx = input(f"What number should camera {temp_name}, {device_names[idx_cam]} = {temp_path} be? (enter number): ")
             assigned_cam_num = int(str_idx)
             
-            # ### Check that this number is not already in use
-            
-            # Save info back to InfoCamus.csv file
+            # Check that this number is not already in use for cameras with other device paths
+            for idx_match, flag_match in enumerate(df['CameraNum'] == assigned_cam_num):
+                if flag_match and not df['DevicePath'][idx_match] == temp_path.upper():
+                    change_number = df['CameraNum'].max() + 1
+                    print(f'Also changed another camera that already had that same assigned number to {change_number}')
+                    df.loc[idx_match, 'CameraNum'] = change_number
+
+            # Save new assigned info back to InfoCamus.csv file
             temp_match = df['DevicePath'] == temp_path.upper()
             if sum(temp_match):
-                df.loc[temp_match,'CameraNum'] = assigned_cam_num
+                df.loc[temp_match, 'CameraNum'] = assigned_cam_num
             else:
                 df = df.append({'CameraNum': assigned_cam_num
                                 , 'DevicePath': temp_path.upper()
@@ -150,7 +154,10 @@ for idx_cam, temp_path in enumerate(format_device_paths):
             df = df.sort_values(by = ['CameraNum'])
                                 
             # Write back to file
-            df.to_csv(file_info, index=False)
+            try:
+                df.to_csv(file_info, index=False)
+            except:
+                print('Could not write to file {file_info}. Perhaps it is open somewhere?')
 
     # When done with this camera, close windows/release webcam
     cap.release()  # Release webcam

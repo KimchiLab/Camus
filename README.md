@@ -29,7 +29,7 @@ Go to the python script directory
 cd C:\GitHub\Camus\Code
 python camus.py  
 This will prompt you to enter the filename (default = "Test") and camera index (default = 0)  
-Files will be saved to the movies subfolder if it exists  
+Files will be saved to the Data subfolder if it exists  
 
 ### Single command line run
 Or to do this all in one line:  

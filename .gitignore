@@ -2,7 +2,7 @@
 Code/CamusInfo*.csv
 Code/Backup/CamusInfo*.csv
 Archive/
-Data/
+Data/*.csv
 *.avi
 *.mp4
 
