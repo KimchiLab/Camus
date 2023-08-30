@@ -106,17 +106,24 @@ for idx_cam, temp_path in enumerate(format_device_paths):
 
     # Text display settings
     font = cv2.FONT_HERSHEY_SIMPLEX
-    org = (50, 50)
-    fontScale = 1
-    color = (255, 0, 0)  # Blue in BGR
-    thickness = 2  # Line thickness in pixels
+    org = (20, 20)
+    fontScale = 0.5
+    color = (0, 0, 255)  # Blue in BGR
+    thickness = 1  # Line thickness in pixels
 
     window_name = f'Camus Assign Camera Info: camera ({idx_cam+1}/{len(format_device_paths)}) {assigned_cam_num} : {temp_name} : {temp_path}'
     # LOOP runs if capturing has been initialized.
     while True:
+        SCALE = 3  # How much smaller to make the image, e.g. 3=1/3 of original size
+        VID_WIDTH = int(cap.get(getattr(cv2, "CAP_PROP_FRAME_WIDTH"))/SCALE)
+        VID_HEIGHT = int(cap.get(getattr(cv2, "CAP_PROP_FRAME_HEIGHT"))/SCALE)
+
         # reads frames from a camera, ret checks return at each frame
         ret, frame = cap.read()
     
+        # Resize frame (if needed?)
+        frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
+        
         # Put text on image
         frame = cv2.putText(frame, f'Assigned CameraNum= {assigned_cam_num}, Notes= {temp_name}', org, font, fontScale, color, thickness, cv2.LINE_AA)
         
