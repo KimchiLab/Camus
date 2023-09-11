@@ -59,4 +59,11 @@ Click on the details tab, and under property, select Device instance path
 Right click and copy this value 
 Paste the value to the CamusInfo.csv file   
 
+### Camera Placement in Cage
+In order for deeplabcut to function properly, it must be able to track the mouse at all times.
+For our cages (Allentown NexGen Mouse 500), the camera should be placed where the wings just line up with the edge of the micro-barrier lid (the purple grate).
+The wings should then be taped to the sides using the strongest available tape--we use duct tape. 
+In total, there should be 6 pieces of tape: 1 on each wing tip, and 2 separate pieces on each wing itself.
+Finally, the cord should be taped such that it runs down the middle of the cage as to not interfere with the bottle holder or the food holder. 
+
 Please note that windows will typically assign the same Device instance path to any camera of the same type connected to a specific USB port. To keep things stable, always connect the same intended camera to the same USB port. It can be helpful to label the port and any USB cable and camera with the intended number.  
