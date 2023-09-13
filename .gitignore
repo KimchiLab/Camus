@@ -6,6 +6,9 @@ Archive/
 *.avi
 *.mp4
 
+# Blender Temp/Backup Files
+*.blend1
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
