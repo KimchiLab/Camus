@@ -5,7 +5,7 @@ Camera for homecage recordings of Mus musculus mice
 Eyal Y. Kimchi  
 Andrew Si-Zu Lu  
 Nicholas Angulo  
-Silas Staten-List  
+Silas Staten-Lusty  
 
 This package also makes use of modifications of the pygrabber python package, released under the MIT license at https://github.com/bunkahle/pygrabber  
 
