@@ -94,7 +94,8 @@ for idx_cam, temp_path in enumerate(format_device_paths):
     print(f'({idx_cam+1}/{len(format_device_paths)}) Opening camera OpenCV index= {idx_cam}, assigned num= {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
     cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
     if not cap.isOpened():
-        camus_error(f'Could not open camera index {idx_cam}, device path {temp_path}')  # Ensure capture index device has been opened
+        print('\x1b[31;1m' + f'Could not open camera index {idx_cam}, device path {temp_path}' + '\x1b[0m')  # Ensure capture index device has been opened
+        continue
     for prop in cap_set:
         temp_prop = 'CAP_PROP_' + prop.upper()
         ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
