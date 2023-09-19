@@ -1,5 +1,6 @@
 # Camus
-Camera for homecage recordings of Mus musculus mice
+Camera for homecage recordings of Mus musculus mice  
+*the whole of life can be summed up in an image* - ALbert Camus, Between Yes and No
 
 ### Contributors
 Eyal Y. Kimchi  
