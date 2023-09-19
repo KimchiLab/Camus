@@ -5,6 +5,7 @@ Code/Data/*.csv
 Archive/
 *.avi
 *.mp4
+~*.*
 
 # Blender Temp/Backup Files
 *.blend1
