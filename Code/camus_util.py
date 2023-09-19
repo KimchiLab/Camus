@@ -12,7 +12,7 @@ import sys
 import time
 import pandas as pd # To load csv files using pandas
 from pygrabber.dshow_graph import FilterGraph # To get Windows DevicePath info for each camera
-
+from cv2 import waitKey
 
 def camus_error(msg):
     # CONSTANTS
@@ -29,7 +29,6 @@ def check_platform():
     TARGET_PLATFORM = "Windows"
     if current_platform != TARGET_PLATFORM:
         camus_error(f'Only {TARGET_PLATFORM} platform currently supported, not {current_platform}')
-
 
 
 def get_camera_index():
@@ -128,3 +127,16 @@ def get_camera_index():
         print(f'Target camera {num_cam_target} not found ({df.loc[df_row_target, "Notes"]}: {df.loc[df_row_target, "DevicePath"]})')
 
     return idx_return, num_cam_target
+
+
+def input_number(): # Indefinite blocking call until New line
+    txt = ""
+    while True:
+        temp_key = waitKey(0) & 0xFF
+        if temp_key == ord("\n") or temp_key == ord("\r"): # Enter Key
+            break
+        else:
+            txt = txt + chr(temp_key)
+
+    num = int(txt)
+    return num

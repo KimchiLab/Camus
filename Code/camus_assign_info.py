@@ -7,12 +7,12 @@ Make sure you are in the correct working directory
 """
 
 from datetime import datetime
-import os.path # To navigate paths within the OS
-import re # Regular Expressions
-import pandas as pd # To load csv files using pandas
+import os.path  # To navigate paths within the OS
+import re  # Regular Expressions
+import pandas as pd  # To load csv files using pandas
 import cv2  # OpenCV
-from pygrabber.dshow_graph import FilterGraph # To get Windows DevicePath info for each camera
-from camus_util import camus_error, check_platform  # Utility file for camus
+from pygrabber.dshow_graph import FilterGraph  # To get Windows DevicePath info for each camera
+from camus_util import camus_error, check_platform, input_number  # Utility file for camus
 
 check_platform()
 
@@ -23,7 +23,7 @@ try:
     device_names = graph.get_input_devices() # Get device default friendly names, may have more than 1 with same name
     device_paths = graph.get_input_device_paths() # Get DevicePath for each device, unique even if same Friendly names
 except ValueError:
-    camus_error('ERROR: No available cameras at the moment on this computer!\n')
+    camus_error('No available cameras at the moment on this computer!\n')
 
 
 # Cycle through each current camera
@@ -91,10 +91,10 @@ for idx_cam, temp_path in enumerate(format_device_paths):
         assigned_cam_num = -1
         temp_name = device_names[idx_cam]
     
-    print(f'({idx_cam+1}/{len(format_device_paths)}) Opening camera OpenCV index= {idx_cam}, assigned num= {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
+    print(f'({idx_cam+1}/{len(format_device_paths)}) Opening Assigned# = {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
     cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
     if not cap.isOpened():
-        print('\x1b[31;1m' + f'Could not open camera index {idx_cam}, device path {temp_path}' + '\x1b[0m')  # Ensure capture index device has been opened
+        print('\x1b[31;1m' + f'Could not open Assigned {assigned_cam_num}, temp/OpenCV camera index {idx_cam}, device path {temp_path}' + '\x1b[0m')  # Ensure capture index device has been opened
         continue
     for prop in cap_set:
         temp_prop = 'CAP_PROP_' + prop.upper()
@@ -134,13 +134,17 @@ for idx_cam, temp_path in enumerate(format_device_paths):
         # Quick wait/check for key to stop the program
         temp_char = cv2.waitKey(1) & 0xFF
         
-        if (temp_char) == ord('q') or (temp_char) == ord('Q'):
+        if (temp_char) == ord('q') or (temp_char) == ord('Q'):  # Quit script
+            camus_error('Quitting per user request\n')
+        if (temp_char) == ord('n') or (temp_char) == ord('N'):  # Next camera
             break
-        elif temp_char == ord('c') or temp_char == ord('C'):
-            print('Change assigned camera number')
-            str_idx = input(f"What number should camera {temp_name}, {device_names[idx_cam]} = {temp_path} be? (enter number): ")
-            assigned_cam_num = int(str_idx)
-            
+        elif temp_char == ord('c') or temp_char == ord('C'):  # Change assigned num
+            print('Change assigned camera number: Enter digits followed by <Enter> key')
+            # str_idx = input(f"What number should camera {temp_name}, {device_names[idx_cam]} = {temp_path} be? (enter number): ")
+            # assigned_cam_num = int(str_idx)
+            assigned_cam_num = input_number()
+            print(f'Changed to assigned camera number {assigned_cam_num}')
+
             # Check that this number is not already in use for cameras with other device paths
             for idx_match, flag_match in enumerate(df['CameraNum'] == assigned_cam_num):
                 if flag_match and not df['DevicePath'][idx_match] == temp_path.upper():
