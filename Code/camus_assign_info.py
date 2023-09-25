@@ -81,7 +81,11 @@ CAP_CODEC = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster
 
 
 # Initialize webcam & check settings
-for idx_cam, temp_path in enumerate(format_device_paths):
+# for idx_cam, temp_path in enumerate(format_device_paths):
+idx_cam = 0
+while idx_cam < len(format_device_paths):
+    temp_path = format_device_paths[idx_cam]
+    
     # Check if camera already in camus_info, if so present assigned camera num
     temp_match = df['DevicePath'] == temp_path.upper()
     if sum(temp_match):
@@ -90,7 +94,8 @@ for idx_cam, temp_path in enumerate(format_device_paths):
     else:
         assigned_cam_num = -1
         temp_name = device_names[idx_cam]
-    
+
+    # Camera Setup
     print(f'({idx_cam+1}/{len(format_device_paths)}) Opening Assigned# = {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
     cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
     if not cap.isOpened():
@@ -104,6 +109,9 @@ for idx_cam, temp_path in enumerate(format_device_paths):
     ret = cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*CAP_CODEC))
     # if not ret:
     #     print("Could not adjust camera/capture setting for codec")
+    SCALE = 3  # How much smaller to make the image, e.g. 3=1/3 of original size
+    VID_WIDTH = int(cap.get(getattr(cv2, "CAP_PROP_FRAME_WIDTH"))/SCALE)
+    VID_HEIGHT = int(cap.get(getattr(cv2, "CAP_PROP_FRAME_HEIGHT"))/SCALE)
 
     # Text display settings
     font = cv2.FONT_HERSHEY_SIMPLEX
@@ -111,14 +119,9 @@ for idx_cam, temp_path in enumerate(format_device_paths):
     fontScale = 0.5
     color = (0, 0, 255)  # Blue in BGR
     thickness = 1  # Line thickness in pixels
-
     window_name = f'Camus Assign Camera Info: camera ({idx_cam+1}/{len(format_device_paths)}) {assigned_cam_num} : {temp_name} : {temp_path}'
-    # LOOP runs if capturing has been initialized.
+    
     while True:
-        SCALE = 3  # How much smaller to make the image, e.g. 3=1/3 of original size
-        VID_WIDTH = int(cap.get(getattr(cv2, "CAP_PROP_FRAME_WIDTH"))/SCALE)
-        VID_HEIGHT = int(cap.get(getattr(cv2, "CAP_PROP_FRAME_HEIGHT"))/SCALE)
-
         # reads frames from a camera, ret checks return at each frame
         ret, frame = cap.read()
     
@@ -131,13 +134,24 @@ for idx_cam, temp_path in enumerate(format_device_paths):
         # Show frame in window
         cv2.imshow(window_name, frame)
     
-        # Quick wait/check for key to stop the program
+        # Quick wait/check for input
         temp_char = cv2.waitKey(1) & 0xFF
-        
         if (temp_char) == ord('q') or (temp_char) == ord('Q'):  # Quit script
             camus_error('Quitting per user request\n')
-        if (temp_char) == ord('n') or (temp_char) == ord('N'):  # Next camera
-            break
+        if (temp_char) == ord('p') or (temp_char) == ord('P') or (temp_char) == ord('-'):  # Previous camera
+            idx_cam -= 1
+            if idx_cam < 0:
+                print('Already at first camera')
+                idx_cam = 0
+            else:
+                break
+        if (temp_char) == ord('n') or (temp_char) == ord('N') or (temp_char) == ord('+'):  # Next camera
+            idx_cam += 1
+            if idx_cam > len(format_device_paths):
+                print('Already past last camera')
+                idx_cam = len(format_device_paths)
+            else:
+                break
         elif temp_char == ord('c') or temp_char == ord('C'):  # Change assigned num
             print('Change assigned camera number: Enter digits followed by <Enter> key')
             # str_idx = input(f"What number should camera {temp_name}, {device_names[idx_cam]} = {temp_path} be? (enter number): ")
