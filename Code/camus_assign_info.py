@@ -191,5 +191,5 @@ while idx_cam < len(format_device_paths):
     # When done with this camera, close windows/release webcam
     cap.release()  # Release webcam
     cv2.destroyAllWindows()  # De-allocate any associated memory usage
-    print(f'Done with camera {idx_cam}, path {temp_path}')
+    print(f'Done with temp index {idx_cam}, path {temp_path}')
 
