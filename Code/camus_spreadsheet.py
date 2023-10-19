@@ -22,7 +22,7 @@ import subprocess
 check_platform()
 
 # Load any planned mouse/camera assignments for this day
-dir_user = r'C:\Users\ekimc'
+dir_user = r'C:\Users\Eyal'
 dir_colony = r'OneDrive - Northwestern University\Animal Research'
 file_colony_orig = 'MouseColony.xlsx'
 file_colony_temp = 'temp_colony.xlsx'
@@ -30,11 +30,10 @@ sheet_colony = 'Injections'
 # Can not load spreadsheet directly if the file is a OneDrive file open in Excel, copy to a temp file then open
 # https://stackoverflow.com/questions/35743905/pd-read-excel-throws-permissionerror-if-file-is-open-in-excel
 # Other solutions tried: default engine = xlrd, openpyxl also doesn't work when open; xlwings also doesn't work for active OneDrive files
-str_copy = r'copy "C:\Users\ekimc\OneDrive - Northwestern University\Animal Research\MouseColony.xlsx" "C:\Users\ekimc\OneDrive - Northwestern University\Animal Research\temp_colony.xlsx"'
-### EK to here, make str_copy programmable
+str_copy = f'copy "{os.path.join(dir_user, dir_colony, file_colony_orig)}" "{os.path.join(dir_user, dir_colony, file_colony_temp)}"'
 p = subprocess.call(['powershell.exe', str_copy])
 df_colony = pd.read_excel(io=os.path.join(dir_user, dir_colony, file_colony_temp), sheet_name=sheet_colony)  # default engine = xlrd, openpyxl also doesn't work when open
-
+### EK TO HERE, NEED TO USE SPREADSHEET BELOW
 
 # Define save path
 SAVE_PATH = 'Data/'
