@@ -4,8 +4,9 @@ Before starting make sure you use all parts that are already printed before repr
 Place any extra parts in the yellow bin outside 13-310 labeled “camera parts”
 
 ## 3D Printed Parts
-1. CameraHolder & Cap: Can be printed together from C:\GitHub\Camus\Hardware\3dPrint\CameraHolder\CameraHolder_0.3mm_PLA_MK3S_2h55m.gcode
-1. 2 Photosensor covers for LED panel (black PLA)
+1. CameraHolder & Cap
+1. 2 Photosensor covers for LED panel: **Must be printed in black PLA for light shielding**
+1. Cage Top mouse escape prevention
 
 ## Other parts/materials
 1. Camera: 120 degree ELP Webcam (remove LED board)
@@ -15,7 +16,7 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 #### Cables
 1. USB to JST cable (thin/3.5mm): connects camera to USB extension 
 1. 3m USB 2.0 A-to-A Extension cable: connect camera USB cable to computer
-1. Custom soldered Y-JST to 2 JST cables (2mm JST connectors): connects camera to two LED panels
+1. Custom soldered Y-JST to 2 JST cables (2mm JST connectors): connects camera to two LED panels  
 	Take the JST-JST wire from the camera to the initial led plate. You will have to cut this connection, find another wire with the same JST ends on both sides, and then solder these wires together to create a ‘Y’ shaped wiring coming out of the camera. Cover the future joint with heat shrink tubing before soldering.
 
 #### Adhesives
@@ -26,20 +27,25 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 ## Building
 1. 3D print all necessary parts
 1. Make a Y shaped JST to JST x 2 cable (described above). 
-1. Take the camera and connect it to the two spinel LED plates. 
-You will have to cut this connection, find another wire with the same JST ends on both sides, and then solder these wires together to create a ‘Y’ shaped wiring coming out of the camera. 
-1. Take the camera and connect it to the two spinel LED plates. This wiring should have one initial JST connection to the camera that is connected to another JST on the led plate. 
-1. Make sure the red wires are connecting to the positive terminal on all plates
-1. Replace the USB cable the camera comes with the 3.5mm USB to JST cable 
-1. Place the camera into the holder. Tuck the wiring underneath it, and make sure the part of the wire that extends to the USB cable goes through the opening in the center out the back. 
-1. Place the light sensor cover over each Led panel (make sure it printed in black as any other filament will let light leak through).
-1. Use 8 “2-56 3/16 screws” to screw in the LED Panel, making sure the photosensor is pointed outwards, away from the center.
-1. Cover the 2 innermo 	st LEDs on each panel with black electrical tape
+1. Take the camera and connect it to the two spinel LED plates. This wiring should have one initial JST connection to the camera that is connected to another JST on the led plate. **Make sure the red wires are connecting to the positive terminal on all plates, otherwise the LED boards will smoke and be ruined**
+1. Make sure the camera USB to JST cable is a 3.5mm diameter cable. If larger, replace it with a 3.5mm cable.
+1. Place the camera into the holder. Tuck the wiring underneath it, and make sure the USB connecter  through the opening in the center out the back. 
+1. Place the photosensor cap over each Led panel photosensor. Use the cyanoacrylate to glue the cap to the board, otherwise the mice will eventually remove them (even if fit was originally tight).
+1. Use 8 “2-56 3/16" screws” to screw in the two LED Panels, making sure the photosensor is pointed outwards (laterally), away from the center.
+1. Cover the 2 innermost (most medial) LEDs on each panel with black electrical tape
 1. Put the square holder with the lens hole on top of the camera
-1. Use 4 “2-56 1in+1/8 screws” to screw in the camera square holder cap to the housing
-1. Tape the camera to the sides of the mouse lid using duct tape. Tape the USB wiring to the outside of the top of the lid so that it lays as flat as possible and the cage can slide in the rack.
-1. 
+1. Use 4 “2-56 1in+1/8" screws” to screw in the camera square holder cap to the housing
 
 ## Securing the Camera to the Ceiling
-1. Make sure to use duct tape to cover and adhere cable and the camera to the ceiling  
-
+1. Put the camera holder in the center of the cage.
+1. Take a 2" wide x 4" long strip of duct tape and split it down the middle so you have two 1" pieces.
+1. Use the pieces to tape the lateral edge tabs of the wings of the camera holder to the sides of the cage top.
+1. Take two 2" wide x 2" long pieces of duct tape.
+1. Use the pieces to tape the flat/longer wings of the camera holder to the ceiling of the cage top.
+1. Thread the USB cord through the cage top 
+1. Thread the USB cord through the mouse escape prevention system grid
+1. Tape the USB wiring to the outside of the top of the lid so that it lays as flat as possible and the cage can slide in the rack.
+1. Tape the USB wiring to the side of the Cage
+1. Connect the USB cable to the extension cable
+1. Make sure to cover the USB connection very securely and firmly to the side of the cage. **If this can wiggle, the camera will become disconnected and need to be unplugged and plugged back in.**
+1. Plug the extension cable into the computer. Make sure there is enough slack. 
