@@ -18,7 +18,7 @@ conda activate Camus
 conda install -c conda-forge opencv  
 pip install opencv-contrib-python  
 conda update ffmpeg  
-pip install pandas lxml comtypes 
+pip install pandas lxml comtypes  
 
 ### Main Script
 Code\camus.py
