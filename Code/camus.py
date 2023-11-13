@@ -11,13 +11,15 @@ from datetime import datetime
 import os.path  # To navigate paths within the OS
 import cv2  # OpenCV
 from camus_util import get_camera_index, camus_error, check_platform  # Utility file for camus
+import ctypes
 
 check_platform()
 
 # Define save path
-SAVE_PATH = 'Data/'
+SAVE_PATH = 'Data'
 if not os.path.exists(SAVE_PATH):  # Make sure path exists
-    SAVE_PATH = ''
+    os.mkdir(SAVE_PATH)
+    # SAVE_PATH = ''
 
 # Set Filename/Participant name
 FILENAME_DEFAULT = "Test"
@@ -97,14 +99,25 @@ fourcc = cv2.VideoWriter_fourcc(*VID_CODEC)  # Same output as x264 & avc1
 out = ''
 file_csv = ''
 
-# Start counters (frames & time)
+
+# Screen settings: move window
+window_name = f"{filename_prefix}_Cam{num_cam_target:02d}"
+user32 = ctypes.windll.user32
+screen_width = user32.GetSystemMetrics(78)  # For windows multi-monitor setups: width, height
+screen_height = user32.GetSystemMetrics(79)  # For windows multi-monitor setups: width, height
+cv2.namedWindow(window_name)  # Create named window
+window_x = (VID_WIDTH * num_cam_target + 1) % screen_width
+window_y = (VID_HEIGHT * (num_cam_target // (screen_width // VID_WIDTH)) % screen_height)
+cv2.moveWindow(window_name, window_x, window_y)
+
+
+# Setup window and Start counters (frames & time)
 print("Starting recording...")
 idx_file = 0
 num_frame_in_file = [0]  # keep as list
 MAX_FRAME_IN_FILE = 2 * 60 * 60 * cap_set['fps']  # hr * min * sec * fps = Guessing at how much time is less than 2GB file, need to confirm
 # MAX_FRAME_IN_FILE = 10 * cap_set['fps']  # Guessing at how much time is less than 2GB file, need to confirm
 ts_start = time.perf_counter()
-window_name = f"{filename_prefix}_Cam{num_cam_target:02d}"
 
 # LOOP runs if capturing has been initialized.
 while True:
@@ -162,6 +175,7 @@ print(f'fps actual: {sum(num_frame_in_file) / dur}')
 
 # When completely done, close windows/release webcam
 cap.release()  # Release webcam
+cv2.destroyWindow(window_name)
 cv2.destroyAllWindows()  # De-allocate any associated memory usage
 print("Done!")
 
