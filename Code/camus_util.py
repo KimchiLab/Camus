@@ -14,26 +14,63 @@ import pandas as pd # To load csv files using pandas
 from pygrabber.dshow_graph import FilterGraph # To get Windows DevicePath info for each camera
 from cv2 import waitKey
 
-def camus_capture_settings():
-    cap_set = {
-        "frame_width": 1920,
-        "frame_height": 1080,
-        "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
-        "sharpness": 2.0,  # Min 0.0, Max 6.0, default 2.0
-        # Settings to change for brightness adjustments
-        "exposure": -8.0,  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
-        "brightness": 20.0,  # Min -64.0, Max 64.0, default 0.0
-        "contrast": 32.0,  # Min 0.0, Max 64.0, default 32.0
-        "gamma": 100.0,  # Range 72.0 to 500.0, Default0 100.0
-        "gain": 0.0,  # Range 0.0 to 100.0; Default 0.0
-        "backlight": 1.0,  # Range 0.0 to 2.0; Default 1.0
-        # Not needed or supported:
-        # "saturation": 32.0,  # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
-        # "hue": 0.0, # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
-        # cap_white_balance =  # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
-    }
+def camus_capture_settings(device_name):
     # Folloiwng settings need to be formatted differently
     CAP_CODEC = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last after all other settings. Does not support 1280x720 full field of view?!
+    if device_name == "HD USB Camera":  # ELP Webcam names
+        cap_set = {
+            "frame_width": 1920,
+            "frame_height": 1080,
+            "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
+            "sharpness": 2.0,  # Min 0.0, Max 6.0, default 2.0
+            # Settings to change for brightness adjustments
+            "exposure": -8.0,  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
+            "brightness": 20.0,  # Min -64.0, Max 64.0, default 0.0
+            "contrast": 32.0,  # Min 0.0, Max 64.0, default 32.0
+            "gamma": 100.0,  # Range 72.0 to 500.0, Default 100.0
+            "gain": 0.0,  # Range 0.0 to 100.0; Default 0.0
+            "backlight": 1.0,  # Range 0.0 to 2.0; Default 1.0
+            # Not needed or supported:
+            # "saturation": 32.0,  # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
+            # "hue": 0.0, # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
+            # cap_white_balance =  # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
+        }
+    elif device_name == "HD Pro Webcam C920":  # Desktop Webcam
+        cap_set = {
+            "frame_width": 1920,
+            "frame_height": 1080,
+            "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
+            # "sharpness": 2.0,  # Min 0.0, Max 6.0, default 2.0
+            # # Settings to change for brightness adjustments
+            # "exposure": -6.0,  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
+            # "brightness": 0.0,  # Min -64.0, Max 64.0, default 0.0
+            # "contrast": 32.0,  # Min 0.0, Max 64.0, default 32.0
+            # "gamma": 100.0,  # Range 72.0 to 500.0, Default 100.0
+            # "gain": 0.0,  # Range 0.0 to 100.0; Default 0.0
+            # "backlight": 1.0,  # Range 0.0 to 2.0; Default 1.0
+            # # Not needed or supported:
+            # # "saturation": 32.0,  # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
+            # # "hue": 0.0, # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
+            # # cap_white_balance =  # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
+        }
+    else:
+        cap_set = {
+            "frame_width": 1920,
+            "frame_height": 1080,
+            "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
+            "sharpness": 2.0,  # Min 0.0, Max 6.0, default 2.0
+            # Settings to change for brightness adjustments
+            "exposure": -8.0,  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
+            "brightness": 20.0,  # Min -64.0, Max 64.0, default 0.0
+            "contrast": 32.0,  # Min 0.0, Max 64.0, default 32.0
+            "gamma": 100.0,  # Range 72.0 to 500.0, Default 100.0
+            "gain": 0.0,  # Range 0.0 to 100.0; Default 0.0
+            "backlight": 1.0,  # Range 0.0 to 2.0; Default 1.0
+            # Not needed or supported:
+            # "saturation": 32.0,  # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
+            # "hue": 0.0, # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
+            # cap_white_balance =  # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
+        }
     return cap_set, CAP_CODEC
 
 

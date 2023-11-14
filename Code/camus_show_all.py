@@ -14,16 +14,15 @@ import ctypes
 from camus_util import camus_error, check_platform, camus_capture_settings  # Utility file for camus
 from pygrabber.dshow_graph import FilterGraph  # To get Windows DevicePath info for each camera: 
 
-def process_camera(assigned_cam_num, idx_cam, temp_name, temp_path):
+def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
     # Camera/Capture settings:
     # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
-    cap_set, CAP_CODEC = camus_capture_settings()
+    cap_set, CAP_CODEC = camus_capture_settings(device_name)
     
     # Camera Setup
-    # print(f'({idx_cam+1}/{len(format_device_paths)}) Opening Assigned# = {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
     cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
     if not cap.isOpened():
-        print('\x1b[31;1m' + f'Could not open Assigned {assigned_cam_num}, temp/OpenCV camera index {idx_cam}, device path {temp_path}' + '\x1b[0m')  # Ensure capture index device has been opened
+        print('\x1b[31;1m' + f'Could not open Assigned {assigned_cam_num}, temp/OpenCV camera index {idx_cam}, device {device_name}' + '\x1b[0m')  # Ensure capture index device has been opened
     for prop in cap_set:
         temp_prop = 'CAP_PROP_' + prop.upper()
         ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
@@ -44,12 +43,13 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, temp_path):
     thickness = 1  # Line thickness in pixels
     
     # Screen settings: move window
-    window_name = f'Camus: Cam {assigned_cam_num} : {temp_name} : {temp_path}'
+    window_name = f'Camus: Cam {assigned_cam_num} : {temp_name} : {device_name}'
     user32 = ctypes.windll.user32
     screen_width = user32.GetSystemMetrics(78)  # For windows multi-monitor setups: width, height
     screen_height = user32.GetSystemMetrics(79)  # For windows multi-monitor setups: width, height
     cv2.namedWindow(window_name)  # Create named window
     window_x = (VID_WIDTH * idx_cam + 1) % screen_width
+    print(screen_height, screen_width, VID_HEIGHT, VID_WIDTH)
     window_y = (VID_HEIGHT * (idx_cam // (screen_width // VID_WIDTH)) % screen_height)
     cv2.moveWindow(window_name, window_x, window_y)
     
@@ -74,7 +74,7 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, temp_path):
     # When done with this camera, close windows/release webcam
     cap.release()  # Release webcam
     cv2.destroyAllWindows()  # De-allocate any associated memory usage
-    print(f'Done with temp index {idx_cam}, path {temp_path}')
+    print(f'Done with temp index {idx_cam}, device {device_name}')
 
     
 
@@ -131,6 +131,6 @@ if __name__ == '__main__':
             temp_name = device_names[idx_cam]
     
         # Start process for this camera
-        p = Process(target=process_camera, args=(assigned_cam_num, idx_cam, temp_name, temp_path, ))
+        p = Process(target=process_camera, args=(assigned_cam_num, idx_cam, temp_name, device_names[idx_cam], ))
         p.start()
     
