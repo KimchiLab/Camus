@@ -49,7 +49,7 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
     screen_height = user32.GetSystemMetrics(79)  # For windows multi-monitor setups: width, height
     cv2.namedWindow(window_name)  # Create named window
     window_x = (VID_WIDTH * idx_cam + 1) % screen_width
-    print(screen_height, screen_width, VID_HEIGHT, VID_WIDTH)
+    print(screen_width, screen_height, VID_WIDTH, VID_HEIGHT)
     window_y = (VID_HEIGHT * (idx_cam // (screen_width // VID_WIDTH)) % screen_height)
     cv2.moveWindow(window_name, window_x, window_y)
     
