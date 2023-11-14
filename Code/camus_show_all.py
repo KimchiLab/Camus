@@ -1,0 +1,136 @@
+"""
+Camus: Camera for Mus musculus
+Hardware and software for camera video recordings within mouse lab home cages
+This script will connect to all cameras currently plugged in 
+and display them simultaneously
+"""
+
+import os.path  # To navigate paths within the OS
+import re  # Regular Expressions
+import pandas as pd  # To load csv files using pandas
+import cv2  # OpenCV
+from multiprocessing import Process
+import ctypes
+from camus_util import camus_error, check_platform, camus_capture_settings  # Utility file for camus
+from pygrabber.dshow_graph import FilterGraph  # To get Windows DevicePath info for each camera: 
+
+def process_camera(assigned_cam_num, idx_cam, temp_name, temp_path):
+    # Camera/Capture settings:
+    # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
+    cap_set, CAP_CODEC = camus_capture_settings()
+    
+    # Camera Setup
+    # print(f'({idx_cam+1}/{len(format_device_paths)}) Opening Assigned# = {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
+    cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
+    if not cap.isOpened():
+        print('\x1b[31;1m' + f'Could not open Assigned {assigned_cam_num}, temp/OpenCV camera index {idx_cam}, device path {temp_path}' + '\x1b[0m')  # Ensure capture index device has been opened
+    for prop in cap_set:
+        temp_prop = 'CAP_PROP_' + prop.upper()
+        ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
+        # if not ret:
+        #     print(f'Could not adjust camera/capture setting for {prop}')
+    ret = cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*CAP_CODEC))
+    # if not ret:
+    #     print("Could not adjust camera/capture setting for codec")
+    SCALE = 3  # How much smaller to make the image, e.g. 3=1/3 of original size
+    VID_WIDTH = int(cap.get(getattr(cv2, "CAP_PROP_FRAME_WIDTH"))/SCALE)
+    VID_HEIGHT = int(cap.get(getattr(cv2, "CAP_PROP_FRAME_HEIGHT"))/SCALE)
+
+    # Text display settings
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    org = (20, 20)
+    fontScale = 0.5
+    color = (0, 0, 255)  # Blue in BGR
+    thickness = 1  # Line thickness in pixels
+    
+    # Screen settings: move window
+    window_name = f'Camus: Cam {assigned_cam_num} : {temp_name} : {temp_path}'
+    user32 = ctypes.windll.user32
+    screen_width = user32.GetSystemMetrics(78)  # For windows multi-monitor setups: width, height
+    screen_height = user32.GetSystemMetrics(79)  # For windows multi-monitor setups: width, height
+    cv2.namedWindow(window_name)  # Create named window
+    window_x = (VID_WIDTH * idx_cam + 1) % screen_width
+    window_y = (VID_HEIGHT * (idx_cam // (screen_width // VID_WIDTH)) % screen_height)
+    cv2.moveWindow(window_name, window_x, window_y)
+    
+    while True:
+        # reads frames from a camera, ret checks return at each frame
+        ret, frame = cap.read()
+    
+        # Resize frame (if needed?)
+        frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
+        
+        # Put text on image
+        frame = cv2.putText(frame, f'ID= {assigned_cam_num}, {temp_name}', org, font, fontScale, color, thickness, cv2.LINE_AA)
+        
+        # Show frame in window
+        cv2.imshow(window_name, frame)
+    
+        # Quick wait/check for input
+        temp_char = cv2.waitKey(1) & 0xFF
+        if (temp_char) == ord('q') or (temp_char) == ord('Q'):  # Quit script
+            camus_error('Quitting per user request\n')
+
+    # When done with this camera, close windows/release webcam
+    cap.release()  # Release webcam
+    cv2.destroyAllWindows()  # De-allocate any associated memory usage
+    print(f'Done with temp index {idx_cam}, path {temp_path}')
+
+    
+
+
+
+if __name__ == '__main__':
+    
+    check_platform()
+    
+    # first find what cameras are currently connected to/registered with Windows
+    # Get camera info using Windows DSHOW API from pygrabber
+    graph = FilterGraph()
+    try:
+        device_names = graph.get_input_devices() # Get device default friendly names, may have more than 1 with same name
+        device_paths = graph.get_input_device_paths() # Get DevicePath for each device, unique even if same Friendly names
+    except ValueError:
+        camus_error('No available cameras at the moment on this computer!\n')
+    
+    
+    # Cycle through each current camera
+    # Strip device paths to unique part for matching with device details
+    format_device_paths = []
+    for temp_path in device_paths:
+        temp_format = re.findall("\\\\\\\\\\?\\\(.*)#{", temp_path)
+        temp_format = temp_format[0]
+        temp_format = temp_format.replace("#", "\\")
+        format_device_paths.append(temp_format) # Diff is lowercase vs uppercase, and # -> \
+    
+    
+    # Load CamusInfo.csv info/details
+    # Check if there is saved Camera and Device Path Info
+    # Otherwise create a blank dataframe
+    file_prefix = 'CamusInfo'
+    file_info = file_prefix + '.csv'
+    flag_file_info_found = os.path.isfile(file_info)
+    if flag_file_info_found:
+        print(f'Camera Selection: Camus info file {file_info} found')
+        df = pd.read_csv(file_info)
+    else:
+        print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
+        df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes'])
+    
+    
+    # Initialize webcam & check settings
+    idx_cam = 0
+    for idx_cam, temp_path in enumerate(format_device_paths):
+        # Check if camera already in camus_info, if so present assigned camera num
+        temp_match = df['DevicePath'] == temp_path.upper()
+        if sum(temp_match):
+            assigned_cam_num = int(df.loc[temp_match, 'CameraNum'])
+            temp_name = df.loc[temp_match, 'Notes'].values[0]
+        else:
+            assigned_cam_num = -1
+            temp_name = device_names[idx_cam]
+    
+        # Start process for this camera
+        p = Process(target=process_camera, args=(assigned_cam_num, idx_cam, temp_name, temp_path, ))
+        p.start()
+    
