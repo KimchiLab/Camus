@@ -27,13 +27,13 @@ filename_prefix = input(f'Enter the filename prefix, typically the participant I
 print(f'Using filename prefix = {filename_prefix}\n')
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
-idx_cam, num_cam_target = get_camera_index()
+idx_cam, num_cam_target, device_name = get_camera_index()
 if idx_cam < 0:
     camus_error('No valid camera chosen, check active valid camera and info file')
 
 # Camera/Capture settings:
 # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
-cap_set, CAP_CODEC = camus_capture_settings()
+cap_set, CAP_CODEC = camus_capture_settings(device_name)
 
 # Initialize webcam & check settings
 print("Opening camera...")
