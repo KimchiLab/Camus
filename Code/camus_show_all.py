@@ -16,7 +16,6 @@ from pygrabber.dshow_graph import FilterGraph  # To get Windows DevicePath info 
 
 def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
     # Camera/Capture settings:
-    # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
     cap_set, CAP_CODEC = camus_capture_settings(device_name)
     
     # Camera Setup
@@ -116,6 +115,7 @@ if __name__ == '__main__':
     
     # Initialize webcam & check settings
     idx_cam = 0
+    processes=[]
     for idx_cam, temp_path in enumerate(format_device_paths):
         # Check if camera already in camus_info, if so present assigned camera num
         temp_match = df['DevicePath'] == temp_path.upper()
@@ -130,6 +130,19 @@ if __name__ == '__main__':
         # Start process for this camera: will not work for multiple cameras on same USB hub: at least on one computer (office desktop) tested so far
         p = Process(target=process_camera, args=(assigned_cam_num, idx_cam, temp_name, device_name, ))
         p.start()
+        processes.append(p)
 
         # Single process: one at a time: will work for multiple cameras on same USB hub
         # process_camera(assigned_cam_num, idx_cam, temp_name, device_name)
+
+    # Check if any processes have been quit, and if so wait for all processes to end
+    done = False
+    while not done:
+        for p_check in processes:
+            if not p_check.is_alive():
+                for p_end in processes:
+                    p_end.terminate()
+                done = True
+                break
+    for p in processes:
+        p.join()
