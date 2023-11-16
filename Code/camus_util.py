@@ -14,6 +14,49 @@ import pandas as pd # To load csv files using pandas
 from pygrabber.dshow_graph import FilterGraph # To get Windows DevicePath info for each camera
 from cv2 import waitKey
 
+def camus_capture_settings(device_name):
+    # Folloiwng settings need to be formatted differently
+    CAP_CODEC = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last in parent function after all other settings. Does not support 1280x720 full field of view?! Really should but likely crops funny https://www.webcamerausb.com/elp-infrared-usb-camera-support-ir-cut-free-driver-30fps-1080p-cctv-camera-board-with-24pcs-ir-led-p-317.html https://www.elpcctv.com/2mp-cmos-ov2710-sensor-free-driver-night-vision-ir-usb-camera-module-full-hd-1080p-p-383.html
+    if device_name == "HD USB Camera":  # ELP Webcam names
+        # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
+        cap_set = {
+            "frame_width": 1920,
+            "frame_height": 1080,
+            "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
+            "sharpness": 2.0,  # Min 0.0, Max 6.0, default 2.0
+            # Settings to change for brightness adjustments
+            "exposure": -8.0,  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
+            "brightness": 20.0,  # Min -64.0, Max 64.0, default 0.0
+            "contrast": 32.0,  # Min 0.0, Max 64.0, default 32.0
+            "gamma": 100.0,  # Range 72.0 to 500.0, Default 100.0
+            "gain": 0.0,  # Range 0.0 to 100.0; Default 0.0
+            "backlight": 1.0,  # Range 0.0 to 2.0; Default 1.0
+            # Not needed or supported:
+            # "saturation": 32.0,  # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
+            # "hue": 0.0, # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
+            # cap_white_balance =  # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
+        }
+    elif device_name == "HD Pro Webcam C920":  # Desktop Webcam
+        cap_set = {
+            "frame_width": 1920,
+            "frame_height": 1080,
+            "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
+        }
+    elif device_name == "DELL S2340T Webcam":  # Desktop Webcam
+        cap_set = {
+            "frame_width": 1920,
+            "frame_height": 1080,
+            "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
+        }
+    else:
+        cap_set = {
+            "frame_width": 1920,
+            "frame_height": 1080,
+            "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
+        }
+    return cap_set, CAP_CODEC
+
+
 def camus_error(msg):
     # CONSTANTS
     TIME_DELAY_EXIT_SEC = 5
@@ -35,6 +78,7 @@ def get_camera_index():
     """ Try to identify a specific windows camera to get OpencCV index, which may not be stable """
     idx_return = -1  # Default error return value
     num_cam_target = -1  # Default error return value
+    device_name = "No camera"  # Default error return value
 
     # first find what cameras are currently connected to/registered with Windows
     # Get camera info using Windows DSHOW API from pygrabber
@@ -44,7 +88,7 @@ def get_camera_index():
         device_paths = graph.get_input_device_paths() # Get DevicePath for each device, unique even if same Friendly names
     except ValueError:
         print('ERROR: No available cameras at the moment on this computer!\n')
-        return idx_return, num_cam_target
+        return idx_return, num_cam_target, device_name
 
     # Strip device paths to unique part for matching with device details
     format_device_paths = []
@@ -66,7 +110,7 @@ def get_camera_index():
     else:
         # Otherwise create a blank dataframe
         print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
-        df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes'])
+        df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes', 'DeviceName'])
         
     # Fill in dataframe with dummy active camera info
     df.insert(df.shape[1], "IndexCV2", -1)
@@ -80,8 +124,13 @@ def get_camera_index():
             df.loc[temp_match,'Status'] = "Found"
         # If camera are not listed in Camus file, display them too at the end
         else:
-            df = df.append({'CameraNum': df["CameraNum"].max()+1
+            if df.shape[0] == 0:
+                temp_num = 0
+            else:
+                temp_num = df["CameraNum"].max()+1
+            df = df.append({'CameraNum': temp_num
                             , 'DevicePath': temp_path
+                            , 'DeviceName': device_names[i]
                             , 'Notes': device_names[i]
                             , 'IndexCV2': i
                             , 'Status': 'Plugged in, Not in file'}
@@ -96,7 +145,8 @@ def get_camera_index():
         print(str_color + 
               f'Camera # {df["CameraNum"][count]:2d} = '
               f'{df["Status"][count]}: '
-              f'{df["Notes"][count]} '
+              f'{df["DeviceName"][count]} '
+              # f', {df["Notes"][count]} '
               f'(Path= {device_path}) '
               f'(temp index= {df["IndexCV2"][count]:2d})'
               + '\x1b[0m')
@@ -111,22 +161,23 @@ def get_camera_index():
             num_cam_target = int(num_cam_target)
         except ValueError:
             print(f'ERROR: "{num_cam_target}" could not be converted to integer camera index')
-            return idx_return, num_cam_target
+            return idx_return, num_cam_target, device_name
     # Make sure camera selected from info file is currently registered
     if isinstance(num_cam_target, int) and (sum(df['CameraNum'] == num_cam_target) > 0):
         df_row_target = df.where(df.CameraNum == num_cam_target).first_valid_index()
         print(f'Trying camera number = {num_cam_target}, {df.loc[df_row_target, "Notes"]}: {df.loc[df_row_target, "DevicePath"]}')
         idx_return = df.IndexCV2[df_row_target].item()
+        device_name = df.DeviceName[df_row_target]
     else:
         print(f'Camera index {num_cam_target} not valid')
-        return idx_return, num_cam_target
+        return idx_return, num_cam_target, device_name
 
     if idx_return >= 0:
         print(f'Target camera {num_cam_target} found at current python index {idx_return} ({df.loc[df_row_target,"Notes"]}: {df.loc[df_row_target, "DevicePath"]})')
     else:
         print(f'Target camera {num_cam_target} not found ({df.loc[df_row_target, "Notes"]}: {df.loc[df_row_target, "DevicePath"]})')
 
-    return idx_return, num_cam_target
+    return idx_return, num_cam_target, device_name
 
 
 def input_number(): # Indefinite blocking call until New line

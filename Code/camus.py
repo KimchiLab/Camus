@@ -10,14 +10,16 @@ import time
 from datetime import datetime
 import os.path  # To navigate paths within the OS
 import cv2  # OpenCV
-from camus_util import get_camera_index, camus_error, check_platform  # Utility file for camus
+from camus_util import get_camera_index, camus_error, check_platform, camus_capture_settings  # Utility file for camus
+import ctypes
 
 check_platform()
 
 # Define save path
-SAVE_PATH = 'Data/'
+SAVE_PATH = 'Data'
 if not os.path.exists(SAVE_PATH):  # Make sure path exists
-    SAVE_PATH = ''
+    os.mkdir(SAVE_PATH)
+    # SAVE_PATH = ''
 
 # Set Filename/Participant name
 FILENAME_DEFAULT = "Test"
@@ -25,31 +27,13 @@ filename_prefix = input(f'Enter the filename prefix, typically the participant I
 print(f'Using filename prefix = {filename_prefix}\n')
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
-idx_cam, num_cam_target = get_camera_index()
+idx_cam, num_cam_target, device_name = get_camera_index()
 if idx_cam < 0:
     camus_error('No valid camera chosen, check active valid camera and info file')
 
 # Camera/Capture settings:
 # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
-cap_set = {
-    "frame_width": 1920,
-    "frame_height": 1080,
-    "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
-    "sharpness": 2.0,  # Min 0.0, Max 6.0, default 2.0
-    # Settings to change for brightness adjustments
-    "exposure": -8.0,  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
-    "brightness": 20.0,  # Min -64.0, Max 64.0, default 0.0
-    "contrast": 32.0,  # Min 0.0, Max 64.0, default 32.0
-    "gamma": 100.0,  # Range 72.0 to 500.0, Default0 100.0
-    "gain": 0.0,  # Range 0.0 to 100.0; Default 0.0
-    "backlight": 1.0,  # Range 0.0 to 2.0; Default 1.0
-    # Not needed or supported:
-    # "saturation": 32.0,  # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
-    # "hue": 0.0, # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
-    # cap_white_balance =  # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
-}
-# Folloiwng settings need to be formatted differently
-CAP_CODEC = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last after all other settings. Does not support 1280x720 full field of view?!
+cap_set, CAP_CODEC = camus_capture_settings(device_name)
 
 # Initialize webcam & check settings
 print("Opening camera...")
@@ -97,14 +81,25 @@ fourcc = cv2.VideoWriter_fourcc(*VID_CODEC)  # Same output as x264 & avc1
 out = ''
 file_csv = ''
 
-# Start counters (frames & time)
+
+# Screen settings: move window
+window_name = f"{filename_prefix}_Cam{num_cam_target:02d}"
+user32 = ctypes.windll.user32
+screen_width = user32.GetSystemMetrics(78)  # For windows multi-monitor setups: width, height
+screen_height = user32.GetSystemMetrics(79)  # For windows multi-monitor setups: width, height
+cv2.namedWindow(window_name)  # Create named window
+window_x = (VID_WIDTH * num_cam_target + 1) % screen_width
+window_y = (VID_HEIGHT * (num_cam_target // (screen_width // VID_WIDTH)) % screen_height)
+cv2.moveWindow(window_name, window_x, window_y)
+
+
+# Setup window and Start counters (frames & time)
 print("Starting recording...")
 idx_file = 0
 num_frame_in_file = [0]  # keep as list
 MAX_FRAME_IN_FILE = 2 * 60 * 60 * cap_set['fps']  # hr * min * sec * fps = Guessing at how much time is less than 2GB file, need to confirm
 # MAX_FRAME_IN_FILE = 10 * cap_set['fps']  # Guessing at how much time is less than 2GB file, need to confirm
 ts_start = time.perf_counter()
-window_name = f"{filename_prefix}_Cam{num_cam_target:02d}"
 
 # LOOP runs if capturing has been initialized.
 while True:
@@ -162,6 +157,7 @@ print(f'fps actual: {sum(num_frame_in_file) / dur}')
 
 # When completely done, close windows/release webcam
 cap.release()  # Release webcam
+cv2.destroyWindow(window_name)
 cv2.destroyAllWindows()  # De-allocate any associated memory usage
 print("Done!")
 

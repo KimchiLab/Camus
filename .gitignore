@@ -7,6 +7,9 @@ Archive/
 *.mp4
 ~*.*
 
+# IDE Data
+.idea
+
 # Blender Temp/Backup Files
 *.blend1
 
