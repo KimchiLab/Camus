@@ -25,9 +25,9 @@ dir_local_parent = 'C:\DLC\VideosToProcess';
 
 % Do by mouse to save some of the processing
 [mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
-tic;
-% for i_mouse = 1:max(hash_mouseid)
-for i_mouse = 1
+tic_mouse = tic;
+for i_mouse = 1:max(hash_mouseid)
+% for i_mouse = 1
     fprintf('\n%3d/%3d: Mouse %s\n', i_mouse, max(hash_mouseid), mouseid{i_mouse});
     % Create local subfolder if it does not exist
     dir_local_sub = fullfile(dir_local_parent, mouseid{i_mouse});
@@ -53,6 +53,7 @@ for i_mouse = 1
 
     % Now process datetimes of each injection for this mouse
     idx_inj_mouse = find(hash_mouseid == i_mouse);
+    tic_inj = tic;
     for i_inj = 1:numel(idx_inj_mouse)
         idx_inj = idx_inj_mouse(i_inj);
         dts_inj = tbl_sub.dts_inj(idx_inj);
@@ -66,16 +67,21 @@ for i_mouse = 1
             fprintf('No files found!!!\n');
             continue;
         end
+        tic_file = tic;
         for i_file = 1:numel(idx_dts_files)
             target_filename = fullfile(dir_local_sub, filename_server_sub{idx_dts_files(i_file)});
             if ~exist(target_filename, 'file')
+                fprintf('%3d/%3d: File %s ', i_file, numel(idx_dts_files), filename_server_sub{idx_dts_files(i_file)});
                 copyfile(fullfile(dir_server_sub, filename_server_sub{idx_dts_files(i_file)}), fullfile(dir_local_sub, filename_server_sub{idx_dts_files(i_file)}));
                 % fprintf('copyfile %s %s\n', fullfile(dir_server_sub, filename_server_sub{idx_dts_files(i_file)}), dir_local_sub)
             end
+            TimeUpdate(i_file, numel(idx_dts_files), 1, tic_file);
         end
-        fprintf('\n');
+        fprintf('%3d/%3d: End Inj %s\n', i_inj, numel(idx_inj_mouse), dts_inj);
+        TimeUpdate(i_inj, numel(idx_inj_mouse), 1, tic_inj);
     end
-    TimeUpdate(i_mouse, max(hash_mouseid));
+    fprintf('\n%3d/%3d: End Mouse %s\n', i_mouse, max(hash_mouseid), mouseid{i_mouse});
+    TimeUpdate(i_mouse, max(hash_mouseid), 1, tic_mouse);
 end
 fprintf('\n');
 
