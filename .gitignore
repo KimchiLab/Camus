@@ -7,6 +7,9 @@ Archive/
 *.mp4
 ~*.*
 
+# Matlab
+*.asv
+
 # IDE Data
 .idea
 

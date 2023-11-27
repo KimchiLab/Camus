@@ -1,10 +1,10 @@
 %% Load injection data
-dir_onedrive = 'C:\Users\ekimc\OneDrive - Northwestern University\Animal Research';
+dir_colony = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects';  % Only backups of the colony file live here
 file_colony = 'MouseColony.xlsx';
-opts = detectImportOptions(fullfile(dir_onedrive, file_colony), 'Sheet', 'Injections');
+opts = detectImportOptions(fullfile(dir_colony, file_colony), 'Sheet', 'Injections');
 opts.VariableTypes{strcmpi(opts.VariableNames, 'MouseID')} = 'char';
 % opts.VariableTypes{strcmpi(opts.VariableNames, 'Time')} = 'datetime';  % Not sure why this doesn't work
-tbl_inj = readtable(fullfile(dir_onedrive, file_colony), opts, 'Sheet', 'Injections');
+tbl_inj = readtable(fullfile(dir_colony, file_colony), opts, 'Sheet', 'Injections');
 
 %% Find relevant injections
 mask_include = true(size(tbl_inj, 1), 1);
@@ -21,18 +21,18 @@ end
 
 %% Find relevant files for each injection
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
-dir_local_parent = '';
+dir_local_parent = 'C:\DLC\VideosToProcess';
 
 % Do by mouse to save some of the processing
 [mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
 tic;
-for i_mouse = 1:max(hash_mouseid)
-% for i_mouse = 1
+% for i_mouse = 1:max(hash_mouseid)
+for i_mouse = 1
     fprintf('\n%3d/%3d: Mouse %s\n', i_mouse, max(hash_mouseid), mouseid{i_mouse});
     % Create local subfolder if it does not exist
     dir_local_sub = fullfile(dir_local_parent, mouseid{i_mouse});
     if ~exist(dir_local_sub, 'dir')
-%         mkdir(dir_local_sub);
+        mkdir(dir_local_sub);
     end
 
     % Get files in server sub folder
@@ -69,8 +69,8 @@ for i_mouse = 1:max(hash_mouseid)
         for i_file = 1:numel(idx_dts_files)
             target_filename = fullfile(dir_local_sub, filename_server_sub{idx_dts_files(i_file)});
             if ~exist(target_filename, 'file')
-%                 copyfile(fullfile(dir_server_sub, filename_server_sub{idx_dts_files(i_file)}), dir_local_sub);
-                fprintf('copyfile %s %s\n', fullfile(dir_server_sub, filename_server_sub{idx_dts_files(i_file)}), dir_local_sub)
+                copyfile(fullfile(dir_server_sub, filename_server_sub{idx_dts_files(i_file)}), fullfile(dir_local_sub, filename_server_sub{idx_dts_files(i_file)}));
+                % fprintf('copyfile %s %s\n', fullfile(dir_server_sub, filename_server_sub{idx_dts_files(i_file)}), dir_local_sub)
             end
         end
         fprintf('\n');
