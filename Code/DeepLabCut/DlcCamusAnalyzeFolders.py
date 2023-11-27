@@ -14,12 +14,12 @@ project = 'Camus-C-2023-08-30'
 project_path = os.path.join(prefix,project)
 config_path = os.path.join(project_path,'config.yaml')
 shuffle = 1  # ResNet50
-num_batch = 16;  # https://github.com/DeepLabCut/DeepLabCut/wiki/DOCSTRINGS#analyze_videos
+num_batch = 16;  # Memory maxes out even at 1, but it/sec increases from 1 (90) - 8 (160), then more slowly to 16=180. https://github.com/DeepLabCut/DeepLabCut/wiki/DOCSTRINGS#analyze_videos
 idx_gpu = 0;  # https://github.com/DeepLabCut/DeepLabCut/wiki/DOCSTRINGS#analyze_videos
 
 dir_grandparent = r'\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus' # Server
 dir_grandparent = r'C:\DLC' # Local
-dir_video_parent = os.path.join(dir_grandparent, 'DataCamus')
+dir_video_parent = os.path.join(dir_grandparent, 'VideosToProcess')
 # DLC output saving:
 # Saving in separate/DLC data only dir?
     # dir_dlc_save = os.path.join(dir_grandparent, 'DataDLC') 
@@ -44,4 +44,4 @@ for i, subfolder in enumerate(reversed(subfolders)):
         print(f'\nSubFolder {i+1}/{len(subfolders)}: {subfolder}')
         for vtype in ['.avi']:
             dir_dlc_save = os.path.join(subfolder, 'DataDLC')
-            deeplabcut.analyze_videos(config_path, [subsubfolder], shuffle=shuffle, videotype=vtype, save_as_csv=True, destfolder=dir_dlc_save, auto_track=True, n_tracks=1, batchsize=num_batch, gputouse=idx_gpu)  # https://github.com/DeepLabCut/DeepLabCut/blob/main/deeplabcut/gui/tabs/analyze_videos.py
+            deeplabcut.analyze_videos(config_path, [subfolder], shuffle=shuffle, videotype=vtype, save_as_csv=True, destfolder=dir_dlc_save, auto_track=True, n_tracks=1, batchsize=num_batch, gputouse=idx_gpu)  # https://github.com/DeepLabCut/DeepLabCut/blob/main/deeplabcut/gui/tabs/analyze_videos.py
