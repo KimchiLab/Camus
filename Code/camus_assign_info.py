@@ -57,11 +57,6 @@ else:
     df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes'])
 
 
-# Camera/Capture settings:
-# for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
-cap_set, CAP_CODEC = camus_capture_settings()
-
-
 # Initialize webcam & check settings
 # for idx_cam, temp_path in enumerate(format_device_paths):
 idx_cam = 0
@@ -76,6 +71,10 @@ while idx_cam < len(format_device_paths):
     else:
         assigned_cam_num = -1
         temp_name = device_names[idx_cam]
+
+    # Camera/Capture settings:
+    # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
+    cap_set, CAP_CODEC = camus_capture_settings(device_names[idx_cam])
 
     # Camera Setup
     print(f'({idx_cam+1}/{len(format_device_paths)}) Opening Assigned# = {assigned_cam_num}, name= {temp_name}, path= {temp_path}')

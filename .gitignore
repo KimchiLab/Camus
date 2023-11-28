@@ -1,11 +1,14 @@
 # Test Movies/Data
 Code/CamusInfo*.csv
 Code/Backup/CamusInfo*.csv
-Code/Data/*.csv
+Data/
 Archive/
 *.avi
 *.mp4
 ~*.*
+
+# Matlab
+*.asv
 
 # IDE Data
 .idea

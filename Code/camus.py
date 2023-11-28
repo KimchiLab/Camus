@@ -2,7 +2,7 @@
 Camus: Camera for Mus musculus
 Hardware and software for camera video recordings within mouse lab home cages
 This script will try to connect to the camera, change settings,
-and record video to a sub folder Data in the current working directory
+and record video to a sub folder Data in the current project
 Make sure you are in the correct working directory
 """
 
@@ -15,16 +15,19 @@ import ctypes
 
 check_platform()
 
-# Define save path
-SAVE_PATH = 'Data'
-if not os.path.exists(SAVE_PATH):  # Make sure path exists
-    os.mkdir(SAVE_PATH)
-    # SAVE_PATH = ''
-
 # Set Filename/Participant name
 FILENAME_DEFAULT = "Test"
 filename_prefix = input(f'Enter the filename prefix, typically the participant ID (default={FILENAME_DEFAULT})\nif recording more than one, put dashes between each, e.g. 01-02-04: ') or FILENAME_DEFAULT
+filename_prefix = filename_prefix.upper()  # Make all uppercase to minimize duplicates participant subjects later on
 print(f'Using filename prefix = {filename_prefix}\n')
+
+# Define parent & participant specific save path: make sure paths exist
+save_path_parent = r'..\Data'  # Define parent save path
+if not os.path.exists(save_path_parent):  # Make sure path exists
+    os.mkdir(save_path_parent)
+save_path = os.path.join(save_path_parent, filename_prefix)  # Define participant save path
+if not os.path.exists(save_path):  # Make sure path exists
+    os.mkdir(save_path)
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
 idx_cam, num_cam_target, device_name = get_camera_index()
@@ -114,7 +117,7 @@ while True:
     if num_frame_in_file[idx_file] == 0:
         # Format filenames and open output files for saving: video out + csv
         filename = f'{filename_prefix}_{datetime.now().strftime("%Y%m%d-%H%M%S")}_Cam{num_cam_target:02d}'
-        path_filename = os.path.join(SAVE_PATH, filename)
+        path_filename = os.path.join(save_path, filename)
         out = cv2.VideoWriter(path_filename + "." + VID_EXT, fourcc, cap_set["fps"], (VID_WIDTH, VID_HEIGHT), VID_COLOR)
         # Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is likely not precise for a webcam regardless)
         file_csv = open(path_filename + ".csv", "w", encoding="utf8")
