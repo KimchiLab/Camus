@@ -11,7 +11,7 @@ mask_include = true(size(tbl_inj, 1), 1);
 mask_include = mask_include & strcmpi(tbl_inj.LightDark, 'Dark'); 
 mask_include = mask_include & tbl_inj.Problem ~= 1; 
 mask_include = mask_include & ~strcmpi(tbl_inj.Substance, 'None'); 
-mask_include = mask_include & startsWith(tbl_inj.Substance, 'LPS');
+mask_include = mask_include & (startsWith(tbl_inj.Substance, 'Sal') | startsWith(tbl_inj.Substance, 'Scop'));
 tbl_sub = tbl_inj(mask_include, :);
 
 %% Convert injection dates & times to datetimes
