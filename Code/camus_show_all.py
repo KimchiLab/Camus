@@ -48,8 +48,8 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
     screen_width = user32.GetSystemMetrics(78)  # For windows multi-monitor setups: width, height
     screen_height = user32.GetSystemMetrics(79)  # For windows multi-monitor setups: width, height
     cv2.namedWindow(window_name)  # Create named window
-    window_x = (VID_WIDTH * idx_cam + 1) % screen_width
-    window_y = (VID_HEIGHT * (idx_cam // (screen_width // VID_WIDTH)) % screen_height)
+    window_x = (VID_WIDTH * assigned_cam_num + 1) % screen_width  # Use assigned cam number: may have very strange or missing assignments
+    window_y = (VID_HEIGHT * (assigned_cam_num // (screen_width // VID_WIDTH)) % screen_height)
     cv2.moveWindow(window_name, window_x, window_y)
     
     while True:
@@ -115,20 +115,22 @@ if __name__ == '__main__':
     
     # Initialize webcam & check settings
     idx_cam = 0
-    processes=[]
+    processes = []
+    assigned_cam_num = []
     for idx_cam, temp_path in enumerate(format_device_paths):
         # Check if camera already in camus_info, if so present assigned camera num
         temp_match = df['DevicePath'] == temp_path.upper()
         if sum(temp_match):
-            assigned_cam_num = int(df.loc[temp_match, 'CameraNum'])
+            assigned_cam_num.append(int(df.loc[temp_match, 'CameraNum']))
             temp_name = df.loc[temp_match, 'Notes'].values[0]
         else:
-            assigned_cam_num = -1
+            # assigned_cam_num = -1
+            assigned_cam_num.append(max(max(int(df['CameraNum'].tolist())), max(assigned_cam_num)) + 1)
             temp_name = device_names[idx_cam]
-    
+
         device_name = device_names[idx_cam]
         # Start process for this camera: will not work for multiple cameras on same USB hub: at least on one computer (office desktop) tested so far
-        p = Process(target=process_camera, args=(assigned_cam_num, idx_cam, temp_name, device_name, ))
+        p = Process(target=process_camera, args=(assigned_cam_num[idx_cam], idx_cam, temp_name, device_name, ))
         p.start()
         processes.append(p)
 

@@ -2,7 +2,7 @@
 Camus: Camera for Mus musculus
 Hardware and software for camera video recordings within mouse lab home cages
 This script will try to connect to the camera, change settings,
-and record video to a sub folder Data in the current working directory
+and record video to a sub folder Data in the current project
 Make sure you are in the correct working directory
 """
 
@@ -22,7 +22,7 @@ filename_prefix = filename_prefix.upper()  # Make all uppercase to minimize dupl
 print(f'Using filename prefix = {filename_prefix}\n')
 
 # Define parent & participant specific save path: make sure paths exist
-save_path_parent = 'Data'  # Define parent save path
+save_path_parent = r'..\Data'  # Define parent save path
 if not os.path.exists(save_path_parent):  # Make sure path exists
     os.mkdir(save_path_parent)
 save_path = os.path.join(save_path_parent, filename_prefix)  # Define participant save path
