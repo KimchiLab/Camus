@@ -125,8 +125,14 @@ if __name__ == '__main__':
             temp_name = df.loc[temp_match, 'Notes'].values[0]
         else:
             # assigned_cam_num = -1
-            assigned_cam_num.append(max(max(int(df['CameraNum'].tolist())), max(assigned_cam_num)) + 1)
             temp_name = device_names[idx_cam]
+            if len(df) > 0:
+                assigned_cam_num.append(max(max(int(df['CameraNum'].tolist())), max(assigned_cam_num)) + 1)
+            else: 
+                if len(assigned_cam_num) > 0:
+                    assigned_cam_num.append(max(assigned_cam_num) + 1)
+                else: 
+                    assigned_cam_num.append(0)
 
         device_name = device_names[idx_cam]
         # Start process for this camera: will not work for multiple cameras on same USB hub: at least on one computer (office desktop) tested so far
