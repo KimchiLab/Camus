@@ -11,7 +11,8 @@ mask_include = true(size(tbl_inj, 1), 1);
 mask_include = mask_include & strcmpi(tbl_inj.LightDark, 'Dark'); 
 mask_include = mask_include & tbl_inj.Problem ~= 1; 
 mask_include = mask_include & ~strcmpi(tbl_inj.Substance, 'None'); 
-mask_include = mask_include & (startsWith(tbl_inj.Substance, 'Sal') | startsWith(tbl_inj.Substance, 'Scop'));
+mask_include = mask_include & startsWith(tbl_inj.Substance, 'LPS');
+% mask_include = mask_include & (startsWith(tbl_inj.Substance, 'Sal') | startsWith(tbl_inj.Substance, 'Scop'));
 tbl_sub = tbl_inj(mask_include, :);
 
 %% Convert injection dates & times to datetimes
@@ -21,7 +22,9 @@ end
 
 %% Find relevant files for each injection
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
-dir_local_parent = 'C:\DLC\VideosToProcess';
+drive_save = 'C:';
+% drive_save = 'D:';
+dir_local_parent = fullfile(drive_save, '\DLC\VideosToProcess');
 
 % Do by mouse to save some of the processing
 [mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
