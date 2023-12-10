@@ -1,0 +1,11 @@
+name: CAMUS
+channels:
+  - defaults
+dependencies:
+  - opencv  
+  - opencv-contrib-python  
+  - ffmpeg  
+  - pandas 
+  - lxml
+  - comtypes 
+  - openpyxl  

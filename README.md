@@ -20,6 +20,9 @@ pip install opencv-contrib-python
 conda update ffmpeg  
 pip install pandas lxml comtypes openpyxl  
 
+OR run Anaconda Prompt with Administrator priviledges and go to the downloaded GitHub\Camus\Code folder and type:  
+conda env create -f camus-env.yml  
+
 ### Main Script
 Code\camus.py
 
