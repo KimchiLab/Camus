@@ -12,12 +12,24 @@ import os.path  # To navigate paths within the OS
 import cv2  # OpenCV
 from camus_util import get_camera_index, camus_error, check_platform, camus_capture_settings  # Utility file for camus
 import ctypes
-
+import argparse
+ 
 check_platform()
 
+# Options via command line interface
+DEFAULT_DURATION_MIN = 120
+parser = argparse.ArgumentParser(description = "Camus command line interface")
+parser.add_argument("-s", "--subject", help="Subject Name/ID", action="store", default="")
+parser.add_argument("-c", "--camera", help="Camera Index", action="store", default=-1, type=int)
+parser.add_argument("-d", "--duration_min", type=float, action="store", default=DEFAULT_DURATION_MIN, help = "Duration of each recording file in minutes")
+args = parser.parse_args() # Read arguments from command line
+
 # Set Filename/Participant name
-FILENAME_DEFAULT = "Test"
-filename_prefix = input(f'Enter the filename prefix, typically the participant ID (default={FILENAME_DEFAULT})\nif recording more than one, put dashes between each, e.g. 01-02-04: ') or FILENAME_DEFAULT
+if args.subject:
+    filename_prefix = args.subject
+else:
+    FILENAME_DEFAULT = "Test"
+    filename_prefix = input(f'Enter the filename prefix, typically the participant ID (default={FILENAME_DEFAULT})\nif recording more than one, put dashes between each, e.g. 01-02-04: ') or FILENAME_DEFAULT
 filename_prefix = filename_prefix.upper()  # Make all uppercase to minimize duplicates participant subjects later on
 print(f'Using filename prefix = {filename_prefix}\n')
 
@@ -30,7 +42,7 @@ if not os.path.exists(save_path):  # Make sure path exists
     os.mkdir(save_path)
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
-idx_cam, num_cam_target, device_name = get_camera_index()
+idx_cam, num_cam_target, device_name = get_camera_index(args.camera)
 if idx_cam < 0:
     camus_error('No valid camera chosen, check active valid camera and info file')
 
@@ -100,8 +112,7 @@ cv2.moveWindow(window_name, window_x, window_y)
 print("Starting recording...")
 idx_file = 0
 num_frame_in_file = [0]  # keep as list
-MAX_FRAME_IN_FILE = 2 * 60 * 60 * cap_set['fps']  # hr * min * sec * fps = Guessing at how much time is less than 2GB file, need to confirm
-# MAX_FRAME_IN_FILE = 10 * cap_set['fps']  # Guessing at how much time is less than 2GB file, need to confirm
+MAX_FRAME_IN_FILE = args.duration_min * 60 * cap_set['fps']  # hr * min * sec * fps = Guessing at how much time is less than 2GB file, default of 2hr = 120min
 ts_start = time.perf_counter()
 
 # LOOP runs if capturing has been initialized.
@@ -163,6 +174,4 @@ cap.release()  # Release webcam
 cv2.destroyWindow(window_name)
 cv2.destroyAllWindows()  # De-allocate any associated memory usage
 print("Done!")
-
-
 
