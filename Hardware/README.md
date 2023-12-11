@@ -5,19 +5,22 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 
 ## 3D Printed Parts
 1. CameraHolder & Cap
-1. 2 Photosensor covers for LED panel: **Must be printed in black PLA for light shielding**
-1. Cage Top mouse escape prevention
+1. 2 Photosensor round covers for LED panels (1 for each panel): **Must be printed in black PLA for light shielding**
+1. 4 LED rectangular covers for LED panels (2 for  each panel):  **Must be printed in black PLA for light shielding**
+1. Cage Top mouse escape prevention grid
+1. Pair of USB cable connection covers (top & bottom)
 
 ## Other parts/materials
-1. Camera: 120 degree ELP Webcam (remove LED board)
+1. Camera: 120 degree ELP Webcam (remove LED board & LED board cables)
 1. 2 Flat Spinel LED Panels: Wider and brighter than the panels that come with the camera
-1. Heat shrink tubing: 1/8" & 1/4"
+1. Heat shrink tubing: 1/16" & 1/8": cut two 1cm pieces of each diameter
 
 #### Cables
-1. USB to JST cable (thin/3.5mm): connects camera to USB extension 
-1. 3m USB 2.0 A-to-A Extension cable: connect camera USB cable to computer
-1. Custom soldered Y-JST to 2 JST cables (2mm JST connectors): connects camera to two LED panels  
-	Take the JST-JST wire from the camera to the initial led plate. You will have to cut this connection, find another wire with the same JST ends on both sides, and then solder these wires together to create a ‘Y’ shaped wiring coming out of the camera. Cover the future joint with heat shrink tubing before soldering.
+1. USB to JST cable (thin/3.5mm): connects camera to USB extension, comes with camera  
+1. USB 2.0 A-to-A extension cable: connect camera USB cable to computer. We are using 5m active extension cables. USB2.0 is only rated to 5m.  
+1. Custom soldered Y-JST to 2 JST cables (2mm JST connectors): connects camera to two LED panels
+	1. Take the JST-JST wire from the camera to the initial led plate. You will have to cut this connection, find another wire with the same JST ends on both sides, and then solder these wires together to create a ‘Y’ shaped wiring coming out of the camera. Cover the future joint with heat shrink tubing before soldering.  
+	1. **Critical point: The same color wire must be on the same side of the connector.** When the notch of the cable is facing you: Red should be on the Right, and when the two tabs and silver components are facing you Black is on the Right. Some cables are sent in reverse orientation so each end is different. These will need to be switched if they are soldered that way. This can be done carefully by inserting a thin surface under the white plastic tab and gently pulling out each wire, then gently reinserting them with the silver hook pushing past the white plastic tab.
 
 #### Adhesives
 1. Cyanoacrylate Glue (Super/Krazy glue)
