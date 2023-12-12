@@ -60,8 +60,11 @@ def camus_capture_settings(device_name):
 def camus_error(msg):
     # CONSTANTS
     TIME_DELAY_EXIT_SEC = 5
-    print('\x1b[31;1mError: ' + msg + '\x1b[0m')
-    print('\x1b[31;1m' + f'Quitting in {TIME_DELAY_EXIT_SEC} seconds...' + '\x1b[0m')
+    print('!!! Error: ' + msg)
+    print(f'Quitting in {TIME_DELAY_EXIT_SEC} seconds...')
+    # Colors not working well across various intepreters and Windows shells
+    # print('\x1b[31;1mError: ' + msg + '\x1b[0m')
+    # print('\x1b[31;1m' + f'Quitting in {TIME_DELAY_EXIT_SEC} seconds...' + '\x1b[0m')
     time.sleep(TIME_DELAY_EXIT_SEC)
     sys.exit()
 
@@ -74,10 +77,9 @@ def check_platform():
         camus_error(f'Only {TARGET_PLATFORM} platform currently supported, not {current_platform}')
 
 
-def get_camera_index():
+def get_camera_index(num_cam_target=-1):
     """ Try to identify a specific windows camera to get OpencCV index, which may not be stable """
     idx_return = -1  # Default error return value
-    num_cam_target = -1  # Default error return value
     device_name = "No camera"  # Default error return value
 
     # first find what cameras are currently connected to/registered with Windows
@@ -139,23 +141,35 @@ def get_camera_index():
     print('Choose from possible cameras:')
     for (count, device_path) in enumerate(df['DevicePath']):
         if df["Status"][count] == 'Not found':
-            str_color = '\x1b[31;1m'
+            str_found = 'X'
         else:
-            str_color = '\x1b[36;1m'
-        print(str_color + 
-              f'Camera # {df["CameraNum"][count]:2d} = '
+            str_found = '+'
+        print(str_found + 
+              f' Camera # {df["CameraNum"][count]:2d} = '
               f'{df["Status"][count]}: '
               f'{df["DeviceName"][count]} '
               # f', {df["Notes"][count]} '
-              f'(Path= {device_path}) '
-              f'(temp index= {df["IndexCV2"][count]:2d})'
-              + '\x1b[0m')
+              f'(Path= {device_path}) ')
+              # f'(temp index= {df["IndexCV2"][count]:2d})')
+        # Colors not working well across various intepreters and Windows shells
+        # if df["Status"][count] == 'Not found':
+            # str_color = '\x1b[31;1m'  # Red
+        # else:
+        # print(str_color + 
+              # f'Camera # {df["CameraNum"][count]:2d} = '
+              # f'{df["Status"][count]}: '
+              # f'{df["DeviceName"][count]} '
+              # f', {df["Notes"][count]} '
+              # f'(Path= {device_path}) '
+              # f'(temp index= {df["IndexCV2"][count]:2d})'
+              # + '\x1b[0m')
 
     # Choose camera from list
     df_row_default = df.where((df.Status == "Found") | (df.Status == "Plugged in, Not in file")).first_valid_index()
     assigned_num_default = int(df.loc[df_row_default, "CameraNum"])
     # Keep track of intended user numbers vs cv2 indexes
-    num_cam_target = input(f"Enter the desired assigned camera number (default={assigned_num_default}): ") or assigned_num_default
+    if num_cam_target < 0:
+        num_cam_target = input(f"Enter the desired assigned camera number (default={assigned_num_default}): ") or assigned_num_default
     if isinstance(num_cam_target, str):
         try:
             num_cam_target = int(num_cam_target)
