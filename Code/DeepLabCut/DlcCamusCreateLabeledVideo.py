@@ -13,7 +13,7 @@ prefix = r'C:\DLC'  # Local
 project = 'Camus-C-2023-08-30'
 project_path = os.path.join(prefix,project)
 config_path = os.path.join(project_path,'config.yaml')
-shuffle = 3  # ResNet50
+shuffle = 4  # ResNet50: 500 files
 num_batch = 16;  # Memory maxes out even at 1, but it/sec increases from 1 (90) - 8 (160), then more slowly to 16=180. https://github.com/DeepLabCut/DeepLabCut/wiki/DOCSTRINGS#analyze_videos
 idx_gpu = 0;  # https://github.com/DeepLabCut/DeepLabCut/wiki/DOCSTRINGS#analyze_videos
 
@@ -40,5 +40,5 @@ for vtype in ['.avi']:
     dir_dlc_save = os.path.join(dir_video_parent, 'DataDLC')
     # deeplabcut.analyze_videos(config_path, [dir_video_parent], shuffle=shuffle, videotype=vtype, save_as_csv=True, destfolder=dir_dlc_save, auto_track=True, n_tracks=1, batchsize=num_batch, gputouse=idx_gpu)  # https://github.com/DeepLabCut/DeepLabCut/blob/main/deeplabcut/gui/tabs/analyze_videos.py
     # deeplabcut.create_labeled_video(config_path, [dir_dlc_save], shuffle=shuffle, videotype=vtype, draw_skeleton=True)
-    deeplabcut.create_video_with_all_detections(config_path, [dir_dlc_save], videotype='.avi')
+    deeplabcut.create_video_with_all_detections(config_path, [dir_dlc_save], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save) # Create a video labeled with all the detections stored in a '*_full.pickle' file.
     # Works as single step with analyze in GUI, but not separate step here?!

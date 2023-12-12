@@ -17,7 +17,7 @@ import argparse
 check_platform()
 
 # Options via command line interface
-DEFAULT_DURATION_MIN = 120
+DEFAULT_DURATION_MIN = 60
 parser = argparse.ArgumentParser(description = "Camus command line interface")
 parser.add_argument("-s", "--subject", help="Subject Name/ID", action="store", default="")
 parser.add_argument("-c", "--camera", help="Camera Index", action="store", default=-1, type=int)
