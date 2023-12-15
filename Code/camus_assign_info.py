@@ -155,10 +155,9 @@ while idx_cam < len(format_device_paths):
             if sum(temp_match):
                 df.loc[temp_match, 'CameraNum'] = assigned_cam_num
             else:
-                df = df.append({'CameraNum': assigned_cam_num
-                                , 'DevicePath': temp_path.upper()
-                                , 'Notes': temp_name
-                                }, ignore_index = True)
+                df.loc[len(df)] = {'CameraNum': assigned_cam_num
+                                  , 'DevicePath': temp_path.upper()
+                                  , 'Notes': temp_name}
 
             # Sort by camera numbers
             df = df.sort_values(by = ['CameraNum'])

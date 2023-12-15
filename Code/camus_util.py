@@ -130,18 +130,17 @@ def get_camera_index(num_cam_target=-1):
                 temp_num = 0
             else:
                 temp_num = df["CameraNum"].max()+1
-            df = df.append({'CameraNum': temp_num
-                            , 'DevicePath': temp_path
-                            , 'DeviceName': device_names[i]
-                            , 'Notes': device_names[i]
-                            , 'IndexCV2': i
-                            , 'Status': 'Plugged in, Not in file'}
-                           , ignore_index = True)
+            df.loc[len(df)] = {'CameraNum': temp_num
+                              , 'DevicePath': temp_path
+                              , 'DeviceName': device_names[i]
+                              , 'Notes': device_names[i]
+                              , 'IndexCV2': i
+                              , 'Status': 'Plugged in, Not in file'}
 
-    print('Choose from possible cameras:')
+    print('Choose from possible cameras: +Available, -Not available')
     for (count, device_path) in enumerate(df['DevicePath']):
         if df["Status"][count] == 'Not found':
-            str_found = 'X'
+            str_found = '-'
         else:
             str_found = '+'
         print(str_found + 

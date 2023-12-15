@@ -7,23 +7,15 @@ Eyal Y. Kimchi
 Andrew Si-Zu Lu  
 Nicholas Angulo  
 Silas Staten-Lusty  
+Tushya Mehta  
 
 This package also makes use of modifications of the pygrabber python package, released under the MIT license at https://github.com/bunkahle/pygrabber  
 
 # Installation
 Tested on Windows 10 & 11, using Anaconda install:  
-download this repository, then   
-conda create --name Camus  
-conda activate Camus  
-conda install -c conda-forge opencv  
-pip install opencv-contrib-python  
-conda update ffmpeg  
-pip install pandas lxml comtypes openpyxl  
-
-(NOT CURRENTLY WORKING:  
 run Anaconda Prompt with Administrator priviledges and go to the downloaded GitHub\Camus\Code folder and type:  
 conda env create -f camus_env.yaml  
-)
+Note: OpenCV doesn't seem to work well via this environment file with mamba  
 
 ### Main Script
 Code\camus.py

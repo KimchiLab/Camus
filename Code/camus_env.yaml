@@ -1,0 +1,14 @@
+name: CAMUS
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - conda-forge::opencv=4.6.0
+  - ffmpeg
+  - pandas=2.1.1
+  - lxml=4.9.3
+  - comtypes
+  - openpyxl=3.0.10
+  - pip
+  - pip:
+    - opencv-contrib-python
