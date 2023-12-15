@@ -15,7 +15,7 @@ This package also makes use of modifications of the pygrabber python package, re
 Tested on Windows 10 & 11, using Anaconda install:  
 run Anaconda Prompt with Administrator priviledges and go to the downloaded GitHub\Camus\Code folder and type:  
 conda env create -f camus_env.yaml  
-Note: OpenCV doesn't seem to work well via this environment file with mamba  
+Note: OpenCV works with conda but doesn't seem to work well via this environment file with mamba  
 
 ### Main Script
 Code\camus.py
