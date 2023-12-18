@@ -12,7 +12,7 @@ Tushya Mehta
 This package also makes use of modifications of the pygrabber python package, released under the MIT license at https://github.com/bunkahle/pygrabber  
 
 ### Sample Image
-The following is a representative image of Camus recordings, from a camera placed on the ceiling within a standard lab mouse homecage on a standard individually ventilated cage (IVC) rack:    
+The following is a representative image of Camus recordings, from a camera placed on the ceiling within a standard lab mouse homecage. The homecage is housed on a standard individually ventilated cage (IVC) rack:    
 ![Alt text](Examples/SampleCamusImageSingleMouse.jpg?raw=true "Sample Camus Image Single Mouse")
 
 # Installation
