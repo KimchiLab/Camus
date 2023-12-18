@@ -36,11 +36,11 @@ Or to do this all in one line:
 
 For ease of use this is already stored in Code\camus.bat  
 
+### Show all cameras  
+You can run camus_show_all.py, or the associated .bat file, to show the video from all available cameras as a spot check  
+
 ## Camera ID Tracking
 OpenCV in python does not track the same camera consistently. When cameras are unplugged and replugged, the python OpenCV camera indexes can change, sometimes unpredictably. If you have more than one camera and would like to keep camera identification somewhat consistent or systematic, we use Windows DevicePath assignments for each camera. These assignments can be found using device manager and saved in the CamusInfo.csv file.  
-
-### Show all cameras  
-You can run camus_show_all.py, or the associated .bat file, to show the video from all cameras as a spot check  
 
 ### Interactively assign camera information. 
 You can run camus_assign_info.py, or the associated .bat file, to interactively assign camera numbers to each camera that is currently plugged into the computer. This script will try to connect to each camera. When it does, if you would like to change the camera number, press "c" on the camera window and type the new number in the python terminal window. When you are ready to go to the next camera, press "q". The windows specific information for each camera will be saved in CamusInfo.csv as described below.  
