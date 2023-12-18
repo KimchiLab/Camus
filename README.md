@@ -11,6 +11,9 @@ Tushya Mehta
 
 This package also makes use of modifications of the pygrabber python package, released under the MIT license at https://github.com/bunkahle/pygrabber  
 
+### Sample Image
+![Alt text](Examples/SampleCamusImageSingleMouse.jpg?raw=true "Sample Camus Image Single Mouse")
+
 # Installation
 Tested on Windows 10 & 11, using Anaconda install:  
 run Anaconda Prompt with Administrator priviledges and go to the downloaded GitHub\Camus\Code folder and type:  
