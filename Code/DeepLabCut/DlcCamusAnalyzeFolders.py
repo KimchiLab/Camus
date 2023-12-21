@@ -2,6 +2,9 @@
 """
 Created on Wed Mar 10 08:44:03 2021
 @author: Eyal Kimchi
+
+Example:
+python DlcCamusAnalyzeFolders.py -d C -f SampleVideo -s N -g 0 -o N -c N -p Camus-S-2023-12-14 -n 1
 """
 
 import deeplabcut
