@@ -15,6 +15,9 @@ mask_include = mask_include & startsWith(tbl_inj.Substance, 'LPS');
 % mask_include = mask_include & (startsWith(tbl_inj.Substance, 'Sal') | startsWith(tbl_inj.Substance, 'Scop'));
 tbl_sub = tbl_inj(mask_include, :);
 
+drive_save = 'C:';
+% drive_save = 'D:';
+
 %% Convert injection dates & times to datetimes
 for i_row = 1:size(tbl_sub, 1)
     tbl_sub.dts_inj(i_row) = datetime(tbl_sub.Time(i_row)*60*60*24+1, 'ConvertFrom', 'epochtime', 'Epoch', tbl_sub.DateInj(i_row));
@@ -22,8 +25,6 @@ end
 
 %% Find relevant files for each injection
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
-drive_save = 'C:';
-% drive_save = 'D:';
 dir_local_parent = fullfile(drive_save, '\DLC\VideosToProcess');
 
 % Do by mouse to save some of the processing
