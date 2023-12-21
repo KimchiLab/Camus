@@ -1,3 +1,6 @@
+Note: this file is written using github markdown
+https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax
+
 # Building and Installing Camus Cameras
 
 Before starting make sure you use all parts that are already printed before reprinting new parts. 
