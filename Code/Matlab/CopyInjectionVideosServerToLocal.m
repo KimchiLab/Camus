@@ -14,9 +14,9 @@ mask_include = mask_include & ~strcmpi(tbl_inj.Substance, 'None');
 % mask_include = mask_include & startsWith(tbl_inj.Substance, 'LPS');
 % mask_include = mask_include & (startsWith(tbl_inj.Substance, 'Sal') | startsWith(tbl_inj.Substance, 'Scop'));
 % mask_include = mask_include & startsWith(tbl_inj.Substance, 'LPS: E.Coli');
-mask_include = mask_include & startsWith(tbl_inj.Substance, 'LPS: Salmonella');
+% mask_include = mask_include & startsWith(tbl_inj.Substance, 'LPS: Salmonella');
 % mask_include = mask_include & startsWith(tbl_inj.Substance, 'Scop');
-% mask_include = mask_include & startsWith(tbl_inj.Substance, 'Sal');
+mask_include = mask_include & startsWith(tbl_inj.Substance, 'Sal');
 tbl_sub = tbl_inj(mask_include, :);
 
 % drive_save = 'C:';
