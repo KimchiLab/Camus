@@ -8,7 +8,7 @@ Anaconda Prompt
 conda activate DEEPLABCUT
 cd D:\GitHub\Camus\Code\DeepLabCut
 
-python DlcCamusAnalyzeFolders.py -p Camus-S-2023-08-30 -d C -f SampleVideo -s N -g 0 -o N -v Y -n 5
+python DlcCamusAnalyzeFolders.py -p Camus-C-2023-08-30 -d C -f SampleVideo -s N -g 0 -o N -v Y -n 5
 python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-14 -d C -f SampleVideo -s N -g 1 -o N -v Y -n 2
 python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f SampleVideo -s N -g 0 -o N -v Y -n 1
 python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f VideosToProcess -s Y -g 0 -o N -v N -n 1
@@ -30,7 +30,7 @@ parser.add_argument("-f", "--folder", help="Folder to process, must be within DL
 parser.add_argument("-s", "--subfolder", help="Subfolders? Flag for whether to process videos in subfolders from a parent directory (default=%(default)s)", action="store", default='Y')
 parser.add_argument("-g", "--gpu", help="GPU Index (default=%(default)d)", action="store", default=0, type=int)
 parser.add_argument("-o", "--order", help="Order to process files in: n=Newest first, o=Oldest first (default=%(default)s)", action="store", default='n')
-parser.add_argument("-c", "--videocreation", help="Video creation after analysis? (default=%(default)s)", action="store", default="N")
+parser.add_argument("-v", "--videocreation", help="Video creation after analysis? (default=%(default)s)", action="store", default="N")
 parser.add_argument("-n", "--num_shuffle", help="Number of shuffle to use? (default=%(default)d)", action="store", default=1, type=int)
 args = parser.parse_args() # Read arguments from command line
 
