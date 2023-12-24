@@ -91,4 +91,5 @@ for i, subfolder in enumerate(reversed(subfolders)):
             deeplabcut.analyze_videos(config_path, [subfolder], shuffle=shuffle, videotype=vtype, save_as_csv=True, destfolder=dir_dlc_save, auto_track=True, n_tracks=n_tracks, batchsize=num_batch, gputouse=idx_gpu)  # https://github.com/DeepLabCut/DeepLabCut/blob/main/deeplabcut/gui/tabs/analyze_videos.py
             if flag_createvideo:
                 # dir_dlc_save_video = os.path.join(subfolder, 'DataDLC') # Unfortunately does not play nicely, expects it to be in same directory regardless
-                deeplabcut.create_video_with_all_detections(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save) # Create a video labeled with all the detections stored in a '*_full.pickle' file.
+                # deeplabcut.create_video_with_all_detections(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Multi animal
+                deeplabcut.create_labeled_video(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Single animal
