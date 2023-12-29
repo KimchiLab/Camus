@@ -100,8 +100,36 @@ for i_mouse = 1:max(hash_mouseid)
         % Clear temp var to free memory
         clear temp_tbl_ts temp_tbl_dlc;
 
+        %% How often are points found?
+        idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
+        p_thresh = 0.9;
+        for i_col = 1:numel(idx_p)
+            fprintf('%.3f %s\n', nanmean(tbl_dlc{:, idx_p(i_col)} > p_thresh), tbl_dlc.Properties.VariableNames{idx_p(i_col)});
+        end
+
         %% check/save/remove constant vars
-        bin_step = 10;
+        
+        %% Find mouse "center", just average all valid points and carry forward or interpolate when all NaN. 
+        str_mouse_center = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck', 'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
+        idx_mouse_center = find(startsWith(tbl_dlc.Properties.VariableNames, str_mouse_center, 'IgnoreCase', true));
+        temp_mouse_center = tbl_dlc{:, idx_mouse_center};
+        temp_mouse_center = reshape(temp_mouse_center, size(temp_mouse_center, 1), 3, numel(idx_mouse_center)/3);
+        mask_invalid = temp_mouse_center(:, 3, :) < p_thresh;
+        mask_invalid = repmat(mask_invalid, [1 3 1]);
+        temp_mouse_center(mask_invalid) = NaN;
+        MouseCenter_x = mean(squeeze(temp_mouse_center(:, 1, :)), 2, 'omitnan');
+        MouseCenter_y = mean(squeeze(temp_mouse_center(:, 2, :)), 2, 'omitnan');
+%         clf;
+%         plot(MouseCenter_x, MouseCenter_y, '.');
+%         axis equal tight;
+%         set(gca, "YDir", "reverse");
+        
+        %% Movement/velocity
+        distance = (diff(MouseCenter_x).^2 + diff(MouseCenter_y).^2) .^ 0.5;  % in units of pixels
+        velocity = distance ./ seconds(diff(dts));  % in units of pixels / sec
+
+        %% Calc position in cage
+        bin_step = 20;
         bin_x = 0:bin_step:640;
         bin_y = 0:bin_step:360;
         h = histogram2(tbl_dlc.FoodHopperN_x, tbl_dlc.FoodHopperN_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
@@ -110,10 +138,11 @@ for i_mouse = 1:max(hash_mouseid)
         h = histogram2(tbl_dlc.WaterSpoutBase_x, tbl_dlc.WaterSpoutBase_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
         h = histogram2(tbl_dlc.Ventilation_x, tbl_dlc.Ventilation_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
         h = histogram2(tbl_dlc.CenterC_x, tbl_dlc.CenterC_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on', 'Normalization', 'probability');
+        h = histogram2(MouseCenter_x, MouseCenter_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on', 'Normalization', 'probability');
         set(gca, "YDir", "reverse");
         axis equal tight
         colorbar;
-
+        
         %% Play "Movie" of frames
 %         for i_frame = 1:size(tbl_dlc, 1)
         idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
@@ -136,23 +165,9 @@ for i_mouse = 1:max(hash_mouseid)
             pause(0.001);
         end
 
-        %% Find center mouse, just average all valid points and carry forward or interpolate when all NaN. 
-        idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
-        p_thresh = 0.9;
-        for i_col = 1:numel(idx_p)
-            fprintf('%.3f %s\n', nanmean(tbl_dlc{:, idx_p(i_col)} > p_thresh), tbl_dlc.Properties.VariableNames{idx_p(i_col)});
-        end
-        str_nonmouse = {'ID', 'Food', 'Water', 'Vent', 'Nest'};
-        idx_mouse = find(~startsWith(tbl_dlc.Properties.VariableNames, str_nonmouse, "IgnoreCase", true));
-        idx_p_mouse = idx_mouse(3:3:end);
-        p_valid = tbl_dlc{:, idx_p_mouse};
-        nanmean(nansum(p_valid > p_thresh, 2)>0)
-        % Reshape into 3D?
-
-        % Then calc position in cage
-        % Movement/velocity
-
         %% Save summary measures into separate file
+
+        %% End inj
         fprintf('%3d/%3d: End Inj %s\n', i_inj, numel(idx_inj_mouse), dts_inj);
         TimeUpdate(i_inj, numel(idx_inj_mouse), 1, tic_inj);
     end

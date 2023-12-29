@@ -11,9 +11,7 @@ function tbl_data = DlcLoadCsv(filename)
 % Check for prior matlab saved file
 file_mat = fullfile(file_dir, [file_name, '.mat']);
 if exist(file_mat, 'file')
-    tic;
     load(file_mat, 'tbl_data');
-    toc;
 else
     if isempty(file_ext)
         filename = [filename '.csv'];
@@ -48,8 +46,6 @@ else
     % Above can be very slow for large csv files, 
     % esp across network e.g. >200k entries = 515 seconds
     % So resave data as matlab file for future loads, save =73, load=70
-    tic;
     save(file_mat, 'tbl_data');
-    toc;
 end
 
