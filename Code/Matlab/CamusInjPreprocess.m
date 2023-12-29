@@ -1,10 +1,10 @@
 %% Load injection data
 dir_colony = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects';  % Only backups of the colony file live here
 file_colony = 'MouseColony.xlsx';
-opts = detectImportOptions(fullfile(dir_colony, file_colony), 'Sheet', 'Injections');
-opts.VariableTypes{strcmpi(opts.VariableNames, 'MouseID')} = 'char';
+inj_opts = detectImportOptions(fullfile(dir_colony, file_colony), 'Sheet', 'Injections');
+inj_opts.VariableTypes{strcmpi(inj_opts.VariableNames, 'MouseID')} = 'char';
 % opts.VariableTypes{strcmpi(opts.VariableNames, 'Time')} = 'datetime';  % Not sure why this doesn't work
-tbl_inj = readtable(fullfile(dir_colony, file_colony), opts, 'Sheet', 'Injections');
+tbl_inj = readtable(fullfile(dir_colony, file_colony), inj_opts, 'Sheet', 'Injections');
 
 %% Find relevant injections
 mask_include = true(size(tbl_inj, 1), 1);
@@ -24,9 +24,15 @@ for i_row = 1:size(tbl_sub, 1)
     tbl_sub.dts_inj(i_row) = datetime(tbl_sub.Time(i_row)*60*60*24+1, 'ConvertFrom', 'epochtime', 'Epoch', tbl_sub.DateInj(i_row));
 end
 
-%% Preprocessrelevant files for each injection
+%% Preprocess relevant files for each injection
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 max_hours = 72;
+% Import option for datetimestamp csv files: 2 column file, only need 2nd
+dts_opts = delimitedTextImportOptions;
+dts_opts.VariableNames = {'Index', 'Timestamp'};
+dts_opts.VariableTypes = {'double', 'datetime'};
+dts_opts.SelectedVariableNames = {'Timestamp'}; % Don't import first column
+dts_opts = setvaropts(dts_opts, 2, 'InputFormat', 'yyyyMMdd-HHmmss.SSSSSS');
 
 % Do by mouse to save some of the processing
 [mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
@@ -40,7 +46,7 @@ for i_mouse = 1:max(hash_mouseid)
     file_server_sub = dir(fullfile(dir_server_sub, '*.avi'));
     filename_server_sub = {file_server_sub.name}';
 
-    % Get datetimes for each file
+    % Get datetimes for each file to align with inj times
     tokens = regexpi(filename_server_sub, '^([A-Za-z\d]{1,5})_(\d{8})-(\d{6})_Cam(\d{1,3})', 'tokens');
     if isempty(tokens)
         fprintf('No files found!!!\n');
@@ -65,36 +71,88 @@ for i_mouse = 1:max(hash_mouseid)
         % Copy appropriate files
         if isempty(idx_dts_files)
             fprintf('No files found!!!\n');
-            continue;
+%             continue;
         end
         tic_file = tic;
         % Find relevant files 
-        for i_file = 1:numel(idx_dts_files)
+%         for i_file = 1:numel(idx_dts_files)
+        for i_file = 1:2
             source_filename = fullfile(dir_server_sub, filename_server_sub{idx_dts_files(i_file)});
             [file_dir, file_name, file_ext] = fileparts(source_filename);
             file_dlc_csv = dir(sprintf('%sDLC*.csv', fullfile(file_dir, file_name)));
             if 1 == numel(file_dlc_csv)
-                temp_tbl_ts = readtable(fullfile(file_dir, [file_name, '.csv']));
                 temp_tbl_dlc = DlcLoadCsv(fullfile(file_dir, file_dlc_csv.name));
+                file_ts_csv = fullfile(file_dir, [file_name, '.csv']);
+                temp_tbl_ts = readtable(file_ts_csv, dts_opts);
             else
                 fprintf('Found %d files for %s\n', numel(file_dlc_csv), file_name);
             end
             % concatenate tables
             if ~exist('tbl_dlc', 'var')
                 tbl_dlc = temp_tbl_dlc;
-                tbl_ts = temp_tbl_ts;
+                dts = temp_tbl_ts.Timestamp;
             else
                 tbl_dlc = [tbl_dlc; temp_tbl_dlc];
-                tbl_ts = [tbl_ts; temp_tbl_ts];
+                dts = [dts; temp_tbl_ts.Timestamp];
             end
             TimeUpdate(i_file, numel(idx_dts_files), 1, tic_file);
-            1;
         end
-        1;
-        % Find center mouse, just average all valid points and carry forward or interpolate when all NaN. 
+        % Clear temp var to free memory
+        clear temp_tbl_ts temp_tbl_dlc;
+
+        %% check/save/remove constant vars
+        bin_step = 10;
+        bin_x = 0:bin_step:640;
+        bin_y = 0:bin_step:360;
+        h = histogram2(tbl_dlc.FoodHopperN_x, tbl_dlc.FoodHopperN_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
+        h = histogram2(tbl_dlc.FoodHopperS_x, tbl_dlc.FoodHopperS_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
+        h = histogram2(tbl_dlc.WaterSpoutTip_x, tbl_dlc.WaterSpoutTip_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
+        h = histogram2(tbl_dlc.WaterSpoutBase_x, tbl_dlc.WaterSpoutBase_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
+        h = histogram2(tbl_dlc.Ventilation_x, tbl_dlc.Ventilation_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
+        h = histogram2(tbl_dlc.CenterC_x, tbl_dlc.CenterC_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on', 'Normalization', 'probability');
+        set(gca, "YDir", "reverse");
+        axis equal tight
+        colorbar;
+
+        %% Play "Movie" of frames
+%         for i_frame = 1:size(tbl_dlc, 1)
+        idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
+        p_thresh = 0.9;
+        clf;
+        width = 640;
+        height = 360;
+        hold on;
+        axis equal;
+        axis([0 width, 0 height]);
+        set(gca, 'YDir', 'reverse');
+        for i_frame = 1:30:size(tbl_dlc, 1)
+            cla; 
+            for i_col = 1:numel(idx_p)
+                if tbl_dlc{i_frame, idx_p(i_col)} > p_thresh
+                    plot(tbl_dlc{i_frame, idx_p(i_col)-2}, tbl_dlc{i_frame, idx_p(i_col)-1}, '.k');
+                end
+            end
+            title(i_frame);
+            pause(0.001);
+        end
+
+        %% Find center mouse, just average all valid points and carry forward or interpolate when all NaN. 
+        idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
+        p_thresh = 0.9;
+        for i_col = 1:numel(idx_p)
+            fprintf('%.3f %s\n', nanmean(tbl_dlc{:, idx_p(i_col)} > p_thresh), tbl_dlc.Properties.VariableNames{idx_p(i_col)});
+        end
+        str_nonmouse = {'ID', 'Food', 'Water', 'Vent', 'Nest'};
+        idx_mouse = find(~startsWith(tbl_dlc.Properties.VariableNames, str_nonmouse, "IgnoreCase", true));
+        idx_p_mouse = idx_mouse(3:3:end);
+        p_valid = tbl_dlc{:, idx_p_mouse};
+        nanmean(nansum(p_valid > p_thresh, 2)>0)
+        % Reshape into 3D?
+
         % Then calc position in cage
         % Movement/velocity
-        % Save summary measures into separate file
+
+        %% Save summary measures into separate file
         fprintf('%3d/%3d: End Inj %s\n', i_inj, numel(idx_inj_mouse), dts_inj);
         TimeUpdate(i_inj, numel(idx_inj_mouse), 1, tic_inj);
     end
