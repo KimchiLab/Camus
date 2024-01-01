@@ -1,0 +1,54 @@
+function [tbl_sub] = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre)
+
+if ~exist('hour_post', 'var')
+    hour_post = 72;
+end
+if ~exist('hour_pre', 'var')
+    hour_pre = -0.5;
+end
+
+%% Load injection data
+if ~exist('tbl_sub', 'var')
+    name_lightdark = 'Dark';
+    name_substance = {'Sal', 'Scop', 'LPS'};
+    % name_substance = {'Sal', 'Scop', 'LPS'};
+    tbl_sub = CamusIdentifyInjections(name_substance, name_lightdark);
+end
+
+%% Find relevant files for each injection
+dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
+
+% Do by mouse to save some of the processing
+[mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
+for i_mouse = 1:max(hash_mouseid)
+% for i_mouse = 1
+    % Get files in server sub folder
+    dir_server_sub = fullfile(dir_server_parent, mouseid{i_mouse});
+    file_server_sub = dir(fullfile(dir_server_sub, '*.avi'));
+    filename_server_sub = {file_server_sub.name}';
+
+    % Get datetimes for each file
+    tokens = regexpi(filename_server_sub, '^([A-Za-z\d]{1,5})_(\d{8})-(\d{6})_Cam(\d{1,3})', 'tokens');
+    if isempty(tokens)
+        fprintf('No video files found!!!\n');
+        continue;
+    end
+    tokens = vertcat(tokens{:});
+    tokens = vertcat(tokens{:});
+    cell_dts = [vertcat(tokens{:, 2}), vertcat(tokens{:, 3})];
+    file_dts = datetime(cell_dts, 'InputFormat', 'yyyyMMddHHmmss');
+
+    % Now process datetimes of each injection for this mouse
+    idx_inj_mouse = find(hash_mouseid == i_mouse);
+    for i_inj = 1:numel(idx_inj_mouse)
+        idx_inj = idx_inj_mouse(i_inj);
+        dts_inj = tbl_sub.dts_inj(idx_inj);
+        % TIme range around each injection
+        min_dts = dts_inj + hours(hour_pre);
+        max_dts = dts_inj + hours(hour_post);
+        mask_dts_files = min_dts <= file_dts & file_dts <= max_dts;
+        % Save appropriate file data
+        tbl_sub.file_inj{idx_inj} = filename_server_sub(mask_dts_files);
+        tbl_sub.dir_vid{idx_inj} = dir_server_sub;
+    end
+end
