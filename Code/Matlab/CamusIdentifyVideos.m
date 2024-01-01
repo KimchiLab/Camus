@@ -24,11 +24,14 @@ for i_mouse = 1:max(hash_mouseid)
 % for i_mouse = 1
     % Get files in server sub folder
     dir_server_sub = fullfile(dir_server_parent, mouseid{i_mouse});
-    file_server_sub = dir(fullfile(dir_server_sub, '*.avi'));
-    filename_server_sub = {file_server_sub.name}';
+    temp_file_server_sub = dir(fullfile(dir_server_sub, '*.avi'));
+    filename_server_avi = {temp_file_server_sub.name}';
+%     temp_file_server_sub = dir(fullfile(dir_server_sub, '*.csv'));
+%     filename_server_csv = {temp_file_server_sub.name}';
+%     filename_server_csv = filename_server_csv(~contains(filename_server_csv, 'DLC', 'IgnoreCase', true));
 
     % Get datetimes for each file
-    tokens = regexpi(filename_server_sub, '^([A-Za-z\d]{1,5})_(\d{8})-(\d{6})_Cam(\d{1,3})', 'tokens');
+    tokens = regexpi(filename_server_avi, '^([A-Za-z\d]{1,5})_(\d{8})-(\d{6})_Cam(\d{1,3})', 'tokens');
     if isempty(tokens)
         fprintf('No video files found!!!\n');
         continue;
@@ -37,7 +40,7 @@ for i_mouse = 1:max(hash_mouseid)
     tokens = vertcat(tokens{:});
     cell_dts = [vertcat(tokens{:, 2}), vertcat(tokens{:, 3})];
     file_dts = datetime(cell_dts, 'InputFormat', 'yyyyMMddHHmmss');
-
+    
     % Now process datetimes of each injection for this mouse
     idx_inj_mouse = find(hash_mouseid == i_mouse);
     for i_inj = 1:numel(idx_inj_mouse)
@@ -48,7 +51,8 @@ for i_mouse = 1:max(hash_mouseid)
         max_dts = dts_inj + hours(hour_post);
         mask_dts_files = min_dts <= file_dts & file_dts <= max_dts;
         % Save appropriate file data
-        tbl_sub.file_inj{idx_inj} = filename_server_sub(mask_dts_files);
+        tbl_sub.file_inj{idx_inj} = filename_server_avi(mask_dts_files);
+        tbl_sub.file_csv{idx_inj} = strrep(tbl_sub.file_inj{idx_inj}, 'avi', 'csv');
         tbl_sub.dir_vid{idx_inj} = dir_server_sub;
     end
 end

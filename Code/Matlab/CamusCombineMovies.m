@@ -1,6 +1,51 @@
+%% Load injection data
+name_lightdark = 'Dark';
+name_substance = {'Sal', 'Scop', 'LPS'};
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark);
+tbl_sub = CamusIdentifyVideos(tbl_sub);
+
+%% Define output dir
+dir_target = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\Summary';
+if ~exist(dir_target, 'dir')
+    mkdir(dir_target);
+end
+
+%% Find relevant files for each injection: Only for single mouse currently
+[mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
+tic_mouse = tic;
+% for i_mouse = 1:max(hash_mouseid)
+for i_mouse = 1
+    fprintf('\n%3d/%3d: Mouse %s\n', i_mouse, max(hash_mouseid), mouseid{i_mouse});
+    % Now process datetimes of each injection for this mouse
+    idx_inj_mouse = find(hash_mouseid == i_mouse);
+    tic_inj = tic;
+    for i_inj = 1:numel(idx_inj_mouse)
+        idx_inj = idx_inj_mouse(i_inj);
+        fprintf('%3d/%3d: Inj %s\n', i_inj, numel(idx_inj_mouse), tbl_sub.dts_inj(idx_inj));
+        % Copy appropriate files
+        if isempty(tbl_sub.file_inj{i_inj})
+            fprintf('No files found!!!\n');
+            continue;
+        end
+        tic_file = tic;
+        for i_file = 1:numel(tbl_sub.file_inj{idx_inj})
+            target_filename = fullfile(dir_local_sub, tbl_sub.file_inj{idx_inj}{i_file});
+            fprintf('%3d/%3d: File %s ', i_file, numel(tbl_sub.file_inj{idx_inj}), tbl_sub.file_inj{idx_inj}{i_file});
+            1;
+            TimeUpdate(i_file, numel(tbl_sub.file_inj{idx_inj}), 1, tic_file);
+        end
+        fprintf('%3d/%3d: End Inj %s\n', i_inj, numel(idx_inj_mouse), tbl_sub.dts_inj(idx_inj));
+        TimeUpdate(i_inj, numel(idx_inj_mouse), 1, tic_inj);
+    end
+    fprintf('\n%3d/%3d: End Mouse %s\n', i_mouse, max(hash_mouseid), mouseid{i_mouse});
+    TimeUpdate(i_mouse, max(hash_mouseid), 1, tic_mouse);
+end
+fprintf('\n');
+
+
+
+
 %% Identify movies
-
-
 dir_vid = 'C:\DLC\VideosToProcess\3450';
 file_vid = dir(fullfile(dir_vid, '3450*.avi'));
 
