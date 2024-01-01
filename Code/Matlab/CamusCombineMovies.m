@@ -66,8 +66,11 @@ axis(grid_axes, 'tight');
 vid_write = VideoWriter(fullfile(dir_target, sprintf('%s-CamusCombineVid.avi', mouseid{i_mouse})));
 open(vid_write);
 
-max_frame = cell_vid{1}.FrameRate*60*2; % frame/sec & sec/min & min
-idx_frame = round(1:cell_vid{1}.FrameRate * 1:max_frame);
+max_frame = round(cell_vid{1}.FrameRate*60*15); % frame/sec * sec/min & min
+num_frame_skip = 30;  % = # x increase in speed
+idx_frame = 1:num_frame_skip:max_frame;
+
+% Synchronize based on injection time
 
 tic;
 for i_frame = 1:numel(idx_frame)
