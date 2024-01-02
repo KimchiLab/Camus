@@ -1,38 +1,12 @@
-%% Load injection data
-dir_colony = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects';  % Only backups of the colony file live here
-file_colony = 'MouseColony.xlsx';
-inj_opts = detectImportOptions(fullfile(dir_colony, file_colony), 'Sheet', 'Injections');
-inj_opts.VariableTypes{strcmpi(inj_opts.VariableNames, 'MouseID')} = 'char';
-% opts.VariableTypes{strcmpi(opts.VariableNames, 'Time')} = 'datetime';  % Not sure why this doesn't work
-tbl_inj = readtable(fullfile(dir_colony, file_colony), inj_opts, 'Sheet', 'Injections');
-
-%% Find relevant injections
-mask_include = true(size(tbl_inj, 1), 1);
-mask_include = mask_include & strcmpi(tbl_inj.LightDark, 'Dark'); 
-mask_include = mask_include & tbl_inj.Problem ~= 1; 
-% mask_include = mask_include & ~strcmpi(tbl_inj.Substance, 'None'); 
-% mask_include = mask_include & startsWith(tbl_inj.Substance, 'LPS');
-% mask_include = mask_include & (startsWith(tbl_inj.Substance, 'Sal') | startsWith(tbl_inj.Substance, 'Scop'));
-% mask_include = mask_include & startsWith(tbl_inj.Substance, 'LPS: E.Coli');
-% mask_include = mask_include & startsWith(tbl_inj.Substance, 'LPS: Salmonella');
-% mask_include = mask_include & startsWith(tbl_inj.Substance, 'Scop');
-mask_include = mask_include & startsWith(tbl_inj.Substance, 'Sal');
-tbl_sub = tbl_inj(mask_include, :);
-
-%% Convert injection dates & times to datetimes
-for i_row = 1:size(tbl_sub, 1)
-    tbl_sub.dts_inj(i_row) = datetime(tbl_sub.Time(i_row)*60*60*24+1, 'ConvertFrom', 'epochtime', 'Epoch', tbl_sub.DateInj(i_row));
-end
+%% Identify injection and video data
+name_lightdark = 'Dark';
+name_substance = {'Sal', 'Scop', 'LPS'};
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark);
+tbl_sub = CamusIdentifyVideos(tbl_sub);
 
 %% Preprocess relevant files for each injection
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 max_hours = 72;
-% Import option for datetimestamp csv files: 2 column file, only need 2nd
-dts_opts = delimitedTextImportOptions;
-dts_opts.VariableNames = {'Index', 'Timestamp'};
-dts_opts.VariableTypes = {'double', 'datetime'};
-dts_opts.SelectedVariableNames = {'Timestamp'}; % Don't import first column
-dts_opts = setvaropts(dts_opts, 2, 'InputFormat', 'yyyyMMdd-HHmmss.SSSSSS');
 
 % Do by mouse to save some of the processing
 [mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
@@ -83,7 +57,7 @@ for i_mouse = 1:max(hash_mouseid)
             if 1 == numel(file_dlc_csv)
                 temp_tbl_dlc = DlcLoadCsv(fullfile(file_dir, file_dlc_csv.name));
                 file_ts_csv = fullfile(file_dir, [file_name, '.csv']);
-                temp_tbl_ts = readtable(file_ts_csv, dts_opts);
+                temp_tbl_ts = CamusLoadFrameTimestampCsv(file_ts_csv);
             else
                 fprintf('Found %d files for %s\n', numel(file_dlc_csv), file_name);
             end

@@ -1,8 +1,16 @@
-%% Load injection data
+%% Identify injection and video data
 name_lightdark = 'Dark';
 name_substance = {'Sal', 'Scop', 'LPS'};
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark);
-tbl_sub = CamusIdentifyVideos(tbl_sub);
+name_mouse = {'3450'};
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
+hour_post = 3; hour_pre = -0.5;
+tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre);
+
+%% Load Camus frame timestamp info from csv
+tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub);
+% for i_row = 1:size(tbl_sub, 1)
+%     tbl_sub(i_row, :) = CamusIdentifyFrameTimestamps(tbl_sub(i_row, :));
+% end
 
 %% Define output dir
 dir_target = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\Summary';
@@ -12,21 +20,25 @@ end
 
 %% Find relevant files for each injection: Only for single mouse currently
 [mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
-% for i_mouse = 1:max(hash_mouseid)
-for i_mouse = 1
+for i_mouse = 1:max(hash_mouseid)
     % Now process datetimes of each injection for this mouse
     idx_inj_mouse = find(hash_mouseid == i_mouse);
     dir_vid = cell(numel(idx_inj_mouse), 1);
-    file_vid= cell(numel(idx_inj_mouse), 1);
+    file_vid = cell(numel(idx_inj_mouse), 1);
     name_inj = cell(numel(idx_inj_mouse), 1);
+    dts_frame = cell(numel(idx_inj_mouse), 1);
     for i_inj = 1:numel(idx_inj_mouse)
         idx_inj = idx_inj_mouse(i_inj);
         dir_vid{i_inj} = tbl_sub.dir_vid{idx_inj};
         file_vid{i_inj} = tbl_sub.file_inj{idx_inj};
         name_inj{i_inj} = tbl_sub.Substance{idx_inj};
+        % Redefine time according to injection timing
+        for i_file = 1:numel(tbl_sub.dts_frame{idx_inj})
+            dts_frame{i_inj}{i_file} = tbl_sub.dts_frame{idx_inj}{i_file} - tbl_sub.dts_inj(idx_inj);
+        end
     end
 end
-fprintf('\n');
+
 
 %% Prep to load movies
 cell_vid = cell(numel(file_vid), 1);
@@ -66,27 +78,38 @@ axis(grid_axes, 'tight');
 vid_write = VideoWriter(fullfile(dir_target, sprintf('%s-CamusCombineVid.avi', mouseid{i_mouse})));
 open(vid_write);
 
-max_frame = round(cell_vid{1}.FrameRate*60*15); % frame/sec * sec/min & min
-num_frame_skip = 30;  % = # x increase in speed
-idx_frame = 1:num_frame_skip:max_frame;
-
 % Synchronize based on injection time
+ts_start = seconds(0);
+ts_step = seconds(1);
+ts_end = minutes(3);
+ts = ts_start:ts_step:ts_end;
 
+% Find closest frames, keep track of what movie it came from: dual arrays?
+%%%
+idx_frames = cell(numel(dts_frame), 1);
+for i_file = 1:numel(dts_frame)
+%     idx_frames{i_file} = interp1(dts_frame{i_file}{1}, dts_frame{i_file}{1}, ts, 'nearest');
+    idx_frames{i_file} = interp1(dts_frame{i_file}{1}, 1:numel(dts_frame{i_file}{1}), ts, 'nearest');
+end
+
+
+
+%%
 tic;
-for i_frame = 1:numel(idx_frame)
+for i_ts = 1:numel(ts)
     for i_file = 1:numel(file_vid)
-        if idx_frame(i_frame) <= cell_vid{i_file}.NumFrames
-            frame = read(cell_vid{i_file}, idx_frame(i_frame));
-            h_img(i_file).CData = frame;
-%             h_text(i_file).String = sprintf('%s %d', file_vid(i_file).name, idx_frame(i_frame));
-        else
-            % Got to next file/frame, keep total frame count and within file frame count
-        end
+%         if idx_frame(i_frame) <= cell_vid{i_file}.NumFrames
+%             frame = read(cell_vid{i_file}, idx_frame(i_frame));
+%             h_img(i_file).CData = frame;
+            h_text(i_file).String = sprintf('%s %s %s', string(seconds(ts(i_ts)), 'hh:mm:ss'), mouseid{i_mouse}, name_inj{i_file});
+%         else
+%             % Got to next file/frame, keep total frame count and within file frame count
+%         end
     end
     % Write each frame to the file.
     currFrame = getframe(gcf);
     writeVideo(vid_write, currFrame);
-    TimeUpdate(i_frame, numel(idx_frame), 100);
+    TimeUpdate(i_ts, numel(ts), 100);
 end
 close(vid_write);
 fprintf('Done\n\n');

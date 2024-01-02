@@ -1,4 +1,4 @@
-function [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark)
+function [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse)
 
 %% Default values
 if ~exist('name_substance', 'var')
@@ -25,10 +25,13 @@ tbl_inj.dts_inj.Format = 'yyyy/MM/dd HH:mm';
 mask_include = true(size(tbl_inj, 1), 1);
 mask_include = mask_include & tbl_inj.Problem ~= 1;
 mask_include = mask_include & cellfun(@numel, tbl_inj.MouseID);
-if ~exist('name_lightdark', 'var')
+if exist('name_lightdark', 'var')
     mask_include = mask_include & startsWith(tbl_inj.LightDark, name_lightdark, 'IgnoreCase', true);
 end
 if exist('name_substance', 'var')
     mask_include = mask_include & startsWith(tbl_inj.Substance, name_substance, 'IgnoreCase', true);
+end
+if exist('name_mouse', 'var')
+    mask_include = mask_include & strcmpi(tbl_inj.MouseID, name_mouse);
 end
 tbl_sub = tbl_inj(mask_include, :);
