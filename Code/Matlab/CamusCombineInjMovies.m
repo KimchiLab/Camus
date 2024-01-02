@@ -37,7 +37,20 @@ for i_mouse = 1:max(hash_mouseid)
     end
 end
 
-%% Prep to load one at a time and keep index. All movies takes too long
+%% Identify relevant frames
+% Synchronize based on injection time
+ts_start = seconds(0);
+ts_step = seconds(10);
+% ts_end = hours(1);
+ts_end = hours(hour_post);
+ts = ts_start:ts_step:ts_end;
+
+idx_frames = cell(numel(dts_frame), 1);
+for i_inj = 1:numel(dts_frame)
+    idx_frames{i_inj} = interp1(dts_frame{i_inj}, 1:numel(dts_frame{i_inj}), ts, 'nearest');
+end
+
+%% Prep to load one at a time and keep index. All movies at once takes too long
 cell_vid = cell(numel(file_vid), 1);
 idx_vid_loaded = nan(size(cell_vid));
 widths = nan(size(cell_vid));
@@ -74,19 +87,6 @@ set(grid_axes, 'YDir', 'reverse', 'XTick', [], 'YTick', []);
 axis(grid_axes, 'equal');
 axis(grid_axes, 'tight');
 
-%% Identify relevant frames
-% Synchronize based on injection time
-ts_start = seconds(0);
-ts_step = seconds(10);
-% ts_end = hours(1);
-ts_end = hours(hour_post);
-ts = ts_start:ts_step:ts_end;
-
-idx_frames = cell(numel(dts_frame), 1);
-for i_inj = 1:numel(dts_frame)
-    idx_frames{i_inj} = interp1(dts_frame{i_inj}, 1:numel(dts_frame{i_inj}), ts, 'nearest');
-end
-
 %% Start extracting/saving frames
 vid_write = VideoWriter(fullfile(dir_target, sprintf('%s-CamusCombineVid.avi', mouseid{i_mouse})));
 open(vid_write);
@@ -99,11 +99,16 @@ for i_ts = 1:numel(ts)
             idx_frame_overall = idx_frames{i_inj}(i_ts);
             idx_vid_for_frame = tbl_sub.idx_vid_for_frame{i_inj}(idx_frame_overall);
             if idx_vid_for_frame ~= idx_vid_loaded(i_inj)
+                fprintf('Changing video for ts %d, inj %d: ', i_ts, i_inj);
                 idx_vid_loaded(i_inj) = idx_vid_for_frame;
                 delete(cell_vid{i_inj});
+                fprintf('Old vid obj deleted... ');
                 cell_vid{i_inj} = VideoReader(fullfile(dir_vid{i_inj}, file_vid{i_inj}{idx_vid_loaded(i_inj)}));
+                fprintf('New vid obj opened\n');
             end
+            fprintf('Reading frame ');
             frame = read(cell_vid{i_inj}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall));
+            fprintf('Update panel ');
             h_img(i_inj).CData = frame;
             h_text(i_inj).String = sprintf('%s %s %s', string(ts(i_ts), 'hh:mm:ss'), mouseid{i_mouse}, name_inj{i_inj});
         else
@@ -111,9 +116,11 @@ for i_ts = 1:numel(ts)
         end
     end
     % Write each frame to the file.
+    fprintf('Get frame ');
     currFrame = getframe(gcf);
+    fprintf('Write video ');
     writeVideo(vid_write, currFrame);
-    TimeUpdate(i_ts, numel(ts), 20);
+    TimeUpdate(i_ts, numel(ts), 1);
 end
 close(vid_write);
 fprintf('Done\n\n');
