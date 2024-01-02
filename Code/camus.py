@@ -142,21 +142,21 @@ while True:
     if ret:
         num_frame_in_file[idx_file] += 1
 
-    # output current frame count/timestamp info (nearest to when obtained), using file counter
-    file_csv.write(f'{num_frame_in_file[idx_file]},{datetime.now().strftime("%Y%m%d-%H%M%S.%f")}\n')
+        # output current frame count/timestamp info (nearest to when obtained), using file counter
+        file_csv.write(f'{num_frame_in_file[idx_file]},{datetime.now().strftime("%Y%m%d-%H%M%S.%f")}\n')
 
-    # Convert the frame to graySCALE: need to add False flag at end of VideoWriter call above
-    if not VID_COLOR:
-        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        # Convert the frame to graySCALE: need to add False flag at end of VideoWriter call above
+        if not VID_COLOR:
+            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
-    # Resize frame (if needed?)
-    frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
+        # Resize frame (if needed?)
+        frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
 
-    # output the frame after converting if necessary
-    out.write(frame)
+        # output the frame after converting if necessary
+        out.write(frame)
 
-    # Show frame in window
-    cv2.imshow(window_name, frame)
+        # Show frame in window
+        cv2.imshow(window_name, frame)
 
     # Quick wait/check for 'q' key to stop the program
     if (cv2.waitKey(1) & 0xFF) == ord('q'):
@@ -169,7 +169,9 @@ print(f'num total frames: {sum(num_frame_in_file)}')
 print(f'duration (sec): {dur}')
 print(f'fps actual: {sum(num_frame_in_file) / dur}')
 
-# When completely done, close windows/release webcam
+# When completely done, close files/windows/release webcam/files
+out.release()  # Video output
+file_csv.close()  # Close csv file
 cap.release()  # Release webcam
 cv2.destroyWindow(window_name)
 cv2.destroyAllWindows()  # De-allocate any associated memory usage

@@ -33,21 +33,23 @@ for i_mouse = 1:max(hash_mouseid)
         file_vid{i_inj} = tbl_sub.file_inj{idx_inj};
         name_inj{i_inj} = tbl_sub.Substance{idx_inj};
         % Redefine time according to injection timing
-        for i_file = 1:numel(tbl_sub.dts_frame{idx_inj})
-            dts_frame{i_inj}{i_file} = tbl_sub.dts_frame{idx_inj}{i_file} - tbl_sub.dts_inj(idx_inj);
-        end
+        dts_frame{i_inj} = tbl_sub.dts_frame{idx_inj} - tbl_sub.dts_inj(idx_inj);
     end
 end
 
 
-%% Prep to load movies
+%% Prep to load all movies? Vs one at a time and keep index?
 cell_vid = cell(numel(file_vid), 1);
 widths = nan(size(cell_vid));
 heights = nan(size(cell_vid));
-for i_file = 1:numel(file_vid)
-    cell_vid{i_file} = VideoReader(fullfile(dir_vid{i_file}, file_vid{i_file}{1}));
-    widths(i_file) = cell_vid{i_file}.Width;
-    heights(i_file) = cell_vid{i_file}.Height;
+for i_inj = 1:numel(file_vid)
+    for i_file = 1:numel(file_vid{i_inj})
+        cell_vid{i_inj}{i_file} = VideoReader(fullfile(dir_vid{i_inj}, file_vid{i_inj}{i_file}));
+        if 1 == i_file
+            widths(i_inj) = cell_vid{i_inj}{i_file}.Width;
+            heights(i_inj) = cell_vid{i_inj}{i_file}.Height;
+        end
+    end
 end
 
 %% Prep image grid for output
@@ -65,7 +67,7 @@ margins = [0 0];
 grid_axes = AxesGrid(num_row, num_col, boundaries, margins);
 clear h_img h_text;
 for i_file = 1:numel(file_vid)
-    h_img(i_file) = image(grid_axes(i_file), zeros(cell_vid{i_file}.Height, cell_vid{i_file}.Width, 3));
+    h_img(i_file) = image(grid_axes(i_file), zeros(heights(i_file), widths(i_file), 3));
     h_text(i_file) = text(grid_axes(i_file), 5, 15, sprintf('%s %s', mouseid{i_mouse}, name_inj{i_file}));
 end
 set(h_text, 'Color', [1 0 0]);
@@ -74,37 +76,33 @@ set(grid_axes, 'YDir', 'reverse', 'XTick', [], 'YTick', []);
 axis(grid_axes, 'equal');
 axis(grid_axes, 'tight');
 
+%% Identify relevant frames
+% Synchronize based on injection time
+ts_start = seconds(0);
+ts_step = seconds(10);
+ts_end = hours(72);
+ts = ts_start:ts_step:ts_end;
+
+idx_frames = cell(numel(dts_frame), 1);
+for i_inj = 1:numel(dts_frame)
+    idx_frames{i_inj} = interp1(dts_frame{i_inj}, 1:numel(dts_frame{i_inj}), ts, 'nearest');
+end
+
 %% Start extracting/saving frames
 vid_write = VideoWriter(fullfile(dir_target, sprintf('%s-CamusCombineVid.avi', mouseid{i_mouse})));
 open(vid_write);
 
-% Synchronize based on injection time
-ts_start = seconds(0);
-ts_step = seconds(1);
-ts_end = minutes(3);
-ts = ts_start:ts_step:ts_end;
-
-% Find closest frames, keep track of what movie it came from: dual arrays?
-%%%
-idx_frames = cell(numel(dts_frame), 1);
-for i_file = 1:numel(dts_frame)
-%     idx_frames{i_file} = interp1(dts_frame{i_file}{1}, dts_frame{i_file}{1}, ts, 'nearest');
-    idx_frames{i_file} = interp1(dts_frame{i_file}{1}, 1:numel(dts_frame{i_file}{1}), ts, 'nearest');
-end
-
-
-
-%%
 tic;
 for i_ts = 1:numel(ts)
-    for i_file = 1:numel(file_vid)
-%         if idx_frame(i_frame) <= cell_vid{i_file}.NumFrames
-%             frame = read(cell_vid{i_file}, idx_frame(i_frame));
-%             h_img(i_file).CData = frame;
-            h_text(i_file).String = sprintf('%s %s %s', string(seconds(ts(i_ts)), 'hh:mm:ss'), mouseid{i_mouse}, name_inj{i_file});
-%         else
-%             % Got to next file/frame, keep total frame count and within file frame count
-%         end
+    for i_inj = 1:numel(file_vid)
+        if ~isnan(idx_frames{i_inj}(i_ts))
+            % Check what movie the frame belongs to
+            frame = read(cell_vid{i_inj}{tbl_sub.idx_vid_for_frame{i_inj}(idx_frames{i_inj}(i_ts))}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frames{i_inj}(i_ts)));
+            h_img(i_inj).CData = frame;
+            h_text(i_inj).String = sprintf('%s %s %s', string(ts(i_ts), 'hh:mm:ss'), mouseid{i_mouse}, name_inj{i_inj});
+        else
+            % Got to next file/frame, keep total frame count and within file frame count
+        end
     end
     % Write each frame to the file.
     currFrame = getframe(gcf);
