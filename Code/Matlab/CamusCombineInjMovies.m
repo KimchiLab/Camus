@@ -40,7 +40,7 @@ end
 %% Identify relevant frames
 % Synchronize based on injection time
 ts_start = seconds(0);
-ts_step = seconds(10);
+ts_step = seconds(10); % problem with 3450, seconds 10, around 1959? 5:26:10-20, i_inj=3; seconds 20, 3562 / 19:46:40, i_inj=1
 % ts_end = hours(1);
 ts_end = hours(hour_post);
 ts = ts_start:ts_step:ts_end;
@@ -99,28 +99,54 @@ for i_ts = 1:numel(ts)
             idx_frame_overall = idx_frames{i_inj}(i_ts);
             idx_vid_for_frame = tbl_sub.idx_vid_for_frame{i_inj}(idx_frame_overall);
             if idx_vid_for_frame ~= idx_vid_loaded(i_inj)
+                % Next step is a table?
+                
                 fprintf('Changing video for ts %d, inj %d: ', i_ts, i_inj);
                 idx_vid_loaded(i_inj) = idx_vid_for_frame;
-                delete(cell_vid{i_inj});
+                clear cell_vid;
                 fprintf('Old vid obj deleted... ');
-                cell_vid{i_inj} = VideoReader(fullfile(dir_vid{i_inj}, file_vid{i_inj}{idx_vid_loaded(i_inj)}));
+                cell_vid = cell(numel(file_vid), 1);
+                for j_inj = 1:numel(file_vid)
+                    cell_vid{j_inj} = VideoReader(fullfile(dir_vid{j_inj}, file_vid{j_inj}{idx_vid_loaded(j_inj)}));
+                end
                 fprintf('New vid obj opened\n');
+                
+                % fprintf('Changing video for ts %d, inj %d: ', i_ts, i_inj);
+                % idx_vid_loaded(i_inj) = idx_vid_for_frame;
+                % delete(cell_vid{i_inj});
+                % cell_vid{i_inj} = [];
+                % temp_cell_vid = cell_vid;
+                % clear cell_vid; % based on matlab online doc code for VideoReader
+                % cell_vid = cell(numel(file_vid), 1);
+                % for j_inj = [1:i_inj-1, i_inj+1:numel(temp_cell_vid)]
+                %     cell_vid(j_inj) = temp_cell_vid(j_inj);
+                % end
+                % clear temp_cell_vid;
+                % fprintf('Old vid obj deleted... ');
+                % cell_vid{i_inj} = VideoReader(fullfile(dir_vid{i_inj}, file_vid{i_inj}{idx_vid_loaded(i_inj)}));
+                % fprintf('New vid obj opened\n');
             end
-            fprintf('Reading frame ');
-            frame = read(cell_vid{i_inj}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall));
-            fprintf('Update panel ');
+            % fprintf('Reading frame ');
+            % try % Failing in R2022b on certain files much of the way in, something building up and needs to be cleared?
+                frame = read(cell_vid{i_inj}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall));
+            % catch
+            %     delete(cell_vid{i_inj});
+            %     fprintf('Try/Catch: Old vid obj deleted... ');
+            %     cell_vid{i_inj} = VideoReader(fullfile(dir_vid{i_inj}, file_vid{i_inj}{idx_vid_loaded(i_inj)}));
+            %     fprintf('New vid obj opened\n');
+            %     frame = read(cell_vid{i_inj}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall));
+            % end
+            % fprintf('Update panel ');
             h_img(i_inj).CData = frame;
             h_text(i_inj).String = sprintf('%s %s %s', string(ts(i_ts), 'hh:mm:ss'), mouseid{i_mouse}, name_inj{i_inj});
-        else
-            % Got to next file/frame, keep total frame count and within file frame count
         end
     end
     % Write each frame to the file.
-    fprintf('Get frame ');
+    % fprintf('Get frame ');
     currFrame = getframe(gcf);
-    fprintf('Write video ');
+    % fprintf('Write video ');
     writeVideo(vid_write, currFrame);
-    TimeUpdate(i_ts, numel(ts), 1);
+    TimeUpdate(i_ts, numel(ts), 100);
 end
 close(vid_write);
 fprintf('Done\n\n');
