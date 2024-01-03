@@ -1,10 +1,13 @@
-function dur_sec = TimeUpdate(i_step, num_steps, mod_step, timerVal)
+function dur_sec = TimeUpdate(i_step, num_steps, mod_step, timerVal, str_text)
 
-if nargin < 4
-    timerVal = [];
-    if nargin < 1
-        i_step = 1;
-        num_steps = 1;
+if nargin < 5
+    str_text = '';
+    if nargin < 4
+        timerVal = [];
+        if nargin < 1
+            i_step = 1;
+            num_steps = 1;
+        end
     end
 end
 if nargin < 3 || isempty(mod_step)
@@ -80,6 +83,6 @@ if 0 == mod(i_step, mod_step) || i_step == num_steps
     end
     
 %     fprintf('%3d/%3d: %3.0f s done (%3.0fs/it), %3.0f s left of %3.0f s (%s -> %s)\n', i_step, num_steps, dur_sec, dur_sec/i_step, est_dur - dur_sec, est_dur, datestr(now, 'mm/dd HH:MM'), datestr((est_dur-dur_sec)/60/60/24+now, 'mm/dd HH:MM'));
-    fprintf('%3d/%3d: %s done (%s/it), %s left of %s (%s -> %s)\n', i_step, num_steps, round(dur_sec, time_unit_dur), round(dur_step, time_unit_step), round(est_left, time_unit_left), round(est_dur, time_unit_est), datestr(now, 'mm/dd HH:MM'), datestr((est_dur-dur_sec)+now, 'mm/dd HH:MM'));
+    fprintf('%s %3d/%3d: %s done (%s/it), %s left of %s (%s -> %s)\n', str_text, i_step, num_steps, round(dur_sec, time_unit_dur), round(dur_step, time_unit_step), round(est_left, time_unit_left), round(est_dur, time_unit_est), datestr(now, 'mm/dd HH:MM'), datestr((est_dur-dur_sec)+now, 'mm/dd HH:MM'));
 
 end
