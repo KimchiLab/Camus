@@ -99,44 +99,56 @@ for i_ts = 1:numel(ts)
             idx_frame_overall = idx_frames{i_inj}(i_ts);
             idx_vid_for_frame = tbl_sub.idx_vid_for_frame{i_inj}(idx_frame_overall);
             if idx_vid_for_frame ~= idx_vid_loaded(i_inj)
-                % Next step is a table?
-                
                 fprintf('Changing video for ts %d, inj %d: ', i_ts, i_inj);
                 idx_vid_loaded(i_inj) = idx_vid_for_frame;
-                clear cell_vid;
+
+                % Delete just current cell_vid objects
+                delete(cell_vid{i_inj});
+                cell_vid{i_inj} = [];
+                temp_cell_vid = cell_vid;
+                clear cell_vid; % based on matlab online doc code for VideoReader
+                cell_vid = cell(numel(file_vid), 1);
+                for j_inj = [1:i_inj-1, i_inj+1:numel(temp_cell_vid)]
+                    cell_vid(j_inj) = temp_cell_vid(j_inj);
+                end
+                clear temp_cell_vid;
                 fprintf('Old vid obj deleted... ');
+                cell_vid{i_inj} = VideoReader(fullfile(dir_vid{i_inj}, file_vid{i_inj}{idx_vid_loaded(i_inj)}));
+                fprintf('New vid obj opened\n');
+
+                % % Clear all cell_vid objects
+                % clear cell_vid;
+                % fprintf('Old vid obj deleted... ');
+                % cell_vid = cell(numel(file_vid), 1);
+                % for j_inj = 1:numel(file_vid)
+                %     cell_vid{j_inj} = VideoReader(fullfile(dir_vid{j_inj}, file_vid{j_inj}{idx_vid_loaded(j_inj)}));
+                % end
+                % fprintf('New vid obj opened\n');
+
+                % Next step is within the table?
+
+                % Failing in R2022b on certain files much of the way in, 
+                % something building up and needs to be cleared? 
+                % Works if immediately clear and reopen, but did not seem to work using try/catch?!
+            end
+
+            try % Failing in R2022b on certain files much of the way in, something building up and needs to be cleared?
+                frame = read(cell_vid{i_inj}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall));
+            catch
+                for j_inj = 1:numel(file_vid)
+                    delete(cell_vid{j_inj});
+                end
+                % Clear all cell_vid objects
+                clear cell_vid;
+                fprintf('Try/Catch: Old vid obj deleted... ');
                 cell_vid = cell(numel(file_vid), 1);
                 for j_inj = 1:numel(file_vid)
                     cell_vid{j_inj} = VideoReader(fullfile(dir_vid{j_inj}, file_vid{j_inj}{idx_vid_loaded(j_inj)}));
                 end
-                fprintf('New vid obj opened\n');
-                
-                % fprintf('Changing video for ts %d, inj %d: ', i_ts, i_inj);
-                % idx_vid_loaded(i_inj) = idx_vid_for_frame;
-                % delete(cell_vid{i_inj});
-                % cell_vid{i_inj} = [];
-                % temp_cell_vid = cell_vid;
-                % clear cell_vid; % based on matlab online doc code for VideoReader
-                % cell_vid = cell(numel(file_vid), 1);
-                % for j_inj = [1:i_inj-1, i_inj+1:numel(temp_cell_vid)]
-                %     cell_vid(j_inj) = temp_cell_vid(j_inj);
-                % end
-                % clear temp_cell_vid;
-                % fprintf('Old vid obj deleted... ');
-                % cell_vid{i_inj} = VideoReader(fullfile(dir_vid{i_inj}, file_vid{i_inj}{idx_vid_loaded(i_inj)}));
-                % fprintf('New vid obj opened\n');
-            end
-            % fprintf('Reading frame ');
-            % try % Failing in R2022b on certain files much of the way in, something building up and needs to be cleared?
+                fprintf('Try/Catch: New vid obj opened\n');
                 frame = read(cell_vid{i_inj}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall));
-            % catch
-            %     delete(cell_vid{i_inj});
-            %     fprintf('Try/Catch: Old vid obj deleted... ');
-            %     cell_vid{i_inj} = VideoReader(fullfile(dir_vid{i_inj}, file_vid{i_inj}{idx_vid_loaded(i_inj)}));
-            %     fprintf('New vid obj opened\n');
-            %     frame = read(cell_vid{i_inj}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall));
-            % end
-            % fprintf('Update panel ');
+            end
+            
             h_img(i_inj).CData = frame;
             h_text(i_inj).String = sprintf('%s %s %s', string(ts(i_ts), 'hh:mm:ss'), mouseid{i_mouse}, name_inj{i_inj});
         end
