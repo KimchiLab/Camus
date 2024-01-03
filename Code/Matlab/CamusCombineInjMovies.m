@@ -146,9 +146,16 @@ for i_ts = 1:numel(ts)
                     cell_vid{j_inj} = VideoReader(fullfile(dir_vid{j_inj}, file_vid{j_inj}{idx_vid_loaded(j_inj)}));
                 end
                 fprintf('Try/Catch: New vid obj opened\n');
-                frame = read(cell_vid{i_inj}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall));
+                try
+                    frame = read(cell_vid{i_inj}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall));
+                catch
+                    % 3450_20231011-070555_Cam00.avi, NumFrames: 176587,
+                    % but can't get 176579:?! No more frames available to read from file.
+                    % persisted despite second reload, 
+                    % will have to skip such frames
+                    continue;
+                end
             end
-            
             h_img(i_inj).CData = frame;
             h_text(i_inj).String = sprintf('%s %s %s', string(ts(i_ts), 'hh:mm:ss'), mouseid{i_mouse}, name_inj{i_inj});
         end
