@@ -26,28 +26,26 @@ for i_mouse = 1:max(hash_mouseid)
     dir_vid = cell(numel(idx_inj_mouse), 1);
     file_vid = cell(numel(idx_inj_mouse), 1);
     name_inj = cell(numel(idx_inj_mouse), 1);
-    dts_frame = cell(numel(idx_inj_mouse), 1);
+    dts_frame_inj = cell(numel(idx_inj_mouse), 1);
     for i_inj = 1:numel(idx_inj_mouse)
         idx_inj = idx_inj_mouse(i_inj);
         dir_vid{i_inj} = tbl_sub.dir_vid{idx_inj};
         file_vid{i_inj} = tbl_sub.file_inj{idx_inj};
         name_inj{i_inj} = tbl_sub.Substance{idx_inj};
         % Redefine time according to injection timing
-        dts_frame{i_inj} = tbl_sub.dts_frame{idx_inj} - tbl_sub.dts_inj(idx_inj);
+        dts_frame_inj{i_inj} = tbl_sub.dts_frame{idx_inj} - tbl_sub.dts_inj(idx_inj);
     end
 end
 
 %% Identify relevant frames
 % Synchronize based on injection time
-ts_start = seconds(0);
+ts_start_overall = seconds(0);
+ts_end_overall = hours(hour_post);
 ts_step = seconds(10); % problem with 3450, seconds 10, around 1959? 5:26:10-20, i_inj=3; seconds 20, 3562 / 19:46:40, i_inj=1
-% ts_end = hours(1);
-ts_end = hours(hour_post);
-ts = ts_start:ts_step:ts_end;
-
-idx_frames = cell(numel(dts_frame), 1);
-for i_inj = 1:numel(dts_frame)
-    idx_frames{i_inj} = interp1(dts_frame{i_inj}, 1:numel(dts_frame{i_inj}), ts, 'nearest');
+ts_all = ts_start_overall:ts_step:ts_end_overall;
+idx_frames = cell(numel(dts_frame_inj), 1);
+for i_inj = 1:numel(dts_frame_inj)
+    idx_frames{i_inj} = interp1(dts_frame_inj{i_inj}, 1:numel(dts_frame_inj{i_inj}), ts_all, 'nearest');
 end
 
 %% Prep to load one at a time and keep index. All movies at once takes too long
@@ -87,12 +85,35 @@ set(grid_axes, 'YDir', 'reverse', 'XTick', [], 'YTick', []);
 axis(grid_axes, 'equal');
 axis(grid_axes, 'tight');
 
-%% Start extracting/saving frames
-vid_write = VideoWriter(fullfile(dir_target, sprintf('%s-CamusCombineVid.avi', mouseid{i_mouse})));
-open(vid_write);
 
+%% Cap movie duration limits
+duration_per_movie = hours(12);
+% duration_per_movie = hours(1); % Try not to make less than an hour for naming purposes below?
+if duration_per_movie < ts_all(end)
+    ts_div = ts_all / duration_per_movie;
+end
+ts_start_movie = ts_start_overall:duration_per_movie:ts_end_overall-eps;
+if numel(ts_start_movie) > 1
+    if ts_start_movie(end) - ts_start_movie(end-1) == duration_per_movie
+        ts_start_movie = ts_start_movie(1:end-1);
+    end
+end
+if 1 == numel(ts_start_movie)
+    ts_end_movie = ts_end_overall;
+else
+    ts_end_movie = [ts_start_movie(2:end), ts_end_overall];
+end
+idx_current_movie = 0;
+
+%% Start extracting/saving frames
 tic;
-for i_ts = 1:numel(ts)
+for i_ts = 1:numel(ts_all)
+    if 0 == ts_div(i_ts) || ts_div(i_ts) > idx_current_movie
+        idx_current_movie = idx_current_movie + 1;
+        vid_write = VideoWriter(fullfile(dir_target, sprintf('%s-CamusCombine_Hours%03.0fto%03.0f.avi', ...
+            mouseid{i_mouse}, hours(ts_start_movie(idx_current_movie)), hours(ts_end_movie(idx_current_movie)))));
+        open(vid_write);
+    end
     for i_inj = 1:numel(file_vid)
         if ~isnan(idx_frames{i_inj}(i_ts))
             % Check what movie the frame belongs to
@@ -157,7 +178,10 @@ for i_ts = 1:numel(ts)
                 end
             end
             h_img(i_inj).CData = frame;
-            h_text(i_inj).String = sprintf('%s %s %s', string(ts(i_ts), 'hh:mm:ss'), mouseid{i_mouse}, name_inj{i_inj});
+            h_text(i_inj).String = sprintf('%s (%s) %s %s', ...
+                string(ts(i_ts), 'hh:mm:ss'), ...
+                string(tbl_sub.dts_frame{i_inj}(idx_frame_overall), 'h:mm a'), ...
+                mouseid{i_mouse}, name_inj{i_inj});
         end
     end
     % Write each frame to the file.
