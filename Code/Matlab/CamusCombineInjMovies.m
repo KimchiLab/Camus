@@ -1,10 +1,12 @@
 %% Identify injection and video data
 name_lightdark = 'Dark';
 name_substance = {'Sal', 'Scop', 'LPS'};
-name_mouse = {'3450'};
+name_mouse = {'3454'};
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
 hour_post = 72; hour_pre = -0.5;
 tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre);
+[~, idx_sort] = sort(tbl_sub.Substance); % Alphabetical by Substance name
+tbl_sub = tbl_sub(idx_sort, :);
 
 %% Load Camus frame timestamp info from csv
 tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub);
