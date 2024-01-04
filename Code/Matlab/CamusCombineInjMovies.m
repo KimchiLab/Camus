@@ -179,7 +179,7 @@ for i_ts = 1:numel(ts_all)
             end
             h_img(i_inj).CData = frame;
             h_text(i_inj).String = sprintf('%s (%s) %s %s', ...
-                string(ts(i_ts), 'hh:mm:ss'), ...
+                string(ts_all(i_ts), 'hh:mm:ss'), ...
                 string(tbl_sub.dts_frame{i_inj}(idx_frame_overall), 'h:mm a'), ...
                 mouseid{i_mouse}, name_inj{i_inj});
         end
@@ -189,7 +189,7 @@ for i_ts = 1:numel(ts_all)
     currFrame = getframe(gcf);
     % fprintf('Write video ');
     writeVideo(vid_write, currFrame);
-    TimeUpdate(i_ts, numel(ts), 100);
+    TimeUpdate(i_ts, numel(ts_all), 100);
 end
 close(vid_write);
 fprintf('Done\n\n');
