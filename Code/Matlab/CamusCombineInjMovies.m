@@ -1,10 +1,12 @@
 %% Identify injection and video data
 name_lightdark = 'Dark';
 name_substance = {'Sal', 'Scop', 'LPS'};
-name_mouse = {'3450'};
+name_mouse = {'3454'};
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
 hour_post = 72; hour_pre = -0.5;
 tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre);
+[~, idx_sort] = sort(tbl_sub.Substance); % Alphabetical by Substance name
+tbl_sub = tbl_sub(idx_sort, :);
 
 %% Load Camus frame timestamp info from csv
 tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub);
@@ -73,7 +75,7 @@ h_fig.Position = [1 1 sum(widths)/num_col, sum(heights)/num_row];
 boundaries = [0 1 0 1];
 margins = [0 0];
 
-grid_axes = AxesGrid(num_row, num_col, boundaries, margins);
+grid_axes = AxesGrid(num_row, num_col, boundaries, margins)'; % Transpose to go across row first, rather than down column first
 clear h_img h_text;
 for i_file = 1:numel(file_vid)
     h_img(i_file) = image(grid_axes(i_file), zeros(heights(i_file), widths(i_file), 3));
@@ -109,6 +111,9 @@ idx_current_movie = 0;
 tic;
 for i_ts = 1:numel(ts_all)
     if 0 == ts_div(i_ts) || ts_div(i_ts) > idx_current_movie
+        if idx_current_movie > 0
+            close(vid_write);
+        end
         idx_current_movie = idx_current_movie + 1;
         vid_write = VideoWriter(fullfile(dir_target, sprintf('%s-CamusCombine_Hours%03.0fto%03.0f.avi', ...
             mouseid{i_mouse}, hours(ts_start_movie(idx_current_movie)), hours(ts_end_movie(idx_current_movie)))));

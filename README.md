@@ -8,6 +8,8 @@ Andrew Si-Zu Lu
 Nicholas Angulo  
 Silas Staten-Lusty  
 Tushya Mehta  
+Riya Palkar  
+Vincent Im  
 
 This package also makes use of modifications of the pygrabber python package, released under the MIT license at https://github.com/bunkahle/pygrabber  
 
