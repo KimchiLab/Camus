@@ -75,7 +75,7 @@ h_fig.Position = [1 1 sum(widths)/num_col, sum(heights)/num_row];
 boundaries = [0 1 0 1];
 margins = [0 0];
 
-grid_axes = AxesGrid(num_row, num_col, boundaries, margins);
+grid_axes = AxesGrid(num_row, num_col, boundaries, margins)'; % Transpose to go across row first, rather than down column first
 clear h_img h_text;
 for i_file = 1:numel(file_vid)
     h_img(i_file) = image(grid_axes(i_file), zeros(heights(i_file), widths(i_file), 3));
