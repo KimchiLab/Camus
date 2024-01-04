@@ -31,7 +31,7 @@ end
 if exist('name_substance', 'var')
     mask_include = mask_include & startsWith(tbl_inj.Substance, name_substance, 'IgnoreCase', true);
 end
-if exist('name_mouse', 'var')
+if exist('name_mouse', 'var') && numel(name_mouse)
     mask_include = mask_include & strcmpi(tbl_inj.MouseID, name_mouse);
 end
 tbl_sub = tbl_inj(mask_include, :);
