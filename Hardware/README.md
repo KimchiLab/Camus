@@ -21,7 +21,7 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 #### Cables
 1. USB to JST cable (thin/3.5mm): connects camera to USB extension, comes with camera  
 1. USB 2.0 A-to-A extension cable: connect camera USB cable to computer. We are using 5m active extension cables. USB2.0 is only rated to 5m.  
-1. Custom soldered Y-JST to 2 JST cables (2mm JST connectors): connects camera to two LED panels ![Image of the JST cables](Hardware/Figures/03f840b8-3990-48e7-8221-6aa2ec639096.jpg)
+1. Custom soldered Y-JST to 2 JST cables (2mm JST connectors): connects camera to two LED panels ![Image of the JST cables](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/03f840b8-3990-48e7-8221-6aa2ec639096.jpg)
 	1. Take the JST-JST wire from the camera to the initial led plate. You will have to cut this connection, find another wire with the same JST ends on both sides, and then solder these wires together to create a ‘Y’ shaped wiring coming out of the camera.
         1. Strip each wire end so that ~6mm wire is exposed
         1. Twist the wire to bring the strands together
