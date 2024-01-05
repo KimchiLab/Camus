@@ -1,13 +1,13 @@
 %% Identify injection and video data
 name_lightdark = 'Dark';
-% name_substance = {'Sal', 'Scop', 'LPS'};
-name_substance = {'Sal'};
-name_mouse = {'3450'};
-% name_mouse = {};
+name_substance = {'Sal', 'Scop', 'LPS'};
+% name_substance = {'Sal'};
+% name_mouse = {'3450'};
+name_mouse = {};
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
 hour_pre = -0.5;
-hour_post = 24; 
-% hour_post = 72; 
+% hour_post = 24;
+hour_post = 72; 
 
 tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre);
 [~, idx_sort] = sort(tbl_sub.Substance); % Alphabetical by Substance name
