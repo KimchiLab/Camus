@@ -127,7 +127,10 @@ if __name__ == '__main__':
             # assigned_cam_num = -1
             temp_name = device_names[idx_cam]
             if len(df) > 0:
-                assigned_cam_num.append(max(max(int(df['CameraNum'].tolist())), max(assigned_cam_num)) + 1)
+                # int_list = [int(i) for i in df['CameraNum'].tolist()]
+                int_list = list(map(int, df['CameraNum'].tolist()))
+                temp_list = int_list + assigned_cam_num  # In case one but not both lists are empty
+                assigned_cam_num.append(max(temp_list) + 1)
             else: 
                 if len(assigned_cam_num) > 0:
                     assigned_cam_num.append(max(assigned_cam_num) + 1)
