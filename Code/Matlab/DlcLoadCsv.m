@@ -9,8 +9,10 @@ function tbl_data = DlcLoadCsv(filename)
 [file_dir, file_name, file_ext] = fileparts(filename);
 
 % Check for prior matlab saved file
+flag_load_prior = true;
+
 file_mat = fullfile(file_dir, [file_name, '.mat']);
-if exist(file_mat, 'file')
+if exist(file_mat, 'file') && flag_load_prior
     load(file_mat, 'tbl_data');
 else
     if isempty(file_ext)
