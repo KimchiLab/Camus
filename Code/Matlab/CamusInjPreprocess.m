@@ -1,7 +1,7 @@
 %% Identify injection and video data
 name_lightdark = 'Dark';
-% name_substance = {'Sal', 'Scop', 'LPS'};
-name_substance = {'Sal'};
+name_substance = {'Sal', 'Scop', 'LPS'};
+% name_substance = {'Sal'};
 name_mouse = {'3450'};
 % name_mouse = {};
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
@@ -35,91 +35,161 @@ for i_row = 1:size(tbl_sub, 1)
         else
             fprintf('Found %d files for %s\n', numel(file_dlc_csv), file_name);
         end
-        TimeUpdate(i_file, num_file_avi, 1, tic_file);
+        TimeUpdate(i_file, num_file_avi, 1, tic_file, 'File');
     end
+    tbl_sub.tbl_dlc{i_row} = vertcat(cell_table{:});
+    clear cell_table;
+    TimeUpdate(i_row, size(tbl_sub, 1), 1, tic_row, 'Table Row');
 end
 
-%% Preprocess data fro analysis
-%         % concatenate tables
-%         if ~exist('tbl_dlc', 'var')
-%             tbl_dlc = temp_tbl_dlc;
-%         else
-%             tbl_dlc = [tbl_dlc; temp_tbl_dlc];
-%         end
-%     % Clear temp var to free memory
-%     clear temp_tbl_ts temp_tbl_dlc;
+%% Preprocess data for analysis: by mouse? by inj? pretty quick actually
+clf;
+hold on;
+clear h_plot;
+for i_row = 1:size(tbl_sub, 1)
 
-%     %% How often are points found?
-%     idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
-%     p_thresh = 0.9;
-%     for i_col = 1:numel(idx_p)
-%         fprintf('%.3f %s\n', nanmean(tbl_dlc{:, idx_p(i_col)} > p_thresh), tbl_dlc.Properties.VariableNames{idx_p(i_col)});
-%     end
-% 
-%     %% check/save/remove constant vars
-%     
-%     %% Find mouse "center", just average all valid points and carry forward or interpolate when all NaN. 
-%     str_mouse_center = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck', 'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
-%     idx_mouse_center = find(startsWith(tbl_dlc.Properties.VariableNames, str_mouse_center, 'IgnoreCase', true));
-%     temp_mouse_center = tbl_dlc{:, idx_mouse_center};
-%     temp_mouse_center = reshape(temp_mouse_center, size(temp_mouse_center, 1), 3, numel(idx_mouse_center)/3);
-%     mask_invalid = temp_mouse_center(:, 3, :) < p_thresh;
-%     mask_invalid = repmat(mask_invalid, [1 3 1]);
-%     temp_mouse_center(mask_invalid) = NaN;
-%     MouseCenter_x = mean(squeeze(temp_mouse_center(:, 1, :)), 2, 'omitnan');
-%     MouseCenter_y = mean(squeeze(temp_mouse_center(:, 2, :)), 2, 'omitnan');
-% %         clf;
-% %         plot(MouseCenter_x, MouseCenter_y, '.');
-% %         axis equal tight;
-% %         set(gca, "YDir", "reverse");
-%     
-%     %% Movement/velocity
-%     distance = (diff(MouseCenter_x).^2 + diff(MouseCenter_y).^2) .^ 0.5;  % in units of pixels
-%     velocity = distance ./ seconds(diff(dts));  % in units of pixels / sec
-% 
-%     %% Calc position in cage
-%     bin_step = 20;
-%     bin_x = 0:bin_step:640;
-%     bin_y = 0:bin_step:360;
-%     h = histogram2(tbl_dlc.FoodHopperN_x, tbl_dlc.FoodHopperN_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
-%     h = histogram2(tbl_dlc.FoodHopperS_x, tbl_dlc.FoodHopperS_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
-%     h = histogram2(tbl_dlc.WaterSpoutTip_x, tbl_dlc.WaterSpoutTip_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
-%     h = histogram2(tbl_dlc.WaterSpoutBase_x, tbl_dlc.WaterSpoutBase_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
-%     h = histogram2(tbl_dlc.Ventilation_x, tbl_dlc.Ventilation_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
-%     h = histogram2(tbl_dlc.CenterC_x, tbl_dlc.CenterC_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on', 'Normalization', 'probability');
-%     h = histogram2(MouseCenter_x, MouseCenter_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on', 'Normalization', 'probability');
-%     set(gca, "YDir", "reverse");
-%     axis equal tight
-%     colorbar;
-%     
-%     %% Play "Movie" of frames
-% %         for i_frame = 1:size(tbl_dlc, 1)
-%     idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
-%     p_thresh = 0.9;
-%     clf;
-%     width = 640;
-%     height = 360;
-%     hold on;
-%     axis equal;
-%     axis([0 width, 0 height]);
-%     set(gca, 'YDir', 'reverse');
-%     for i_frame = 1:30:size(tbl_dlc, 1)
-%         cla; 
-%         for i_col = 1:numel(idx_p)
-%             if tbl_dlc{i_frame, idx_p(i_col)} > p_thresh
-%                 plot(tbl_dlc{i_frame, idx_p(i_col)-2}, tbl_dlc{i_frame, idx_p(i_col)-1}, '.k');
-%             end
-%         end
-%         title(i_frame);
-%         pause(0.001);
-%     end
-% 
-%     %% Save summary measures into separate file
-% 
+    % % How often are points found?
+    % idx_p = find(contains(tbl_sub.tbl_dlc{i_row}.Properties.VariableNames, 'likelihood')); % depends on removing
+    % p_thresh = 0.9;
+    % for i_col = 1:numel(idx_p)
+    %     fprintf('%.3f %s\n', mean(tbl_sub.tbl_dlc{i_row}{:, idx_p(i_col)} > p_thresh, 'omitmissing'), tbl_sub.tbl_dlc{i_row}.Properties.VariableNames{idx_p(i_col)});
+    % end
+    % fprintf('\n');
+
+    % check/save/remove constant vars
+
+    % Find mouse "center", just average all valid points and carry forward or interpolate when all NaN. 
+    str_mouse_center = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck', 'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
+    idx_mouse_center = find(startsWith(tbl_sub.tbl_dlc{i_row}.Properties.VariableNames, str_mouse_center, 'IgnoreCase', true));
+    temp_mouse_center = tbl_sub.tbl_dlc{i_row}{:, idx_mouse_center};
+    temp_mouse_center = reshape(temp_mouse_center, size(temp_mouse_center, 1), 3, numel(idx_mouse_center)/3);
+    mask_invalid = temp_mouse_center(:, 3, :) < p_thresh;
+    mask_invalid = repmat(mask_invalid, [1 3 1]);
+    temp_mouse_center(mask_invalid) = NaN;
+    MouseCenter_x = mean(squeeze(temp_mouse_center(:, 1, :)), 2, 'omitnan');
+    MouseCenter_y = mean(squeeze(temp_mouse_center(:, 2, :)), 2, 'omitnan');
+
+    % % Plot mouse position using dots
+    % clf;
+    % h_plot = plot(MouseCenter_x, MouseCenter_y, '.');
+    % set(h_plot, 'MarkerSize', 1);
+    % axis equal tight;
+    % set(gca, "YDir", "reverse");
+
+    % % Plot position in cage using histogram
+    % bin_step = 20;
+    % bin_x = 0:bin_step:640;
+    % bin_y = 0:bin_step:360;
+    % % h = histogram2(tbl_sub.tbl_dlc{i_row}.FoodHopperN_x, tbl_sub.tbl_dlc{i_row}.FoodHopperN_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
+    % % h = histogram2(tbl_sub.tbl_dlc{i_row}.FoodHopperS_x, tbl_sub.tbl_dlc{i_row}.FoodHopperS_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
+    % % h = histogram2(tbl_sub.tbl_dlc{i_row}.WaterSpoutTip_x, tbl_sub.tbl_dlc{i_row}.WaterSpoutTip_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
+    % % h = histogram2(tbl_sub.tbl_dlc{i_row}.WaterSpoutBase_x, tbl_sub.tbl_dlc{i_row}.WaterSpoutBase_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
+    % % h = histogram2(tbl_sub.tbl_dlc{i_row}.Ventilation_x, tbl_sub.tbl_dlc{i_row}.Ventilation_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on');
+    % % h = histogram2(tbl_sub.tbl_dlc{i_row}.CenterC_x, tbl_sub.tbl_dlc{i_row}.CenterC_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on', 'Normalization', 'probability');
+    % h = histogram2(MouseCenter_x, MouseCenter_y, bin_x, bin_y, 'DisplayStyle','tile','ShowEmptyBins','on', 'Normalization', 'probability');
+    % clim([0 0.01]);
+    % set(gca, "YDir", "reverse");
+    % axis equal tight
+    % colorbar;
+
+    % Movement/velocity
+    distance = (diff(MouseCenter_x).^2 + diff(MouseCenter_y).^2) .^ 0.5;  % in units of pixels
+    velocity = distance ./ seconds(diff(tbl_sub.dts_frame{i_row}));  % in units of pixels / sec
+
+    % % Plot velocity over time
+    % plot(tbl_sub.dts_frame{i_row}(2:end), velocity);
+    % axis tight;
+    % % Plot dark gray underneath where night
+    % hours_lightsoff = [9 21];
+    % mask_lightsoff = [0; hours_lightsoff(1) <= hour(tbl_sub.dts_frame{i_row}(:)) & hour(tbl_sub.dts_frame{i_row}(:)) < hours_lightsoff(2)];
+    % dt_on = tbl_sub.dts_frame{i_row}(diff(mask_lightsoff) == 1);
+    % dt_off = tbl_sub.dts_frame{i_row}(diff(mask_lightsoff) == -1);
+    % if numel(dt_off) < numel(dt_on)
+    %     dt_off(end+1) = tbl_sub.dts_frame{i_row}(end);
+    % end
+    % % datenum_on = datenum(dt_on);
+    % % datenum_off = datenum(dt_off);
+    % for i_patch = 1:numel(dt_on)
+    %     y_lim = ylim(gca);
+    %     % h_patch = patch(gca, [repmat(datenum_on(i_patch), 1, 2), repmat(datenum_off(i_patch), 1, 2)], [y_lim(1), repmat(y_lim(2), 1, 2), y_lim(1)], repmat(0.5, 1, 3));
+    %     h_patch = patch(gca, [repmat(dt_on(i_patch), 1, 2), repmat(dt_off(i_patch), 1, 2)], [y_lim(1), repmat(y_lim(2), 1, 2), y_lim(1)], repmat(0.5, 1, 3));
+    %     set(h_patch, 'EdgeColor', 'none');
+    %     h_patch.FaceAlpha = 0.3;
+    % end
+
+    % Convert to histogram over time
+    dur_bin = minutes(30);  % Less predicatble array size if <1min
+    dts_edges = tbl_sub.dts_inj(i_row) + (hours(0):dur_bin:hours(hour_post));
+    [~,~,loc] = histcounts(tbl_sub.dts_frame{i_row}, dts_edges);
+    mean_velocity = splitapply(@nanmean, velocity, findgroups(loc(2:end)));
+    h_plot(i_row) = plot(dts_edges-tbl_sub.dts_inj(i_row), mean_velocity);
+    axis tight;
+    % Plot dark gray underneath where night
+    hours_lightsoff = [9 21];
+    mask_lightsoff = [0; hours_lightsoff(1) <= hour(dts_edges(:)) & hour(dts_edges(:)) < hours_lightsoff(2)];
+    dt_on = dts_edges(diff(mask_lightsoff) == 1) - tbl_sub.dts_inj(i_row);
+    dt_off = dts_edges(diff(mask_lightsoff) == -1) - tbl_sub.dts_inj(i_row);
+    if numel(dt_off) < numel(dt_on)
+        dt_off(end+1) = dts_edges(end) - tbl_sub.dts_inj(i_row);
+    end
+    % datenum_on = datenum(dt_on);
+    % datenum_off = datenum(dt_off);
+    for i_patch = 1:numel(dt_on)
+        y_lim = ylim(gca);
+        % h_patch = patch(gca, [repmat(datenum_on(i_patch), 1, 2), repmat(datenum_off(i_patch), 1, 2)], [y_lim(1), repmat(y_lim(2), 1, 2), y_lim(1)], repmat(0.5, 1, 3));
+        h_patch = patch(gca, [repmat(dt_on(i_patch), 1, 2), repmat(dt_off(i_patch), 1, 2)], [y_lim(1), repmat(y_lim(2), 1, 2), y_lim(1)], repmat(0.5, 1, 3));
+        set(h_patch, 'EdgeColor', 'none');
+        h_patch.FaceAlpha = 0.1;
+    end
+
+    % %% Play "Movie" of frames
+    % idx_p = find(contains(tbl_sub.tbl_dlc{i_row}.Properties.VariableNames, 'likelihood')); % depends on removing
+    % p_thresh = 0.9;
+    % clf;
+    % width = 640;
+    % height = 360;
+    % hold on;
+    % axis equal;
+    % axis([0 width, 0 height]);
+    % set(gca, 'YDir', 'reverse');
+    % for i_frame = 1:30:size(tbl_sub.tbl_dlc{i_row}, 1)
+    %     cla; 
+    %     for i_col = 1:numel(idx_p)
+    %         if tbl_sub.tbl_dlc{i_row}{i_frame, idx_p(i_col)} > p_thresh
+    %             plot(tbl_sub.tbl_dlc{i_row}{i_frame, idx_p(i_col)-2}, tbl_sub.tbl_dlc{i_row}{i_frame, idx_p(i_col)-1}, '.k');
+    %         end
+    %     end
+    %     title(i_frame);
+    %     pause(0.001);
+    % end
+
+    % Save summary measures into separate file
+
 %     %% End inj
 %     fprintf('%3d/%3d: End Inj %s\n', i_inj, numel(idx_inj_mouse), dts_inj);
 %     TimeUpdate(i_inj, numel(idx_inj_mouse), 1, tic_inj);
 % end
 % fprintf('\n%3d/%3d: End Mouse %s\n', i_mouse, max(hash_mouseid), mouseid{i_mouse});
 % TimeUpdate(i_mouse, max(hash_mouseid), 1, tic_mouse);
+end
 
+% Format plot
+colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
+for i_plot = 1:numel(h_plot)
+    h_plot(i_plot).Color = colors{i_plot};
+end
+set(h_plot, 'LineWidth', 1.5);
+legend(h_plot, tbl_sub.Substance, 'Location', 'Northwest', 'Box', 'off');
+str_title = sprintf('%s Injections', tbl_sub.MouseID{i_row});
+if dur_bin < minutes(1)
+    str_title = sprintf('%s (%d sec bins)', tbl_sub.MouseID{i_row}, seconds(dur_bin));
+elseif dur_bin < hours(1)
+    str_title = sprintf('%s (%d min bins)', tbl_sub.MouseID{i_row}, minutes(dur_bin));
+else
+    str_title = sprintf('%s (%d hr bins)', tbl_sub.MouseID{i_row}, hours(dur_bin));
+end
+title(str_title);
+xlabel('Time since injection (h:mm)')
+ax=gca;
+ax.XAxis.TickLabelFormat = 'hh:mm';
+ylabel('Velocity (pixels/sec)');
