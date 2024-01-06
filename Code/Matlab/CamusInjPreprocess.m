@@ -19,6 +19,7 @@ tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub);
 %% Load DLC data for each row/injection
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 tic_row = tic;
+t_row = TimeUpdate(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
     dir_server_sub = fullfile(dir_server_parent, tbl_sub.MouseID{i_row});
     cell_file_avi = tbl_sub.file_inj{i_row};
@@ -26,6 +27,7 @@ for i_row = 1:size(tbl_sub, 1)
     cell_table = cell(num_file_avi, 1);
     fprintf('\n%3d/%3d: Mouse %s (%d files)\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, num_file_avi);
     tic_file = tic;
+    t_file = TimeUpdate(numel(tbl_sub.file_csv{i_row}), 1, 'File');
     for i_file = 1:num_file_avi  % No major speedup with parfor, neither on first loop nor second, and on third cache-ing? dominates
         source_filename = fullfile(dir_server_sub, cell_file_avi{i_file});
         [file_dir, file_name, file_ext] = fileparts(source_filename);
@@ -35,7 +37,7 @@ for i_row = 1:size(tbl_sub, 1)
         else
             fprintf('Found %d files for %s\n', numel(file_dlc_csv), file_name);
         end
-        TimeUpdate(i_file, num_file_avi, 1, tic_file, 'File');
+        t_file = t_file.UpdateStep;
     end
     % tbl_sub.tbl_dlc{i_row} = vertcat(cell_table{:}); % Out of memory with 64GB at file 36/92. Max would be 128 on current analysis machine: 4 x DDR DIMM sockets supporting up to 128 GB (32 GB single DIMM capacity) of system memory 
     % Need to save individual sessions locally, process one by one elsewhere
@@ -50,7 +52,7 @@ for i_row = 1:size(tbl_sub, 1)
     tbl_file = tbl_sub(i_row, :);
     save(fullfile(dir_save, file_save), 'tbl_file', 'hour_pre', 'hour_post', 'tbl_dlc', '-mat', '-v7.3');
     clear tbl_dlc tbl_file;
-    TimeUpdate(i_row, size(tbl_sub, 1), 1, tic_row, 'Table Row');
+    t_row = t_row.UpdateStep;
 end
 
 % Save combined data
