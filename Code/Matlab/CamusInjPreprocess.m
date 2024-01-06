@@ -2,8 +2,8 @@
 name_lightdark = 'Dark';
 name_substance = {'Sal', 'Scop', 'LPS'};
 % name_substance = {'Sal'};
-% name_mouse = {'3450'};
-name_mouse = {};
+name_mouse = {'3498'};
+% name_mouse = {};
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
 hour_pre = -0.5;
 % hour_post = 24;
@@ -118,11 +118,16 @@ for i_row = 1:size(tbl_sub, 1)
     % end
 
     % Convert to histogram over time
-    dur_bin = minutes(30);  % Less predicatble array size if <1min
+    dur_bin = minutes(30);
     dts_edges = tbl_sub.dts_inj(i_row) + (hours(0):dur_bin:hours(hour_post));
-    [~,~,loc] = histcounts(tbl_sub.dts_frame{i_row}, dts_edges);
+    % [~,~,loc] = histcounts(tbl_sub.dts_frame{i_row}, dts_edges);
+    loc = discretize(tbl_sub.dts_frame{i_row}, dts_edges);
     mean_velocity = splitapply(@nanmean, velocity, findgroups(loc(2:end)));
-    h_plot(i_row) = plot(dts_edges-tbl_sub.dts_inj(i_row), mean_velocity);
+    if max(loc) < numel(dts_edges)-1
+        loc(end+1) = numel(dts_edges)-1;
+        mean_velocity(end+1) = NaN;
+    end
+    h_plot(i_row) = plot(dts_edges(1:end-1)-tbl_sub.dts_inj(i_row), mean_velocity);
     axis tight;
     % Plot dark gray underneath where night
     hours_lightsoff = [9 21];
