@@ -18,3 +18,4 @@ for i_row = 1:size(tbl_sub, 1)
 
     TimeUpdate(i_row, size(tbl_sub, 1), 1, tic_row, 'Row');
 end
+fprintf('Done identifying frame timestamps\n');

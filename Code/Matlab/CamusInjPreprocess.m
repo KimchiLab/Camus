@@ -2,8 +2,8 @@
 name_lightdark = 'Dark';
 name_substance = {'Sal', 'Scop', 'LPS'};
 % name_substance = {'Sal'};
-name_mouse = {'3498'};
-% name_mouse = {};
+% name_mouse = {'3498'};
+name_mouse = {};
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
 hour_pre = -0.5;
 % hour_post = 24;
@@ -37,17 +37,39 @@ for i_row = 1:size(tbl_sub, 1)
         end
         TimeUpdate(i_file, num_file_avi, 1, tic_file, 'File');
     end
-    tbl_sub.tbl_dlc{i_row} = vertcat(cell_table{:});
+    % tbl_sub.tbl_dlc{i_row} = vertcat(cell_table{:}); % Out of memory with 64GB at file 36/92. Max would be 128 on current analysis machine: 4 x DDR DIMM sockets supporting up to 128 GB (32 GB single DIMM capacity) of system memory 
+    % Need to save individual sessions locally, process one by one elsewhere
+    tbl_dlc = vertcat(cell_table{:});
     clear cell_table;
+    str_substance = tbl_sub.Substance{i_row};
+    str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
+    % str_substance(str_substance == '_') = '-';
+    file_save = sprintf('CamusDlcMerge-%s-%s-%s.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'));
+    dir_save = fullfile(dir_server_parent, 'Summary');
+    fprintf('Saving as %s in %s...\n', file_save, dir_save);
+    tbl_file = tbl_sub(i_row, :);
+    save(fullfile(dir_save, file_save), 'tbl_file', 'hour_pre', 'hour_post', 'tbl_dlc', '-mat', '-v7.3');
+    clear tbl_dlc tbl_file;
     TimeUpdate(i_row, size(tbl_sub, 1), 1, tic_row, 'Table Row');
 end
+
+% Save combined data
+file_save = sprintf('DbCamusInjPreprocess-%s.mat', DateTimestamp());
+dir_save = fullfile(dir_server_parent, 'Summary');
+tic;
+fprintf('Saving as %s in %s...\n', file_save, dir_save);
+save(fullfile(dir_save, file_save), '-mat', '-v7.3');
+fprintf('Done %.1f sec', toc);
+
+
+%% Need to reload data from large analyses
+
 
 %% Preprocess data for analysis: by mouse? by inj? pretty quick actually
 clf;
 hold on;
 clear h_plot;
 for i_row = 1:size(tbl_sub, 1)
-
     % % How often are points found?
     % idx_p = find(contains(tbl_sub.tbl_dlc{i_row}.Properties.VariableNames, 'likelihood')); % depends on removing
     % p_thresh = 0.9;
@@ -119,14 +141,19 @@ for i_row = 1:size(tbl_sub, 1)
 
     % Convert to histogram over time
     dur_bin = minutes(30);
-    dts_edges = tbl_sub.dts_inj(i_row) + (hours(0):dur_bin:hours(hour_post));
-    % [~,~,loc] = histcounts(tbl_sub.dts_frame{i_row}, dts_edges);
-    loc = discretize(tbl_sub.dts_frame{i_row}, dts_edges);
+    dur_edges = hours(0):dur_bin:hours(hour_post);
+    tbl_sub.dts_edges(i_row) = tbl_sub.dts_inj(i_row) + dur_edges;
+    loc = discretize(tbl_sub.dts_frame{i_row}, tbl_sub.dts_edges(i_row));
     mean_velocity = splitapply(@nanmean, velocity, findgroups(loc(2:end)));
     if max(loc) < numel(dts_edges)-1
         loc(end+1) = numel(dts_edges)-1;
         mean_velocity(end+1) = NaN;
     end
+    tbl_sub.velocity_binned(i_row) = mean_velocity;
+end
+
+
+%% Plot subsets
     h_plot(i_row) = plot(dts_edges(1:end-1)-tbl_sub.dts_inj(i_row), mean_velocity);
     axis tight;
     % Plot dark gray underneath where night
@@ -176,7 +203,6 @@ for i_row = 1:size(tbl_sub, 1)
 % end
 % fprintf('\n%3d/%3d: End Mouse %s\n', i_mouse, max(hash_mouseid), mouseid{i_mouse});
 % TimeUpdate(i_mouse, max(hash_mouseid), 1, tic_mouse);
-end
 
 % Format plot
 colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
