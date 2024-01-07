@@ -18,16 +18,14 @@ tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub);
 
 %% Load DLC data for each row/injection
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
-tic_row = tic;
-t_row = TimeUpdate(size(tbl_sub, 1), 1, 'Row');
+t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
     dir_server_sub = fullfile(dir_server_parent, tbl_sub.MouseID{i_row});
     cell_file_avi = tbl_sub.file_inj{i_row};
     num_file_avi = numel(cell_file_avi);
     cell_table = cell(num_file_avi, 1);
     fprintf('\n%3d/%3d: Mouse %s (%d files)\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, num_file_avi);
-    tic_file = tic;
-    t_file = TimeUpdate(numel(tbl_sub.file_csv{i_row}), 1, 'File');
+    t_file = TimeCounter(numel(tbl_sub.file_csv{i_row}), 1, 'File');
     for i_file = 1:num_file_avi  % No major speedup with parfor, neither on first loop nor second, and on third cache-ing? dominates
         source_filename = fullfile(dir_server_sub, cell_file_avi{i_file});
         [file_dir, file_name, file_ext] = fileparts(source_filename);
