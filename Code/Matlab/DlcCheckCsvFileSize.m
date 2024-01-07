@@ -20,10 +20,10 @@ for i_sub = 1:numel(dir_sub)
         flag_small = find([dir_csv.bytes] < byte_cutoff);
         for i_small = 1:numel(flag_small)
 %             fprintf('copy %s \n', );
-            file_source = fullfile(dir_datacamus, dir_sub(i_sub).name, [dir_csv(flag_small(i_small)).name]);
+            file_source = fullfile(dir_datacamus, dir_sub(i_sub).name, [dir_csv(flag_small(i_small)).name(1:end-42) '.avi']);
             dir_target = 'C:\DLC\VideosToProcess';
             fprintf('copy %s %s\n', file_source, dir_target);
-%             copyfile(file_source, dir_target);
+            copyfile(file_source, dir_target);
         end
     end
 %     t_dir.UpdateStep();
