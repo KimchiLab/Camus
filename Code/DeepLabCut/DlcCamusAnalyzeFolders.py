@@ -1,31 +1,29 @@
-"""
 # -*- coding: utf-8 -*-
-Created on Wed Mar 10 08:44:03 2021
-@author: Eyal Kimchi
-
-Examples:
-Anaconda Prompt
-conda activate DEEPLABCUT
-cd D:\GitHub\Camus\Code\DeepLabCut
-
-python DlcCamusAnalyzeFolders.py --project Camus-C-2023-08-30 --drive C --folder SampleVideo --subfolder N --gpu 0 --order N --videocreation Y -num_shuffle 5
-python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-14 -d C -f SampleVideo -s N -g 1 -o N -v Y -n 2
-python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f SampleVideo -s N -g 0 -o N -v Y -n 1
-python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f VideosToProcess -s Y -g 0 -o N -v N -n 1
-
-conda activate DEEPLABCUT
-cd C:\GitHub\Camus\Code\DeepLabCut
-python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive C --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 1
-python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 1
-python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 1 --order N --videocreation N --num_shuffle 1
-
-or batch command
-%windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT && python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f VideosToProcess -s Y -g 0 -o N -v N -n 1
-
-To create videos
-python DlcCamusAnalyzeFolders.py --gpu 1 --csv N --videocreation Y --project Camus-S-2023-12-22 --drive C --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\SampleVideo --subfolder N --order N --num_shuffle 1
-
-"""
+# Created on Wed Mar 10 08:44:03 2021
+# @author: Eyal Kimchi
+# 
+# Examples:
+# Anaconda Prompt
+# conda activate DEEPLABCUT
+# cd D:\GitHub\Camus\Code\DeepLabCut
+# 
+# python DlcCamusAnalyzeFolders.py --project Camus-C-2023-08-30 --drive C --folder SampleVideo --subfolder N --gpu 0 --order N --videocreation Y -num_shuffle 5
+# python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-14 -d C -f SampleVideo -s N -g 1 -o N -v Y -n 2
+# python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f SampleVideo -s N -g 0 -o N -v Y -n 1
+# python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f VideosToProcess -s Y -g 0 -o N -v N -n 1
+# 
+# conda activate DEEPLABCUT
+# cd C:\GitHub\Camus\Code\DeepLabCut
+# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive C --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 1
+# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 1
+# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 1 --order N --videocreation N --num_shuffle 1
+# 
+# or batch command
+# %windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT && python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f VideosToProcess -s Y -g 0 -o N -v N -n 1
+# 
+# To create videos
+# python DlcCamusAnalyzeFolders.py --gpu 1 --csv N --videocreation Y --project Camus-S-2023-12-22 --drive C --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\SampleVideo --subfolder N --order N --num_shuffle 1
+# 
 
 import deeplabcut
 import os
@@ -34,7 +32,7 @@ import argparse
 
 # Options via command line interface
 parser = argparse.ArgumentParser(description = "Camus DeepLabCut command line options")
-parser.add_argument("-p", "--project", help="Project path within DLC folder? (default=%(default)s)", action="store", default="Camus-C-2023-08-30")
+parser.add_argument("-p", "--project", help="Project path within DLC folder? (default=%(default)s)", action="store", default="Camus-S-2023-12-22")
 parser.add_argument("-d", "--drive", help="Drive for DLC folder? (default=%(default)s)", action="store", default="C")
 parser.add_argument("-f", "--folder", help="Folder to process, can be within DLC folder, otherwise specify fully (default=%(default)s)", action="store", default="VideosToProcess")
 parser.add_argument("-s", "--subfolder", help="Subfolders? Flag for whether to process videos in subfolders from a parent directory (default=%(default)s)", action="store", default='Y')
@@ -88,7 +86,8 @@ print("Video Parent Dir:", dir_video_parent)
 if flag_subfolder:
     # Go through folders and analyze most recently modified folders first
     # FYI: This function requires all files to be in subfolders
-    subfolders = sorted(Path(dir_video_parent).iterdir(), key=os.path.getmtime, reverse=flag_reverse)
+    subfolders = [f for f in Path(dir_video_parent).iterdir() if f.is_dir()]
+    subfolders = sorted(subfolders, key=os.path.getmtime, reverse=flag_reverse)
 else:
     subfolders = [dir_video_parent]
 
