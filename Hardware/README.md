@@ -30,7 +30,7 @@ Place any extra parts in the yellow bin outside 13-310 labeled â€œcamera partsâ€
 	1. **Critical point: The same color wire must be on the same side of the connector.** When the notch of the cable is facing you: Red should be on the Right, and when the two tabs and silver components are facing you Black is on the Right. Some cables are sent in reverse orientation so each end is different. These will need to be switched if they are soldered that way. This can be done carefully by inserting a thin surface under the white plastic tab and gently pulling out each wire, then gently reinserting them with the silver hook pushing past the white plastic tab.
         1. Solder the third free wire to the two-hooked wires of the same color. Repeat with the other color. ![Image of the JST cables getting soldered](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/48944506-51d3-4b56-a320-17c392af5e32.jpg)
         2. Use the heat gun to snug the heat shrink tubing on the exposed wire.  ![Image of the heat shrink tubing setup](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/49a8f4bd-1e7f-44f6-a31b-e323e47ad8e0.jpg)
-        3. You are all set!
+        3. You are all set!               
            ![Image of the Y-shaped JST cable](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/9ab2f7f3-0737-4ef5-b62c-3e361b730f79.jpg)
 
 #### Adhesives
