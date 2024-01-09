@@ -31,6 +31,37 @@ for i_row = 1:size(tbl_sub, 1)
         file_dlc_csv = dir(sprintf('%sDLC*.csv', fullfile(file_dir, file_name)));
         if 1 == numel(file_dlc_csv)
             cell_table{i_file} = DlcLoadCsv(fullfile(file_dir, file_dlc_csv.name));
+            % Keep track of which file each row came from
+            num_frame_dlc = size(cell_table{i_file}, 1);
+            cell_table{i_file}.File = repmat(i_file, num_frame_dlc, 1);
+            cell_table{i_file} = cell_table{i_file}(:, ['File', cell_table{i_file}.Properties.VariableNames(~strcmp(cell_table{i_file}.Properties.VariableNames, 'File'))]);
+            % Resolve any mismatches here
+            mask_frame_file_csv = tbl_sub.idx_vid_for_frame{i_row} == i_file;
+            num_frame_csv = sum(mask_frame_file_csv);
+            if num_frame_csv ~= num_frame_dlc
+                fprintf('!!! Frame Mismatch: %s (Row %d, File %d): %d Camus, %d DLC\n', tbl_sub.file_inj{i_row}{i_file}, i_row, i_file, num_frame_csv, num_frame_dlc);
+                % Resolve by dropping extra timestamps?
+                % DLC sometimes can not read some movie files -> recoding files helps -> but still misses some frames?
+                % If could figure out which ones, then drop just them
+                % Otherwise would have to do so with some uncertainty
+                if num_frame_csv > num_frame_dlc
+                    num_diff = abs(num_frame_csv - num_frame_dlc);
+                    fprintf('DLC missed frames. Reanalyze with DLC, perhaps after recoding movie file, but removing frames for now\n');
+                    idx_frame_file = find(mask_frame_file_csv);
+                    idx_remove = round(linspace(1, num_frame_csv, num_diff+1));
+                    idx_remove = idx_remove(2:end);
+                    col_adjust = {'dts_frame', 'idx_frame_in_vid', 'idx_vid_for_frame'};
+                    for i_adjust = 1:numel(col_adjust)
+                        tbl_sub.(col_adjust{i_adjust}){i_row}(idx_frame_file(idx_remove)) = [];
+                    end
+                else
+                    num_diff = abs(num_frame_csv - num_frame_dlc);
+                    fprintf('DLC has extra frames?! Removing extra frames for now\n');
+                    idx_remove = round(linspace(1, num_frame_dlc, num_diff+1));
+                    idx_remove = idx_remove(2:end);
+                    cell_table{i_file}(idx_remove, :) = [];
+                end
+            end
         else
             fprintf('Found %d files for %s\n', numel(file_dlc_csv), file_name);
         end
@@ -58,7 +89,7 @@ end
 file_save = sprintf('DbCamusInjPreprocess-%s.mat', DateTimestamp());
 dir_summary = fullfile(dir_server_parent, 'Summary');
 tic;
-fprintf('Saving as %s in %s...\n', file_save, dir_summary);
+fprintf('Saving as %s in %s ...\n', file_save, dir_summary);
 save(fullfile(dir_summary, file_save), '-mat', '-v7.3');
 fprintf('Done %.1f sec', toc);
 
