@@ -3,7 +3,7 @@ name_lightdark = 'Dark';
 name_substance = {'Sal', 'Scop', 'LPS'};
 % name_substance = {'Sal'};
 % name_mouse = {'3498'};
-name_mouse = {};
+name_mouse = {}; % For all mice leave empty
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
 hour_pre = -0.5;
 % hour_post = 24;
@@ -94,7 +94,7 @@ save(fullfile(dir_summary, file_save), '-mat', '-v7.3');
 fprintf('Done %.1f sec', toc);
 
 
-%% Preprocess data for analysis: by mouse? by inj?
+%% Begin analysis of merged DLC data by session
 t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
     % Load relevant dlc summary data
@@ -106,6 +106,10 @@ for i_row = 1:size(tbl_sub, 1)
     if exist(fullfile_dlc, 'file')
         load(fullfile_dlc, 'tbl_dlc');
     else
+        continue;
+    end
+    if isempty(tbl_dlc)
+        fprintf('No dlc data in %s\n', file_dlc);
         continue;
     end
 
@@ -202,7 +206,17 @@ save(fullfile(dir_summary, file_save), '-mat', '-v7.3');
 fprintf('Done %.1f sec', toc);
 
 
-%% Plot subsets
+%% Plot subsets of velocity data
+% For 1 WT mouse: Plot Saline vs. Scopolamine
+% For 1 WT mouse: Plot LPS EColi vs. LPS Salmonella
+% For saline: Plot WT: M vs F mice
+% For saline: Plot M: WT vs 5xFAD mice
+% For saline: Plot F: WT vs 5xFAD mice
+
+
+
+
+
 clf;
 hold on;
 clear h_plot;
