@@ -187,13 +187,13 @@ for i_row = 1:size(tbl_sub, 1)
     dur_bin = minutes(10);
     dur_edges = hours(0):dur_bin:hours(hour_post);
     tbl_sub.dts_edges{i_row} = tbl_sub.dts_inj(i_row) + dur_edges;
-    loc = discretize(tbl_sub.dts_frame{i_row}, tbl_sub.dts_edges{i_row});
-    mean_velocity = splitapply(@nanmean, velocity, findgroups(loc(2:end)));
+    loc = discretize(tbl_sub.dts_frame{i_row}(2:end), tbl_sub.dts_edges{i_row});
     if max(loc) < numel(tbl_sub.dts_edges{i_row})-1
-        loc(end+1) = numel(tbl_sub.dts_edges{i_row})-1;
-        mean_velocity(end+1) = NaN;
+        temp_add = numel(max(loc)+1:numel(tbl_sub.dts_edges{i_row})-1);
+        loc(end + (1:temp_add)) = max(loc)+1:numel(tbl_sub.dts_edges{i_row})-1;
+        velocity(end + (1:temp_add)) = NaN; 
     end
-    tbl_sub.velocity_binned{i_row} = mean_velocity;
+    tbl_sub.velocity_binned{i_row} = splitapply(@nanmean, velocity, findgroups(loc));
     t_row = t_row.UpdateStep;
 end
 
@@ -213,15 +213,29 @@ fprintf('Done %.1f sec', toc);
 % For saline: Plot M: WT vs 5xFAD mice
 % For saline: Plot F: WT vs 5xFAD mice
 
+% name_lightdark = 'Dark';
+% name_substance = {'Sal', 'Scop', 'LPS'};
+% name_substance = {'Sal'};
+% name_mouse = {'3498'};
+% name_mouse = {}; % For all mice leave empty
 
-
-
+mask = true(size(tbl_sub, 1), 1);
+mask_mouse = strcmpi(tbl_sub.MouseID, '3450');
+mask = mask & mask_mouse;
+idx_mask = find(mask);
 
 clf;
 hold on;
 clear h_plot;
-    h_plot(i_row) = plot(dts_edges(1:end-1)-tbl_sub.dts_inj(i_row), mean_velocity);
+for i_mask = 1:numel(idx_mask)
+    i_row = idx_mask(i_mask);
+    h_plot(i_mask) = plot(tbl_sub.dts_edges{i_row}(1:end-1) - tbl_sub.dts_inj(i_row), tbl_sub.velocity_binned{i_row});
     axis tight;
+end
+
+
+%%
+
     % Plot dark gray underneath where night
     hours_lightsoff = [9 21];
     mask_lightsoff = [0; hours_lightsoff(1) <= hour(dts_edges(:)) & hour(dts_edges(:)) < hours_lightsoff(2)];
