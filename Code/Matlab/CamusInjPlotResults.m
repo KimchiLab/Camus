@@ -10,6 +10,49 @@ fprintf('Done %.1f sec\n', toc);
 
 
 %% Plot subsets of velocity data
+data = tbl_sub.velocity_binned;
+mask_valid = cellfun(@numel, data) > 0;
+data = [data{:}]';
+
+dts_edges = tbl_sub.dts_edges;
+dts_edges = vertcat(dts_edges{:});
+
+% % Reformat bins if needed
+% % dur_bin_new = minutes(30); % To rebin
+% dur_bin_new = hours(2); % To rebin
+% dur_edges_new = hours(0):dur_bin_new:hours(hour_post);
+% dts_edges_new = tbl_sub.dts_inj(i_row) + dur_edges_new;
+% loc_new = discretize(tbl_sub.dts_edges{i_row}(2:end), dts_edges_new);
+% if max(loc_new) < numel(dts_edges_new)-1
+%     temp_add = numel(max(loc_new)+1:numel(dts_edges_new)-1);
+%     loc_new(end + (1:temp_add)) = max(loc_new)+1:numel(dts_edges_new)-1;
+%     velocity_new(end + (1:temp_add)) = NaN; 
+% end
+% velocity_new = splitapply(@nanmean, velocity_new, findgroups(loc_new)');
+
+% Come up with consensus x coordinates
+x_coords = mean(dts_edges(:, 2:end));
+x_coords.Format = 'HH:mm';
+
+clf;
+plotset = struct();
+plotset.groups = tbl_sub.Substance; % remove missing data sessions
+plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
+% plotset.groups = tbl_sub.Genotype; % remove missing data sessions
+% plotset.colors = {ColorPicker('red'); ColorPicker('gray')};
+% plotset.groups = tbl_sub.Sex; % remove missing data sessions
+% plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
+
+plotset.groups = plotset.groups(mask_valid); % remove missing data sessions
+% plotset.mask_data = plotset.
+plotset.flag_legend = true;
+plotset.label_y_peth = 'Velocity (pixels/sec)';
+
+% [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset, grid_raster, grid_peth);
+[grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
+
+
+%% Plot subsets of velocity data
 % For 1 WT mouse: Plot Saline vs. Scopolamine
 % For 1 WT mouse: Plot LPS EColi vs. LPS Salmonella
 % For saline: Plot WT: M vs F mice
@@ -30,7 +73,8 @@ mask_mouse = ismember(tbl_sub.MouseID, name_mouse);
 mask = mask & mask_mouse;
 idx_mask = find(mask);
 
-dur_bin_new = minutes(60); % To rebin
+% dur_bin_new = minutes(30); % To rebin
+dur_bin_new = hours(2); % To rebin
 
 clf;
 hold on;
@@ -73,7 +117,7 @@ for i_mask = 1:numel(idx_mask)
     end
 end
 
-%% Format plot
+% %% Format plot
 % For substances:
 trans = 0.5;
 colors = CamusInjColors(tbl_sub.Substance(idx_mask));
@@ -92,7 +136,7 @@ ch_type = get(ch, 'type');
 [~, idx_sort] = sort(ch_type);
 ax.Children = ch(idx_sort);
 
-str_title = sprintf('%s Injections', tbl_sub.MouseID{i_row});
+str_title = sprintf('Injections');
 if dur_bin < minutes(1)
     str_title = sprintf('%s (%d sec bins)', str_title, seconds(dur_bin));
 elseif dur_bin < hours(1)
