@@ -110,10 +110,16 @@ cv2.moveWindow(window_name, window_x, window_y)
 
 # Setup window and Start counters (frames & time)
 print("Starting recording...")
+flag_show_img = True
+# flag_write_file = True
 idx_file = 0
 num_frame_in_file = [0]  # keep as list
 MAX_FRAME_IN_FILE = args.duration_min * 60 * cap_set['fps']  # min * sec * fps
 ts_start = time.perf_counter()
+# OpenCV Text parameters
+font = cv2.FONT_HERSHEY_SIMPLEX
+org = (20, 20)
+fontScale = 0.5
 
 # LOOP runs if capturing has been initialized.
 while True:
@@ -140,27 +146,56 @@ while True:
     # reads frames from a camera, ret checks return at each frame
     ret, frame = cap.read()
     if ret:
-        num_frame_in_file[idx_file] += 1
+        # Get/note frametime
+        str_datetime = datetime.now().strftime("%Y%m%d-%H%M%S.%f")
 
-        # output current frame count/timestamp info (nearest to when obtained), using file counter
-        file_csv.write(f'{num_frame_in_file[idx_file]},{datetime.now().strftime("%Y%m%d-%H%M%S.%f")}\n')
-
+        # Process frame for saving
         # Convert the frame to graySCALE: need to add False flag at end of VideoWriter call above
         if not VID_COLOR:
-            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-
+            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)  # About 2% on office desktop
         # Resize frame (if needed?)
-        frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
+        frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))  # Saves about 2% on office desktop
 
+        # Save data to disk
+        # if flag_write_file:
+        num_frame_in_file[idx_file] += 1
+        # output current frame count/timestamp info (nearest to when obtained), using file counter
+        file_csv.write(f'{num_frame_in_file[idx_file]},{str_datetime}\n')
         # output the frame after converting if necessary
         out.write(frame)
 
         # Show frame in window
-        cv2.imshow(window_name, frame)
+        if flag_show_img:
+            cv2.imshow(window_name, frame)
 
     # Quick wait/check for 'q' key to stop the program
-    if (cv2.waitKey(1) & 0xFF) == ord('q'):
+    temp_key = cv2.waitKey(1)
+    if (temp_key & 0xFF) == ord('q') or (temp_key) == ord('Q'):  # Quit script
         break
+    # elif (temp_key & 0xFF) == ord('w') or (temp_key & 0xFF) == ord('W') or (temp_key & 0xFF) == ord('s') or (temp_key & 0xFF) == ord('S'):
+        # flag_write_file = not flag_write_file
+        # if flag_write_file:
+            # flag_show_img = True
+        # else:
+            # flag_show_img = False
+            # str_record_nodisplay = f'Not recording/saving, nor displaying...'
+            # color = (0)  # Monochrome
+            # thickness = 3  # Line thickness in pixels
+            # frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
+            # color = (255)  # Monochrome
+            # thickness = 1  # Line thickness in pixels
+            # frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
+            # cv2.imshow(window_name, frame)
+    elif (temp_key & 0xFF) == ord('o') or (temp_key & 0xFF) == ord('O') or (temp_key & 0xFF) == ord('d') or (temp_key & 0xFF) == ord('D'):
+        flag_show_img = not flag_show_img
+        str_record_nodisplay = f'Recording/saving, but not displaying...'
+        color = (0)  # Monochrome
+        thickness = 3  # Line thickness in pixels
+        frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
+        color = (255)  # Monochrome
+        thickness = 1  # Line thickness in pixels
+        frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
+        cv2.imshow(window_name, frame)
 
 # Display number of frames collected & fps
 ts_end = time.perf_counter()
