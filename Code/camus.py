@@ -22,6 +22,7 @@ parser = argparse.ArgumentParser(description = "Camus command line interface")
 parser.add_argument("-s", "--subject", help="Subject Name/ID", action="store", default="")
 parser.add_argument("-c", "--camera", help="Camera Index", action="store", default=-1, type=int)
 parser.add_argument("-d", "--duration_min", type=float, action="store", default=DEFAULT_DURATION_MIN, help = "Duration of each recording file in minutes")
+parser.add_argument("-f", "--frame_skip_show", type=int, action="store", default=10, help = "nth Frame number to show, 1=all frames, 30=every 30th frame, etc") # 10 vs 1 saves 1-2% CPU on personal desktop
 args = parser.parse_args() # Read arguments from command line
 
 # Set Filename/Participant name
@@ -93,7 +94,7 @@ fourcc = cv2.VideoWriter_fourcc(*VID_CODEC)  # Same output as x264 & avc1
 
 
 # Setup dummy vars
-out = ''
+file_vid = ''
 file_csv = ''
 
 
@@ -115,6 +116,7 @@ flag_show_img = True
 idx_file = 0
 num_frame_in_file = [0]  # keep as list
 MAX_FRAME_IN_FILE = args.duration_min * 60 * cap_set['fps']  # min * sec * fps
+num_frame_skip_show = args.frame_skip_show
 ts_start = time.perf_counter()
 # OpenCV Text parameters
 font = cv2.FONT_HERSHEY_SIMPLEX
@@ -123,55 +125,64 @@ fontScale = 0.5
 
 # LOOP runs if capturing has been initialized.
 while True:
-    # Check if need to setup new files: has the "odometer" rolled over?
-    if num_frame_in_file[idx_file] >= MAX_FRAME_IN_FILE:
-        # Close/release prior output/files
-        out.release()  # Video output
-        file_csv.close()  # Close csv file
-        num_frame_in_file.append(0)  # reset file/frame counter
-        idx_file += 1
-
-    if num_frame_in_file[idx_file] == 0:
-        # Format filenames and open output files for saving: video out + csv
-        filename = f'{filename_prefix}_{datetime.now().strftime("%Y%m%d-%H%M%S")}_Cam{num_cam_target:02d}'
-        path_filename = os.path.join(save_path, filename)
-        out = cv2.VideoWriter(path_filename + "." + VID_EXT, fourcc, cap_set["fps"], (VID_WIDTH, VID_HEIGHT), VID_COLOR)
-        # Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is likely not precise for a webcam regardless)
-        file_csv = open(path_filename + ".csv", "w", encoding="utf8")
-        # To convert to a datetime number, can use the following formula in excel for cell C1:
-        # =VALUE(CONCAT(LEFT(B1,4),"/",MID(B1,5,2),"/",MID(B1,7,2)," ", MID(B1,10,2),":", MID(B1,12,2),":", MID(B1,14,9)))
-        # This number is in the units of days, to convert to seconds in cell D1: =24*60*60*C1
-        print(f'  Video file {idx_file:3d}: {path_filename}')
-
     # reads frames from a camera, ret checks return at each frame
     ret, frame = cap.read()
     if ret:
-        # Get/note frametime
+        # Get/note time of new frame
         str_datetime = datetime.now().strftime("%Y%m%d-%H%M%S.%f")
 
-        # Process frame for saving
-        # Convert the frame to graySCALE: need to add False flag at end of VideoWriter call above
+        # Before saving: check if need to close last file
+        if num_frame_in_file[idx_file] >= MAX_FRAME_IN_FILE:
+            # Close/release prior output/files
+            file_vid.release()  # Video output
+            file_csv.close()  # Close csv file
+            num_frame_in_file.append(0)  # reset file/frame counter
+            idx_file += 1
+
+        # If empty file: setup new files: has the "odometer" rolled over and/or (re-)started at 0?
+        if num_frame_in_file[idx_file] == 0:
+            # Format filenames and open output files for saving: video out + csv
+            filename = f'{filename_prefix}_{datetime.now().strftime("%Y%m%d-%H%M%S")}_Cam{num_cam_target:02d}'
+            path_filename = os.path.join(save_path, filename)
+            file_vid = cv2.VideoWriter(path_filename + "." + VID_EXT, fourcc, cap_set["fps"], (VID_WIDTH, VID_HEIGHT), VID_COLOR)
+            # Frame time text file output: this is based on the computer clock, not necessarily the camera clock (which is likely not precise for a webcam regardless)
+            file_csv = open(path_filename + ".csv", "w", encoding="utf8")
+            # To convert to a datetime number, can use the following formula in excel for cell C1:
+            # =VALUE(CONCAT(LEFT(B1,4),"/",MID(B1,5,2),"/",MID(B1,7,2)," ", MID(B1,10,2),":", MID(B1,12,2),":", MID(B1,14,9)))
+            # This number is in the units of days, to convert to seconds in cell D1: =24*60*60*C1
+            print(f'  Video file {idx_file:3d}: {path_filename}')
+
+        # Now preprocess frame
+        # Resize frame (if needed?): 115ns/it total when first
+        frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
+        # Convert the frame to graySCALE: need to add False flag at end of VideoWriter call above: 200ns/it total when first
         if not VID_COLOR:
-            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)  # About 2% on office desktop
-        # Resize frame (if needed?)
-        frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))  # Saves about 2% on office desktop
+            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
         # Save data to disk
         # if flag_write_file:
         num_frame_in_file[idx_file] += 1
-        # output current frame count/timestamp info (nearest to when obtained), using file counter
-        file_csv.write(f'{num_frame_in_file[idx_file]},{str_datetime}\n')
-        # output the frame after converting if necessary
-        out.write(frame)
+        file_csv.write(f'{num_frame_in_file[idx_file]},{str_datetime}\n') # output current frame count/timestamp info (nearest to when obtained), using file counter
+        file_vid.write(frame) # output the frame after converting
 
-        # Show frame in window
-        if flag_show_img:
+        # Lastly, show every nth frame in window, since this can be relatively slow and only used to make sure things are ok during real-time
+        if flag_show_img and (0 == (num_frame_in_file[idx_file] % num_frame_skip_show)):
             cv2.imshow(window_name, frame)
 
     # Quick wait/check for 'q' key to stop the program
     temp_key = cv2.waitKey(1)
     if (temp_key & 0xFF) == ord('q') or (temp_key) == ord('Q'):  # Quit script
         break
+    elif (temp_key & 0xFF) == ord('o') or (temp_key & 0xFF) == ord('O') or (temp_key & 0xFF) == ord('d') or (temp_key & 0xFF) == ord('D'):
+        flag_show_img = not flag_show_img
+        str_record_nodisplay = f'Recording/saving, but not displaying...'
+        color = (0)  # Monochrome
+        thickness = 3  # Line thickness in pixels
+        frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
+        color = (255)  # Monochrome
+        thickness = 1  # Line thickness in pixels
+        frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
+        cv2.imshow(window_name, frame)
     # elif (temp_key & 0xFF) == ord('w') or (temp_key & 0xFF) == ord('W') or (temp_key & 0xFF) == ord('s') or (temp_key & 0xFF) == ord('S'):
         # flag_write_file = not flag_write_file
         # if flag_write_file:
@@ -186,18 +197,8 @@ while True:
             # thickness = 1  # Line thickness in pixels
             # frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
             # cv2.imshow(window_name, frame)
-    elif (temp_key & 0xFF) == ord('o') or (temp_key & 0xFF) == ord('O') or (temp_key & 0xFF) == ord('d') or (temp_key & 0xFF) == ord('D'):
-        flag_show_img = not flag_show_img
-        str_record_nodisplay = f'Recording/saving, but not displaying...'
-        color = (0)  # Monochrome
-        thickness = 3  # Line thickness in pixels
-        frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
-        color = (255)  # Monochrome
-        thickness = 1  # Line thickness in pixels
-        frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
-        cv2.imshow(window_name, frame)
 
-# Display number of frames collected & fps
+# At end: Display number of frames collected & fps
 ts_end = time.perf_counter()
 dur = ts_end - ts_start
 print(f'num total frames: {sum(num_frame_in_file)}')
@@ -205,7 +206,7 @@ print(f'duration (sec): {dur}')
 print(f'fps actual: {sum(num_frame_in_file) / dur}')
 
 # When completely done, close files/windows/release webcam/files
-out.release()  # Video output
+file_vid.release()  # Video output
 file_csv.close()  # Close csv file
 cap.release()  # Release webcam
 cv2.destroyWindow(window_name)
