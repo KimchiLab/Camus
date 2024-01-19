@@ -22,7 +22,8 @@ parser = argparse.ArgumentParser(description = "Camus command line interface")
 parser.add_argument("-s", "--subject", help="Subject Name/ID", action="store", default="")
 parser.add_argument("-c", "--camera", help="Camera Index", action="store", default=-1, type=int)
 parser.add_argument("-d", "--duration_min", type=float, action="store", default=DEFAULT_DURATION_MIN, help = "Duration of each recording file in minutes")
-parser.add_argument("-f", "--frame_skip_show", type=int, action="store", default=10, help = "nth Frame number to show, 1=all frames, 10=every 10th frame, etc") # 10 vs 1 saves 1-2% CPU on personal desktop
+parser.add_argument("-f", "--frame_skip_show", type=int, action="store", default=30, help = "nth Frame number to show, 1=all frames, 30=every 30th frame, etc") # 10 vs 1 saves 1-2% CPU on personal desktop
+parser.add_argument("-i", "--frame_initial_show", type=int, action="store", default=1800, help = "number of frame to show Initially, duration will depend on frame rate, e.g. 1800=60sec*30fps") # 10 vs 1 saves 1-2% CPU on personal desktop
 args = parser.parse_args() # Read arguments from command line
 
 # Set Filename/Participant name
@@ -117,6 +118,7 @@ idx_file = 0
 num_frame_in_file = [0]  # keep as list
 MAX_FRAME_IN_FILE = args.duration_min * 60 * cap_set['fps']  # min * sec * fps
 num_frame_skip_show = args.frame_skip_show
+num_frame_initial_show = args.frame_initial_show
 ts_start = time.perf_counter()
 # OpenCV Text parameters
 font = cv2.FONT_HERSHEY_SIMPLEX
@@ -165,15 +167,23 @@ while True:
         file_csv.write(f'{num_frame_in_file[idx_file]},{str_datetime}\n') # output current frame count/timestamp info (nearest to when obtained), using file counter
         file_vid.write(frame) # output the frame after converting
 
-        # Lastly, show every nth frame in window, since this can be relatively slow and only used to make sure things are ok during real-time
-        if flag_show_img and (0 == (num_frame_in_file[idx_file] % num_frame_skip_show)):
+        # Lastly, show every nth frame in window, since this can be relatively slow, primarily used to make sure things are ok during real-time at startup
+        if flag_show_img and ((0 == idx_file and num_frame_in_file[idx_file] < num_frame_initial_show) or (0 == (num_frame_in_file[idx_file] % num_frame_skip_show))):
+            if num_frame_skip_show > 1 and (num_frame_in_file[idx_file] >= num_frame_initial_show):
+                str_record_nodisplay = f'Displaying every {num_frame_skip_show} frame(s)'
+                color = (0)  # Monochrome
+                thickness = 3  # Line thickness in pixels
+                frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
+                color = (255)  # Monochrome
+                thickness = 1  # Line thickness in pixels
+                frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
             cv2.imshow(window_name, frame)
 
     # Quick wait/check for 'q' key to stop the program
     temp_key = cv2.waitKey(1) & 0xFF
     if temp_key == ord('q') or temp_key == ord('Q'):  # Quit script
         break
-    elif temp_key == ord('o') or temp_key == ord('O') or temp_key == ord('d') or temp_key == ord('D'):
+    elif temp_key == ord('o') or temp_key == ord('O') or temp_key == ord('s') or temp_key == ord('S'):
         flag_show_img = not flag_show_img
         str_record_nodisplay = f'Recording/saving, but not displaying...'
         color = (0)  # Monochrome
