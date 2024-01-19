@@ -170,10 +170,10 @@ while True:
             cv2.imshow(window_name, frame)
 
     # Quick wait/check for 'q' key to stop the program
-    temp_key = cv2.waitKey(1)
-    if (temp_key & 0xFF) == ord('q') or (temp_key) == ord('Q'):  # Quit script
+    temp_key = cv2.waitKey(1) & 0xFF
+    if temp_key == ord('q') or temp_key == ord('Q'):  # Quit script
         break
-    elif (temp_key & 0xFF) == ord('o') or (temp_key & 0xFF) == ord('O') or (temp_key & 0xFF) == ord('d') or (temp_key & 0xFF) == ord('D'):
+    elif temp_key == ord('o') or temp_key == ord('O') or temp_key == ord('d') or temp_key == ord('D'):
         flag_show_img = not flag_show_img
         str_record_nodisplay = f'Recording/saving, but not displaying...'
         color = (0)  # Monochrome
@@ -183,7 +183,7 @@ while True:
         thickness = 1  # Line thickness in pixels
         frame = cv2.putText(frame, str_record_nodisplay, org, font, fontScale, color, thickness, cv2.LINE_AA)
         cv2.imshow(window_name, frame)
-    # elif (temp_key & 0xFF) == ord('w') or (temp_key & 0xFF) == ord('W') or (temp_key & 0xFF) == ord('s') or (temp_key & 0xFF) == ord('S'):
+    # elif temp_key == ord('w') or temp_key == ord('W') or temp_key == ord('s') or temp_key == ord('S'):
         # flag_write_file = not flag_write_file
         # if flag_write_file:
             # flag_show_img = True
