@@ -22,7 +22,7 @@ parser = argparse.ArgumentParser(description = "Camus command line interface")
 parser.add_argument("-s", "--subject", help="Subject Name/ID", action="store", default="")
 parser.add_argument("-c", "--camera", help="Camera Index", action="store", default=-1, type=int)
 parser.add_argument("-d", "--duration_min", type=float, action="store", default=DEFAULT_DURATION_MIN, help = "Duration of each recording file in minutes")
-parser.add_argument("-f", "--frame_skip_show", type=int, action="store", default=30, help = "nth Frame number to show, 1=all frames, 30=every 30th frame, etc") # 10 vs 1 saves 1-2% CPU on personal desktop
+parser.add_argument("-f", "--frame_skip_show", type=int, action="store", default=1, help = "nth Frame number to show, 1=all frames, 30=every 30th frame, etc") # 10 vs 1 saves 1-2% CPU on personal desktop
 parser.add_argument("-i", "--frame_initial_show", type=int, action="store", default=1800, help = "number of frame to show Initially, duration will depend on frame rate, e.g. 1800=60sec*30fps") # 10 vs 1 saves 1-2% CPU on personal desktop
 args = parser.parse_args() # Read arguments from command line
 
