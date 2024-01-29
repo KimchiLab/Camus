@@ -61,7 +61,12 @@ end
 % For saline: Plot M: WT vs 5xFAD mice
 % For saline: Plot F: WT vs 5xFAD mice
 
+% Define basic plot settings
 plotset = struct();
+plotset.flag_legend = true;
+plotset.label_y_peth = 'Velocity (pixels/sec)';
+
+% Define plotting groups: The plots will be split by the various values in this field
 plotset.groups = tbl_sub.Substance;
 plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
 % plotset.groups = tbl_sub.Genotype;
@@ -69,14 +74,21 @@ plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('med
 % plotset.groups = tbl_sub.Sex;
 % plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
 
-% plotset.mask_data = strcmpi(tbl_sub.Genotype, '5xFAD');
-plotset.flag_legend = true;
-plotset.label_y_peth = 'Velocity (pixels/sec)';
+% Define mask of what to plot: Only values meeting the criteria will be plotted,
+% plotset.mask_data = strcmpi(tbl_sub.Genotype, '5xFAD'); % plot only 5xFAD mice
+% str_mask = 'Genotype=5xFAD';
+% plotset.mask_data = strcmpi(tbl_sub.Sex, 'F'); % plot only female mice
+% str_mask = 'Sex=F';
+
 
 %% Plot (grouped) data
 clf;
 [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
-title(grid_raster, filename_load);
+str_title = filename_load;
+if exist('str_mask', 'var') && numel(str_mask)
+    str_title = sprintf('%s: %s', str_title, str_mask);
+end
+title(grid_raster, str_title);
 % colormap('parula')
 xlabel('Time (h:mm)')
 
