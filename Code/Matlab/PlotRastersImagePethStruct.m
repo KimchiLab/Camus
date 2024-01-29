@@ -262,6 +262,20 @@ if num_groups > 1
     end
 end
 
+% As of R2023b: https://www.mathworks.com/help/matlab/ref/imagesc.html
+% Now you can specify the x and y arguments as datetime, duration, or categorical coordinate values. Previously, only numeric and logical coordinate values were supported.
+ver_matlab = ver('Matlab');
+date_matlab = datetime(ver_matlab.Date);
+if isduration(x_coords) && date_matlab < datetime(2023,01,01)
+    % Need to convert duration to numbers
+    fprintf('Can not display images in Matlab %s using durations. Converted to hours.\n', ver_matlab.Release);
+    img_raster_x_coords = hours(x_coords);
+    img_raster_x_lim = hours(plotset.x_lim);
+else
+    img_raster_x_coords = x_coords;
+    img_raster_x_lim = plotset.x_lim;
+end
+
 
 %% Plot data
 h_line = zeros(num_groups, 1);
@@ -304,7 +318,7 @@ for i_group = 1:num_groups
     %     end
 
     % Setup to crop peri-event data
-    mask_x = plotset.x_lim(1) <= x_coords & x_coords <= plotset.x_lim(2);
+    mask_x = img_raster_x_lim(1) <= img_raster_x_coords & img_raster_x_coords <= img_raster_x_lim(2);
     %     x_coords = x_coords(mask_x);
 
     if ~CheckValidStructField(plotset, 'group_str') || isempty(plotset.group_str) || numel(plotset.group_str) < i_group || isempty(plotset.group_str{i_group})
@@ -343,16 +357,9 @@ for i_group = 1:num_groups
         set(grid_raster, 'Visible', 'off');
     else
         hold(grid_raster, 'on');
-        %         imagesc(grid_raster, x_coords, y_coords, temp_img(sort_order, mask_x)); % Plot in sorted order %%%
-        imagesc(grid_raster, x_coords(mask_x), y_coords, temp_data(sort_order, mask_x), 'AlphaData', imAlpha(sort_order, mask_x)); % Plot in sorted order %%%
+        imagesc(grid_raster, img_raster_x_coords(mask_x), y_coords, temp_data(sort_order, mask_x), 'AlphaData', imAlpha(sort_order, mask_x)); % Plot in sorted order %%%
         if i_group < num_groups
-            %             x_lim = x_coords([1 end]);
-            %             x_lim(1) = x_lim(1) - median(diff(x_coords))/2;
-            %             x_lim(end) = x_lim(end) + median(diff(x_coords))/2;
-            %             h = line(grid_raster, x_lim, repmat(y_vals(i_group, end)+0.5, 2, 1));
-            h = line(grid_raster, plotset.x_lim, repmat(y_vals(i_group, end)+0.5, 2, 1));
-            %         set(h, 'Color', ColorPicker('white'), 'LineStyle', '-', 'LineWidth', 1);
-            %         set(h, 'Color', ColorPicker('gray'), 'LineStyle', '-', 'LineWidth', 3);
+            h = line(grid_raster, img_raster_x_lim, repmat(y_vals(i_group, end)+0.5, 2, 1));
             set(h, 'Color', plotset.line_color_sep, 'LineStyle', '-', 'LineWidth', plotset.line_width_sep);
         end
 
@@ -368,7 +375,7 @@ for i_group = 1:num_groups
         if plotset.flag_text_raster_labels
             temp_txt = plotset.text_raster_labels(mask_group);
             for i_row = 1:sum(mask_group)
-                h_text = text(grid_raster, plotset.x_lim(end), y_coords(i_row), StringFromVariousDataTypes(temp_txt(i_row)));
+                h_text = text(grid_raster, img_raster_x_lim(end), y_coords(i_row), StringFromVariousDataTypes(temp_txt(i_row)));
                 h_text.FontSize = 6;
             end
         end
@@ -407,8 +414,7 @@ for i_group = 1:num_groups
 end
 
 % Overall raster figure settings
-% axis(grid_raster, [plotset.x_lim, 0.5 num_trials+0.5]);
-xlim(grid_raster, plotset.x_lim)
+xlim(grid_raster, img_raster_x_lim)
 ylim(grid_raster, [0.5 num_trials+0.5]);
 % Set YTicks, group labels
 set(grid_raster, 'YTick', mean(y_vals, 2));

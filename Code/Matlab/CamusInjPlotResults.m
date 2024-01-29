@@ -93,7 +93,11 @@ title(grid_raster, str_title);
 xlabel('Time (h:mm)')
 
 xlabel('Time since injection (h:mm)')
-grid_raster.XAxis.TickLabelFormat = 'hh:mm';
+try
+    grid_raster.XAxis.TickLabelFormat = 'hh:mm';
+catch
+    fprintf('Warning: Unable to switch x axis to duration format\n');
+end
 grid_peth.XAxis.TickLabelFormat = 'hh:mm';
 ylabel('Velocity (pixels/sec)');
 
