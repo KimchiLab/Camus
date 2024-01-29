@@ -92,12 +92,15 @@ if exist('str_mask', 'var') && numel(str_mask)
 end
 title(grid_raster, str_title);
 
-%  Plot x label
+% X Axis: Ticks & label
 xlabel(grid_peth, 'Time since injection (h:mm)')
+grid_peth.XAxis.TickLabelFormat = 'hh:mm';
+set(grid_raster, 'TickDir','out');
 try
     grid_raster.XAxis.TickLabelFormat = 'hh:mm';
 catch
     fprintf('Warning: Unable to switch x axis to duration format\n');
+    set(grid_raster, 'XTick', hours(get(grid_peth, 'XTick')));
 end
 
 % Plot dark gray patches where lights are off
