@@ -3,7 +3,8 @@ clear all
 clc
 
 %% Load DeepLabCut data
-dir_dlc_dataset = 'C:\DLC\Camus-S-2023-12-14\labeled-data\';
+% dir_dlc_dataset = 'C:\DLC\Camus-S-2023-12-14\labeled-data\';
+dir_dlc_dataset = 'C:\DLC\Camus-S-2023-12-22\labeled-data\';
 dir_sub = dir(dir_dlc_dataset);
 dir_sub = dir_sub(~startsWith({dir_sub.name}, '.'));
 old_scorer = 'C';

@@ -30,10 +30,12 @@ end
 
 min_frames = 10;
 
-fprintf('Not extracted:\n')
+fprintf('Not fully extracted:\n')
+% fprintf('%s %d\n', dir_sub(num_extract < min_frames).name, num_extract(num_extract < min_frames));
 fprintf('%s\n', dir_sub(num_extract < min_frames).name);
 fprintf('\n');
 
 fprintf('Not fully labeled:\n')
+% fprintf('%s %d\n', dir_sub(num_labeled < min_frames).name, num_labeled(num_labeled < min_frames));
 fprintf('%s\n', dir_sub(num_labeled < min_frames).name);
 fprintf('\n');

@@ -1,31 +1,30 @@
-"""
 # -*- coding: utf-8 -*-
-Created on Wed Mar 10 08:44:03 2021
-@author: Eyal Kimchi
+# Created on Wed Mar 10 08:44:03 2021
+# @author: Eyal Kimchi
+#
+# Examples:
+# Anaconda Prompt
+# conda activate DEEPLABCUT
+# cd D:\GitHub\Camus\Code\DeepLabCut
+#
+# python DlcCamusAnalyzeFolders.py --project Camus-C-2023-08-30 --drive C --folder SampleVideo --subfolder N --gpu 0 --order N --videocreation Y -num_shuffle 5
+# python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-14 -d C -f SampleVideo -s N -g 1 -o N -v Y -n 2
+# python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f SampleVideo -s N -g 0 -o N -v Y -n 1
+# python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f VideosToProcess -s Y -g 0 -o N -v N -n 1
+#
+# conda activate DEEPLABCUT
+# cd C:\GitHub\Camus\Code\DeepLabCut
+# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive C --folder SampleVideo --subfolder N --gpu 0 --order N --videocreation Y --num_shuffle 2
+# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive C --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 1
+# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 1
+# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 1 --order N --videocreation N --num_shuffle 1
+#
+# or batch command
+# %windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT && python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f VideosToProcess -s Y -g 0 -o N -v N -n 1
+#
+# To create videos
+# python DlcCamusAnalyzeFolders.py --gpu 1 --csv N --videocreation Y --project Camus-S-2023-12-22 --drive C --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\SampleVideo --subfolder N --order N --num_shuffle 1
 
-Examples:
-Anaconda Prompt
-conda activate DEEPLABCUT
-cd D:\GitHub\Camus\Code\DeepLabCut
-
-python DlcCamusAnalyzeFolders.py --project Camus-C-2023-08-30 --drive C --folder SampleVideo --subfolder N --gpu 0 --order N --videocreation Y -num_shuffle 5
-python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-14 -d C -f SampleVideo -s N -g 1 -o N -v Y -n 2
-python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f SampleVideo -s N -g 0 -o N -v Y -n 1
-python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f VideosToProcess -s Y -g 0 -o N -v N -n 1
-
-conda activate DEEPLABCUT
-cd C:\GitHub\Camus\Code\DeepLabCut
-python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive C --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 1
-python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 1
-python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 1 --order N --videocreation N --num_shuffle 1
-
-or batch command
-%windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT && python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f VideosToProcess -s Y -g 0 -o N -v N -n 1
-
-To create videos
-python DlcCamusAnalyzeFolders.py --gpu 1 --csv N --videocreation Y --project Camus-S-2023-12-22 --drive C --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\SampleVideo --subfolder N --order N --num_shuffle 1
-
-"""
 
 import deeplabcut
 import os
