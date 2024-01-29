@@ -9,12 +9,8 @@ load(fullfile(dir_summary, filename_load));
 fprintf('Done %.1f sec\n', toc);
 
 
-%% Get valid data
-% Extract data into matrix form
-temp_data = tbl_sub.velocity_binned;
-mask_valid = cellfun(@numel, temp_data) > 0;
-temp_data = [temp_data{:}]';
-% Remove invalid rows from table
+%% Restrict table to valid data: remove empty/invalid rows
+mask_valid = cellfun(@numel, tbl_sub.file_inj) > 0;
 tbl_sub = tbl_sub(mask_valid, :);
 
 %% Prep/reformat data
@@ -30,21 +26,26 @@ dts_edges.Format = 'h:mm a';
 mean_dts_edges = mean(dts_edges, 'omitnan');
 mean_dts_edges = mean_dts_edges - mean_dts_edges(1);
 mean_dts_edges = mean_dts_edges + mean(timeofday(dts_edges(:, 1)), 'omitnan');
-% Come up with consensus x coordinates
-x_coords = dts_edges_new(2:end);
-% x_coords.Format = 'HH:mm';
-x_coords = x_coords - x_coords(1);
+
+% Extract data into matrix form
+temp_data = tbl_sub.velocity_binned;
+temp_data = [temp_data{:}]';
 
 % Convert to new edges
 dur_edges_new = hours(0):dur_bin_new:hours(hour_post);
 dts_edges_new = mean_dts_edges(1) + dur_edges_new;
 loc_new = discretize(mean_dts_edges(2:end), dts_edges_new);
-if numel(unique(loc_new(~isnan(loc_new)))) < numel(mean_dts_edges)-1
-    missing_bins = setdiff(1:numel(mean_dts_edges)-1, unique(loc_new(~isnan(loc_new))));
+if numel(unique(loc_new(~isnan(loc_new)))) < numel(dts_edges_new)-1
+    missing_bins = setdiff(1:numel(dts_edges_new)-1, unique(loc_new(~isnan(loc_new))));
     temp_add = numel(missing_bins);
     loc_new(end + (1:temp_add)) = missing_bins;
     temp_data(:, end + (1:temp_add)) = NaN; 
 end
+
+% Come up with consensus x coordinates
+x_coords = dts_edges_new(2:end);
+% x_coords.Format = 'HH:mm';
+x_coords = x_coords - x_coords(1);
 
 % Reassign temp_data to new data matrix
 data = nan(size(temp_data, 1), max(loc_new));
@@ -68,7 +69,7 @@ plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('med
 % plotset.groups = tbl_sub.Sex;
 % plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
 
-plotset.mask_data = strcmpi(tbl_sub.Genotype, '%xFAD');
+% plotset.mask_data = strcmpi(tbl_sub.Genotype, '5xFAD');
 plotset.flag_legend = true;
 plotset.label_y_peth = 'Velocity (pixels/sec)';
 
