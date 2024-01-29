@@ -21,13 +21,17 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 #### Cables
 1. USB to JST cable (thin/3.5mm): connects camera to USB extension, comes with camera  
 1. USB 2.0 A-to-A extension cable: connect camera USB cable to computer. We are using 5m active extension cables. USB2.0 is only rated to 5m.  
-1. Custom soldered Y-JST to 2 JST cables (2mm JST connectors): connects camera to two LED panels
+1. Custom soldered Y-JST to 2 JST cables (2mm JST connectors): connects camera to two LED panels ![Image of the JST cables](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/03f840b8-3990-48e7-8221-6aa2ec639096.jpg)
 	1. Take the JST-JST wire from the camera to the initial led plate. You will have to cut this connection, find another wire with the same JST ends on both sides, and then solder these wires together to create a ‘Y’ shaped wiring coming out of the camera.
-        1. Strip each wire end so that ~6mm wire is exposed
+        1. Strip each wire (24g cutter) end so that ~6mm wire is exposed
         1. Twist the wire to bring the strands together
-        1. Twist two free ends of the same color around each other.
-        1. Hook the third free end into the hooks of the two wrapped ends, so that they are mechanically stable.
+        1. Twist two free ends of the same color around each other.  ![Image of the JST cables getting twisted](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/f755bf52-2e28-4ce1-938b-354be2f42d94.jpg)
+        1. Add Heat shrink tubing (1cm of 1/16 and 1cm of 1/8) onto the wire and then hook the third free end into the hooks of the two wrapped ends, so that they are mechanically stable. ![Image of the JST cables with exposed wire and heat shrink tubing](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/1a9770b9-fabb-4ea6-830e-52f40053998d.jpg)
 	1. **Critical point: The same color wire must be on the same side of the connector.** When the notch of the cable is facing you: Red should be on the Right, and when the two tabs and silver components are facing you Black is on the Right. Some cables are sent in reverse orientation so each end is different. These will need to be switched if they are soldered that way. This can be done carefully by inserting a thin surface under the white plastic tab and gently pulling out each wire, then gently reinserting them with the silver hook pushing past the white plastic tab.
+        1. Solder the third free wire to the two-hooked wires of the same color. Repeat with the other color. ![Image of the JST cables getting soldered](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/48944506-51d3-4b56-a320-17c392af5e32.jpg)
+        2. Use the heat gun to snug the heat shrink tubing on the exposed wire.  ![Image of the heat shrink tubing setup](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/49a8f4bd-1e7f-44f6-a31b-e323e47ad8e0.jpg)
+        3. You are all set!               
+           ![Image of the Y-shaped JST cable](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/9ab2f7f3-0737-4ef5-b62c-3e361b730f79.jpg)
 
 #### Adhesives
 1. Cyanoacrylate Glue (Super/Krazy glue)

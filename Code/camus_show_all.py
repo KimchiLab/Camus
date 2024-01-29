@@ -51,23 +51,29 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
     window_x = (VID_WIDTH * assigned_cam_num + 1) % screen_width  # Use assigned cam number: may have very strange or missing assignments
     window_y = (VID_HEIGHT * (assigned_cam_num // (screen_width // VID_WIDTH)) % screen_height)
     cv2.moveWindow(window_name, window_x, window_y)
+    num_frame_in_file = 0
+    num_frame_skip_show = 1 # Needs to be int
     
     while True:
         # reads frames from a camera, ret checks return at each frame
         ret, frame = cap.read()
-    
-        # Resize frame (if needed?)
-        frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
-        
-        # Put text on image
-        frame = cv2.putText(frame, window_name, org, font, fontScale, color, thickness, cv2.LINE_AA)
-        
-        # Show frame in window
-        cv2.imshow(window_name, frame)
+        if ret:
+            num_frame_in_file += 1
+            
+            # Lastly, show every nth frame in window, since this can be relatively slow and only used to make sure things are ok during real-time
+            if (0 == (num_frame_in_file % num_frame_skip_show)):
+                # Resize frame (if needed?)
+                frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
+                
+                # Put text on image
+                frame = cv2.putText(frame, window_name, org, font, fontScale, color, thickness, cv2.LINE_AA)
+                
+                # Show frame in window
+                cv2.imshow(window_name, frame)
     
         # Quick wait/check for input
         temp_char = cv2.waitKey(1) & 0xFF
-        if (temp_char) == ord('q') or (temp_char) == ord('Q'):  # Quit script
+        if temp_char == ord('q') or temp_char == ord('Q'):  # Quit script
             # When done with this camera, close windows/release webcam
             cap.release()  # Release webcam
             cv2.destroyAllWindows()  # De-allocate any associated memory usage
@@ -127,7 +133,10 @@ if __name__ == '__main__':
             # assigned_cam_num = -1
             temp_name = device_names[idx_cam]
             if len(df) > 0:
-                assigned_cam_num.append(max(max(int(df['CameraNum'].tolist())), max(assigned_cam_num)) + 1)
+                # int_list = [int(i) for i in df['CameraNum'].tolist()]
+                int_list = list(map(int, df['CameraNum'].tolist()))
+                temp_list = int_list + assigned_cam_num  # In case one but not both lists are empty
+                assigned_cam_num.append(max(temp_list) + 1)
             else: 
                 if len(assigned_cam_num) > 0:
                     assigned_cam_num.append(max(assigned_cam_num) + 1)
@@ -137,6 +146,7 @@ if __name__ == '__main__':
         device_name = device_names[idx_cam]
         # Start process for this camera: will not work for multiple cameras on same USB hub: at least on one computer (office desktop) tested so far
         p = Process(target=process_camera, args=(assigned_cam_num[idx_cam], idx_cam, temp_name, device_name, ))
+        
         p.start()
         processes.append(p)
 

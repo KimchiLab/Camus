@@ -1,0 +1,109 @@
+%% Load merged data w/Velocities
+dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
+dir_summary = fullfile(dir_server_parent, 'Summary');
+file_load = dir(fullfile(dir_summary, 'DbCamusInjPreprocessVel-*.mat'));
+filename_load = file_load(end).name;
+tic;
+fprintf('Loading %s from %s ...\n', filename_load, dir_summary);
+load(fullfile(dir_summary, filename_load));
+fprintf('Done %.1f sec\n', toc);
+
+
+%% Get valid data
+% Extract data into matrix form
+temp_data = tbl_sub.velocity_binned;
+mask_valid = cellfun(@numel, temp_data) > 0;
+temp_data = [temp_data{:}]';
+% Remove invalid rows from table
+tbl_sub = tbl_sub(mask_valid, :);
+
+%% Prep/reformat data
+% Reformat bins if needed
+% dur_bin_new = minutes(1); % To rebin
+dur_bin_new = minutes(10); % To rebin
+% dur_bin_new = hours(2); % To rebin
+
+% Calculate mean datetimestamp edges
+dts_edges = tbl_sub.dts_edges;
+dts_edges = vertcat(dts_edges{:});
+dts_edges.Format = 'h:mm a';
+mean_dts_edges = mean(dts_edges, 'omitnan');
+mean_dts_edges = mean_dts_edges - mean_dts_edges(1);
+mean_dts_edges = mean_dts_edges + mean(timeofday(dts_edges(:, 1)), 'omitnan');
+% Come up with consensus x coordinates
+x_coords = dts_edges_new(2:end);
+% x_coords.Format = 'HH:mm';
+x_coords = x_coords - x_coords(1);
+
+% Convert to new edges
+dur_edges_new = hours(0):dur_bin_new:hours(hour_post);
+dts_edges_new = mean_dts_edges(1) + dur_edges_new;
+loc_new = discretize(mean_dts_edges(2:end), dts_edges_new);
+if numel(unique(loc_new(~isnan(loc_new)))) < numel(mean_dts_edges)-1
+    missing_bins = setdiff(1:numel(mean_dts_edges)-1, unique(loc_new(~isnan(loc_new))));
+    temp_add = numel(missing_bins);
+    loc_new(end + (1:temp_add)) = missing_bins;
+    temp_data(:, end + (1:temp_add)) = NaN; 
+end
+
+% Reassign temp_data to new data matrix
+data = nan(size(temp_data, 1), max(loc_new));
+for i_data = 1:size(temp_data, 1)
+    data(i_data, :) = splitapply(@nanmean, temp_data(i_data, :), findgroups(loc_new));
+end
+
+
+%% Define various groups
+% For 1 WT mouse: Plot Saline vs. Scopolamine
+% For 1 WT mouse: Plot LPS EColi vs. LPS Salmonella
+% For saline: Plot WT: M vs F mice
+% For saline: Plot M: WT vs 5xFAD mice
+% For saline: Plot F: WT vs 5xFAD mice
+
+plotset = struct();
+plotset.groups = tbl_sub.Substance;
+plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
+% plotset.groups = tbl_sub.Genotype;
+% plotset.colors = {ColorPicker('red'); ColorPicker('gray')};
+% plotset.groups = tbl_sub.Sex;
+% plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
+
+plotset.mask_data = strcmpi(tbl_sub.Genotype, '%xFAD');
+plotset.flag_legend = true;
+plotset.label_y_peth = 'Velocity (pixels/sec)';
+
+%% Plot (grouped) data
+clf;
+[grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
+title(grid_raster, filename_load);
+% colormap('parula')
+xlabel('Time (h:mm)')
+
+xlabel('Time since injection (h:mm)')
+grid_raster.XAxis.TickLabelFormat = 'hh:mm';
+grid_peth.XAxis.TickLabelFormat = 'hh:mm';
+ylabel('Velocity (pixels/sec)');
+
+% %% Plot dark gray patches where lights are off
+hours_lightsoff = [9 21];
+mask_lightsoff = [0; hours_lightsoff(1) <= mod(hours(mean_dts_edges(:)), 24) & mod(hours(mean_dts_edges(:)), 24) < hours_lightsoff(2)];
+dt_on = mean_dts_edges(diff(mask_lightsoff) == 1) - mean_dts_edges(1);
+dt_off = mean_dts_edges(diff(mask_lightsoff) == -1) - mean_dts_edges(1);
+if numel(dt_off) < numel(dt_on)
+    dt_off(end+1) = mean_dts_edges(end) - mean_dts_edges(1);
+end
+y_lim = YLimFromDataGCA(grid_peth);
+y_lim(1) = 0;
+clear h_patch;
+for i_patch = 1:numel(dt_on)
+    h_patch(i_mask) = patch(grid_peth, [repmat(dt_on(i_patch), 1, 2), repmat(dt_off(i_patch), 1, 2)], [y_lim(1), repmat(y_lim(2), 1, 2), y_lim(1)], ColorPicker('lightgray'));
+    set(h_patch(i_mask), 'EdgeColor', 'none');
+    h_patch(i_mask).FaceAlpha = 0.5;
+end
+
+% Move patches "underneath"
+ch = grid_peth.Children;
+ch_type = get(ch, 'type');
+[~, idx_sort] = sort(ch_type);
+grid_peth.Children = ch(idx_sort);
+
