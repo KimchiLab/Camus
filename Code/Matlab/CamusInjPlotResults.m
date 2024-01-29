@@ -84,24 +84,23 @@ plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('med
 %% Plot (grouped) data
 clf;
 [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
+
+% Plot Title
 str_title = filename_load;
 if exist('str_mask', 'var') && numel(str_mask)
     str_title = sprintf('%s: %s', str_title, str_mask);
 end
 title(grid_raster, str_title);
-% colormap('parula')
-xlabel('Time (h:mm)')
 
-xlabel('Time since injection (h:mm)')
+%  Plot x label
+xlabel(grid_peth, 'Time since injection (h:mm)')
 try
     grid_raster.XAxis.TickLabelFormat = 'hh:mm';
 catch
     fprintf('Warning: Unable to switch x axis to duration format\n');
 end
-grid_peth.XAxis.TickLabelFormat = 'hh:mm';
-ylabel('Velocity (pixels/sec)');
 
-% %% Plot dark gray patches where lights are off
+% Plot dark gray patches where lights are off
 hours_lightsoff = [9 21];
 mask_lightsoff = [0; hours_lightsoff(1) <= mod(hours(mean_dts_edges(:)), 24) & mod(hours(mean_dts_edges(:)), 24) < hours_lightsoff(2)];
 dt_on = mean_dts_edges(diff(mask_lightsoff) == 1) - mean_dts_edges(1);
