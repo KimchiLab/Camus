@@ -7,15 +7,15 @@ Before starting make sure you use all parts that are already printed before repr
 Place any extra parts in the yellow bin outside 13-310 labeled “camera parts”
 
 ## 3D Printed Parts
-1. CameraHolder & Cap
-1. 2 Photosensor round covers for LED panels (1 for each panel): **Must be printed in black PLA for light shielding**
-1. 4 LED rectangular covers for LED panels (2 for  each panel):  **Must be printed in black PLA for light shielding**
-1. Cage Top mouse escape prevention grid
-1. Pair of USB cable connection covers (top & bottom)
+1. CameraHolder & Cap: ![Image of CameraHolder/Cap](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/cap%20and%20camera%20holder%20-%20Copy.jpeg)
+1. 2 Photosensor round covers for LED panels (1 for each panel): **Must be printed in black PLA for light shielding** 
+1. 4 LED rectangular covers for LED panels (2 for  each panel):  **Must be printed in black PLA for light shielding** ![Image of 2 round ps cover](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/the%20blockers.jpeg)
+1. Cage Top mouse escape prevention grid ![Image of Top mouse escape prevention grid](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/top%20of%20cage.jpeg)
+1. Pair of USB cable connection covers (top & bottom) ![Image of USB cable connection cover](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/Usb.jpeg)
 
 ## Other parts/materials
 1. Camera: 120 degree ELP Webcam (remove LED board & LED board cables)
-1. 2 Flat Spinel LED Panels: Wider and brighter than the panels that come with the camera
+1. 2 Flat Spinel LED Panels: Wider and brighter than the panels that come with the camera ![Image of LED Panels](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/led%20connected%20(1).jpeg)
 1. Heat shrink tubing: 1/16" & 1/8": cut two 1cm pieces of each diameter
 
 #### Cables
@@ -41,14 +41,14 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 ## Building
 1. 3D print all necessary parts
 1. Make a Y shaped JST to JST x 2 cable (described above). 
-1. Take the camera and connect it to the two spinel LED plates. This wiring should have one initial JST connection to the camera that is connected to another JST on the led plate. **Make sure the red wires are connecting to the positive terminal on all plates, otherwise the LED boards will smoke and be ruined**
+1. Take the camera and connect it to the two spinel LED plates. This wiring should have one initial JST connection to the camera that is connected to another JST on the led plate. **Make sure the red wires are connecting to the positive terminal on all plates, otherwise the LED boards will smoke and be ruined** ![Image of camera connected to LED plates](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/connected%20everything%20-%20Copy.jpeg)
 1. Make sure the camera USB to JST cable is a 3.5mm diameter cable. If larger, replace it with a 3.5mm cable.
-1. Place the camera into the holder. Tuck the wiring underneath it, and make sure the USB connecter  through the opening in the center out the back. 
-1. Place the photosensor cap over each Led panel photosensor. Use the cyanoacrylate to glue the cap to the board, otherwise the mice will eventually remove them (even if fit was originally tight).
+1. Place the camera into the holder. Tuck the wiring underneath it, and make sure the USB connecter  through the opening in the center out the back. ![Image of camera being set up](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/pt%202.jpeg)
+1. Place the photosensor cap over each Led panel photosensor. Use the cyanoacrylate to glue the cap to the board, otherwise the mice will eventually remove them (even if fit was originally tight). ![Image of photosensor caps on led plates](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/blockers%20placed%20onto%20led%20plates%20with%20superglue%20-%20Copy.png)
 1. Use 8 “2-56 3/16" screws” to screw in the two LED Panels, making sure the photosensor is pointed outwards (laterally), away from the center.
 1. Cover the 2 innermost (most medial) LEDs on each panel with black electrical tape
-1. Put the square holder with the lens hole on top of the camera
-1. Use 4 “2-56 1in+1/8" screws” to screw in the camera square holder cap to the housing
+1. Put the square holder with the lens hole on top of the camera ![Image of camera almost finished](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/pt%204.jpeg)
+1. Use 4 “2-56 1in+1/8" screws” to screw in the camera square holder cap to the housing ![Image of screwed in camera](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/pt%205.jpeg)
 
 ## Securing the Camera to the Ceiling
 1. Put the camera holder in the center of the cage.
