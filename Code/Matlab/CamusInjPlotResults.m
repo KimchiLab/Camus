@@ -9,6 +9,11 @@ load(fullfile(dir_summary, filename_load));
 fprintf('Done %.1f sec\n', toc);
 
 
+%% Got to script/code folder
+path_script = matlab.desktop.editor.getActiveFilename;
+dir_script = fileparts(path_script);
+cd(dir_script);
+
 %% Restrict table to valid data: remove empty/invalid rows
 mask_valid = cellfun(@numel, tbl_sub.file_inj) > 0;
 tbl_sub = tbl_sub(mask_valid, :);
@@ -17,6 +22,7 @@ tbl_sub = tbl_sub(mask_valid, :);
 % Reformat bins if needed
 % dur_bin_new = minutes(1); % To rebin
 dur_bin_new = minutes(10); % To rebin
+% dur_bin_new = hours(1); % To rebin
 % dur_bin_new = hours(2); % To rebin
 
 % Calculate mean datetimestamp edges
@@ -65,16 +71,32 @@ end
 plotset = struct();
 plotset.flag_legend = true;
 plotset.label_y_peth = 'Velocity (pixels/sec)';
+plotset.x_lim = [hours(0) hours(72)];
 
 % Define plotting groups: The plots will be split by the various values in this field
-plotset.groups = tbl_sub.Substance;
-plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
+% plotset.groups = tbl_sub.Substance;
+% plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
 % plotset.groups = tbl_sub.Genotype;
 % plotset.colors = {ColorPicker('red'); ColorPicker('gray')};
 % plotset.groups = tbl_sub.Sex;
 % plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
 
+% Define joint plotting groups
+plotset.groups = tbl_sub(:, {'Genotype', 'Sex'});
+plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('red'); ColorPicker('orange')};
+
 % Define mask of what to plot: Only values meeting the criteria will be plotted,
+% plotset.mask_data = startsWith(tbl_sub.Substance, 'LPS');
+% str_mask = 'LPS';
+% plotset.mask_data = startsWith(tbl_sub.Substance, 'Scop');
+% str_mask = 'Scop';
+plotset.mask_data = startsWith(tbl_sub.Substance, 'Sal');
+str_mask = 'Scop';
+
+% sex = 'M';
+% plotset.mask_data = plotset.mask_data & strcmpi(tbl_sub.Sex, sex); % plot only female mice
+% str_mask = sprintf('%s: Sex=%c', str_mask, sex);
+
 % plotset.mask_data = strcmpi(tbl_sub.Genotype, '5xFAD'); % plot only 5xFAD mice
 % str_mask = 'Genotype=5xFAD';
 % plotset.mask_data = strcmpi(tbl_sub.Sex, 'F'); % plot only female mice
@@ -101,6 +123,13 @@ try
 catch
     fprintf('Warning: Unable to switch x axis to duration format\n');
     set(grid_raster, 'XTick', hours(get(grid_peth, 'XTick')));
+end
+grid_raster.XTickLabel = '';
+
+% Y axis adjustment
+y_cutoff = 300;
+if max(YLimFromDataGCA(grid_peth)) > y_cutoff
+    grid_peth.YLim = [0 y_cutoff];
 end
 
 % Plot dark gray patches where lights are off

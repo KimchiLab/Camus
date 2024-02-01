@@ -1,8 +1,6 @@
 %% Identify injection and video data
 name_lightdark = 'Dark';
 name_substance = {'Sal', 'Scop', 'LPS'};
-% name_substance = {'Sal'};
-% name_mouse = {'3498'};
 name_mouse = {}; % For all mice leave empty
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
 hour_pre = -0.5;
@@ -16,6 +14,7 @@ tbl_sub = sortrows(tbl_sub, {'MouseID', 'Substance'});
 tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub);
 
 %% Load DLC data for each row/injection
+% This code just merges DLC data without calculating any features
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
@@ -94,10 +93,11 @@ save(fullfile(dir_summary, file_save), '-mat', '-v7.3');
 fprintf('Done %.1f sec', toc);
 
 
-%% Begin analysis of merged DLC data by session to extract usable features/data
+%% Begin analysis of merged DLC data by session 
+% to extract usable features/data, e.g. velocity over frames/time
 t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
-    % Load relevant dlc summary data
+    % Load relevant dlc merged data
     dir_summary = fullfile(dir_server_parent, 'Summary');
     str_substance = tbl_sub.Substance{i_row};
     str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
@@ -123,7 +123,7 @@ for i_row = 1:size(tbl_sub, 1)
 
     % check/save/remove constant vars
 
-    % Find mouse "center", just average all valid points and carry forward or interpolate when all NaN. 
+    % Find mouse "center", just average all valid points and carry forward or interpolate when all NaN
     p_thresh = 0.9;
     str_mouse_center = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck', 'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
     idx_mouse_center = find(startsWith(tbl_dlc.Properties.VariableNames, str_mouse_center, 'IgnoreCase', true));
@@ -183,7 +183,16 @@ for i_row = 1:size(tbl_sub, 1)
     %     h_patch.FaceAlpha = 0.3;
     % end
 
-    % Convert to histogram over time
+    % Calculate distance of mouse (center? or nose and/or eyes?) to: hopper
+    % Threshold is the mouse <x # of pixels from hopper
+
+    % Calculate distance of mouse to: water spout
+
+    % Nesting: When is nest made?
+    % Nesting: is the mouse on/in the nest?
+    % Nesting: is the mouse building the nest?
+
+    % Convert to binned values (histogram) over time
     dur_bin = minutes(1);
     dur_edges = hours(0):dur_bin:hours(hour_post);
     tbl_sub.dts_edges{i_row} = tbl_sub.dts_inj(i_row) + dur_edges;
@@ -195,6 +204,8 @@ for i_row = 1:size(tbl_sub, 1)
         velocity(end + (1:temp_add)) = NaN; 
     end
     tbl_sub.velocity_binned{i_row} = splitapply(@nanmean, velocity, findgroups(loc));
+
+    % Update timer
     t_row = t_row.UpdateStep;
 end
 
