@@ -1,6 +1,7 @@
 %% Identify injection and video data
-name_lightdark = 'Dark';
-name_substance = {'Sal'};
+name_lightdark = {'Light'};
+% name_substance = {'Sal'};
+name_substance = {''};
 name_mouse = {};
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
 hour_post = 72; hour_pre = -0.5;

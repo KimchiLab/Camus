@@ -1,5 +1,6 @@
 %% Load injection data
-name_lightdark = 'Dark';
+% name_lightdark = {'Dark'};
+name_lightdark = {'Light'};
 name_substance = {'Sal', 'Scop', 'LPS'};
 % name_substance = {'Sal', 'Scop', 'LPS'};
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark);
