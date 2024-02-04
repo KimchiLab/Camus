@@ -13,7 +13,7 @@ dir_local_parent = fullfile(drive_save, '\DLC\VideosToProcess');
 
 % Do by mouse to save some of the processing
 [mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
-tic_mouse = tic;
+t_mouse = TimeCounter(max(hash_mouseid), 1, 'Mouse');
 for i_mouse = 1:max(hash_mouseid)
 % for i_mouse = 1
     fprintf('\n%3d/%3d: Mouse %s\n', i_mouse, max(hash_mouseid), mouseid{i_mouse});
@@ -25,7 +25,7 @@ for i_mouse = 1:max(hash_mouseid)
 
     % Now process datetimes of each injection for this mouse
     idx_inj_mouse = find(hash_mouseid == i_mouse);
-    tic_inj = tic;
+    t_inj = TimeCounter(numel(idx_inj_mouse), 1, 'Inj');
     for i_inj = 1:numel(idx_inj_mouse)
         idx_inj = idx_inj_mouse(i_inj);
         fprintf('%3d/%3d: Inj %s\n', i_inj, numel(idx_inj_mouse), tbl_sub.dts_inj(idx_inj));
@@ -34,20 +34,20 @@ for i_mouse = 1:max(hash_mouseid)
             fprintf('No files found!!!\n');
             continue;
         end
-        tic_file = tic;
+        t_file = TimeCounter(numel(tbl_sub.file_inj{idx_inj}), 1, 'File');
         for i_file = 1:numel(tbl_sub.file_inj{idx_inj})
             target_filename = fullfile(dir_local_sub, tbl_sub.file_inj{idx_inj}{i_file});
             fprintf('%3d/%3d: File %s ', i_file, numel(tbl_sub.file_inj{idx_inj}), tbl_sub.file_inj{idx_inj}{i_file});
             if ~exist(target_filename, 'file')
                 copyfile(fullfile(tbl_sub.dir_vid{idx_inj}, tbl_sub.file_inj{idx_inj}{i_file}), fullfile(dir_local_sub, tbl_sub.file_inj{idx_inj}{i_file}));
             end
-            TimeUpdate(i_file, numel(tbl_sub.file_inj{idx_inj}), 1, tic_file);
+            t_file = t_file.UpdateStep;
         end
         fprintf('%3d/%3d: End Inj %s\n', i_inj, numel(idx_inj_mouse), tbl_sub.dts_inj(idx_inj));
-        TimeUpdate(i_inj, numel(idx_inj_mouse), 1, tic_inj);
+        t_inj = t_inj.UpdateStep;
     end
     fprintf('\n%3d/%3d: End Mouse %s\n', i_mouse, max(hash_mouseid), mouseid{i_mouse});
-    TimeUpdate(i_mouse, max(hash_mouseid), 1, tic_mouse);
+    t_mouse = t_mouse.UpdateStep;
 end
 fprintf('\n');
 
