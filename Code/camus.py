@@ -102,10 +102,11 @@ file_csv = ''
 # Screen settings: move window
 window_name = f"{filename_prefix}_Cam{num_cam_target:02d}"
 user32 = ctypes.windll.user32
-screen_width = user32.GetSystemMetrics(78)  # For windows multi-monitor setups: width, height
-screen_height = user32.GetSystemMetrics(79)  # For windows multi-monitor setups: width, height
+user32.SetProcessDPIAware()
+# [screen_width, screen_height] = [user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)]  # Single monitor setups
+[screen_width, screen_height] = [user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)]  # For windows multi-monitor setups: width, height
 cv2.namedWindow(window_name)  # Create named window
-window_x = (VID_WIDTH * num_cam_target + 1) % screen_width
+window_x = (VID_WIDTH * num_cam_target + 1) % screen_width - 1
 window_y = (VID_HEIGHT * (num_cam_target // (screen_width // VID_WIDTH)) % screen_height)
 cv2.moveWindow(window_name, window_x, window_y)
 

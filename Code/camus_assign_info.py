@@ -54,7 +54,7 @@ if flag_file_info_found:
     df.to_csv(path_filename, index=False)
 else:
     print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
-    df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes'])
+    df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes', 'DeviceName'])
 
 
 # Initialize webcam & check settings
@@ -67,7 +67,7 @@ while idx_cam < len(format_device_paths):
     temp_match = df['DevicePath'] == temp_path.upper()
     if sum(temp_match):
         assigned_cam_num = int(df.loc[temp_match, 'CameraNum'])
-        temp_name = df.loc[temp_match, 'Notes'].values[0]
+        temp_name = df.loc[temp_match, 'DeviceName'].values[0]
     else:
         assigned_cam_num = -1
         temp_name = device_names[idx_cam]
@@ -113,7 +113,7 @@ while idx_cam < len(format_device_paths):
         frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
         
         # Put text on image
-        frame = cv2.putText(frame, f'Assigned CameraNum= {assigned_cam_num}, Notes= {temp_name}', org, font, fontScale, color, thickness, cv2.LINE_AA)
+        frame = cv2.putText(frame, f'Assigned CameraNum= {assigned_cam_num}, DeviceName= {temp_name}', org, font, fontScale, color, thickness, cv2.LINE_AA)
         
         # Show frame in window
         cv2.imshow(window_name, frame)
@@ -157,7 +157,7 @@ while idx_cam < len(format_device_paths):
             else:
                 df.loc[len(df)] = {'CameraNum': assigned_cam_num
                                   , 'DevicePath': temp_path.upper()
-                                  , 'Notes': temp_name}
+                                  , 'DeviceName': temp_name}
 
             # Sort by camera numbers
             df = df.sort_values(by = ['CameraNum'])
