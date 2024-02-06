@@ -13,6 +13,7 @@ import cv2  # OpenCV
 from camus_util import get_camera_index, camus_error, check_platform, camus_capture_settings  # Utility file for camus
 import ctypes
 import argparse
+from math import floor
  
 check_platform()
 
@@ -105,10 +106,15 @@ user32 = ctypes.windll.user32
 user32.SetProcessDPIAware()
 # [screen_width, screen_height] = [user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)]  # Single monitor setups
 [screen_width, screen_height] = [user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)]  # For windows multi-monitor setups: width, height
+screen_width = floor(screen_width / 10) * 10 # Round screen_width down to nearest 10, due to windows adding a line to screens at times
 cv2.namedWindow(window_name)  # Create named window
-window_x = (VID_WIDTH * num_cam_target + 1) % screen_width - 1
-window_y = (VID_HEIGHT * (num_cam_target // (screen_width // VID_WIDTH)) % screen_height)
+window_x = (VID_WIDTH * num_cam_target + 1) % screen_width
+window_y = (VID_HEIGHT * (num_cam_target // (screen_width // VID_WIDTH)) % screen_height) + 1
 cv2.moveWindow(window_name, window_x, window_y)
+# print("Screen: ", screen_width, screen_height)
+# print(" Video: ", VID_WIDTH, VID_HEIGHT)
+# print("Window: ", window_x, window_y)
+
 
 
 # Setup window and Start counters (frames & time)

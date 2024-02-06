@@ -47,9 +47,10 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
     user32 = ctypes.windll.user32
     user32.SetProcessDPIAware()
     [screen_width, screen_height] = [user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)]  # For windows multi-monitor setups: width, height
+    screen_width = floor(screen_width / 10) * 10 # Round screen_width down to nearest 10, due to windows adding a line to screens at times
     cv2.namedWindow(window_name)  # Create named window
-    window_x = (VID_WIDTH * assigned_cam_num + 1) % screen_width  # Use assigned cam number: may have very strange or missing assignments
-    window_y = (VID_HEIGHT * (assigned_cam_num // (screen_width // VID_WIDTH)) % screen_height)
+    window_x = (VID_WIDTH * num_cam_target + 1) % screen_width
+    window_y = (VID_HEIGHT * (num_cam_target // (screen_width // VID_WIDTH)) % screen_height) + 1
     cv2.moveWindow(window_name, window_x, window_y)
     num_frame_in_file = 0
     num_frame_skip_show = 1 # Needs to be int
