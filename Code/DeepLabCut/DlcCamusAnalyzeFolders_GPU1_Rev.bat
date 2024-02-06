@@ -1,0 +1,1 @@
+%windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT && python DlcCamusAnalyzeFolders.py --gpu 1 --drive C --order Y"
