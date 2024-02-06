@@ -45,8 +45,8 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
     # Screen settings: move window
     window_name = f'Camus: Cam {assigned_cam_num}, Index {idx_cam}: {device_name}'
     user32 = ctypes.windll.user32
-    screen_width = user32.GetSystemMetrics(78)  # For windows multi-monitor setups: width, height
-    screen_height = user32.GetSystemMetrics(79)  # For windows multi-monitor setups: width, height
+    user32.SetProcessDPIAware()
+    [screen_width, screen_height] = [user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)]  # For windows multi-monitor setups: width, height
     cv2.namedWindow(window_name)  # Create named window
     window_x = (VID_WIDTH * assigned_cam_num + 1) % screen_width  # Use assigned cam number: may have very strange or missing assignments
     window_y = (VID_HEIGHT * (assigned_cam_num // (screen_width // VID_WIDTH)) % screen_height)
