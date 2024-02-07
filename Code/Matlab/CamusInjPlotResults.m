@@ -3,6 +3,8 @@ dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Ki
 dir_summary = fullfile(dir_server_parent, 'Summary');
 file_load = dir(fullfile(dir_summary, 'DbCamusInjPreprocessVel-*.mat'));
 filename_load = file_load(end).name;
+filename_load = 'DbCamusInjPreprocessVel-20240206-182419.mat'; % First Light sessions
+
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, dir_summary);
 load(fullfile(dir_summary, filename_load));
@@ -74,24 +76,25 @@ plotset.label_y_peth = 'Velocity (pixels/sec)';
 plotset.x_lim = [hours(0) hours(72)];
 
 % Define plotting groups: The plots will be split by the various values in this field
-% plotset.groups = tbl_sub.Substance;
+plotset.groups = tbl_sub.Substance;
 % plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
+plotset.colors = {ColorPicker('medgray'); ColorPicker('red')};
 % plotset.groups = tbl_sub.Genotype;
 % plotset.colors = {ColorPicker('red'); ColorPicker('gray')};
 % plotset.groups = tbl_sub.Sex;
 % plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
 
-% Define joint plotting groups
-plotset.groups = tbl_sub(:, {'Genotype', 'Sex'});
-plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('red'); ColorPicker('orange')};
+% % Define joint plotting groups
+% plotset.groups = tbl_sub(:, {'Genotype', 'Sex'});
+% plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('red'); ColorPicker('orange')};
 
 % Define mask of what to plot: Only values meeting the criteria will be plotted,
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'LPS');
 % str_mask = 'LPS';
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'Scop');
 % str_mask = 'Scop';
-plotset.mask_data = startsWith(tbl_sub.Substance, 'Sal');
-str_mask = 'Scop';
+% plotset.mask_data = startsWith(tbl_sub.Substance, 'Sal');
+% str_mask = 'Sal';
 
 % sex = 'M';
 % plotset.mask_data = plotset.mask_data & strcmpi(tbl_sub.Sex, sex); % plot only female mice
@@ -144,9 +147,9 @@ y_lim = YLimFromDataGCA(grid_peth);
 y_lim(1) = 0;
 clear h_patch;
 for i_patch = 1:numel(dt_on)
-    h_patch(i_mask) = patch(grid_peth, [repmat(dt_on(i_patch), 1, 2), repmat(dt_off(i_patch), 1, 2)], [y_lim(1), repmat(y_lim(2), 1, 2), y_lim(1)], ColorPicker('lightgray'));
-    set(h_patch(i_mask), 'EdgeColor', 'none');
-    h_patch(i_mask).FaceAlpha = 0.5;
+    h_patch(i_patch) = patch(grid_peth, [repmat(dt_on(i_patch), 1, 2), repmat(dt_off(i_patch), 1, 2)], [y_lim(1), repmat(y_lim(2), 1, 2), y_lim(1)], ColorPicker('lightgray'));
+    set(h_patch(i_patch), 'EdgeColor', 'none');
+    h_patch(i_patch).FaceAlpha = 0.5;
 end
 
 % Move patches "underneath"
