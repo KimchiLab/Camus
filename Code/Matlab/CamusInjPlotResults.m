@@ -1,8 +1,9 @@
 %% Load merged data w/Velocities
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 dir_summary = fullfile(dir_server_parent, 'Summary');
-file_load = dir(fullfile(dir_summary, 'DbCamusInjPreprocessVel-*.mat'));
-filename_load = file_load(end).name;
+
+% file_load = dir(fullfile(dir_summary, 'DbCamusInjPreprocessVel-*.mat'));
+% filename_load = file_load(end).name; % Last preprocessed data
 filename_load = 'DbCamusInjPreprocessVel-20240206-182419.mat'; % First Light sessions
 
 tic;
@@ -26,6 +27,7 @@ tbl_sub = tbl_sub(mask_valid, :);
 dur_bin_new = minutes(10); % To rebin
 % dur_bin_new = hours(1); % To rebin
 % dur_bin_new = hours(2); % To rebin
+% dur_bin_new = hours(3); % To rebin
 
 % Calculate mean datetimestamp edges
 dts_edges = tbl_sub.dts_edges;
@@ -53,7 +55,7 @@ end
 % Come up with consensus x coordinates
 x_coords = dts_edges_new(2:end);
 % x_coords.Format = 'HH:mm';
-x_coords = x_coords - x_coords(1);
+x_coords = (x_coords - x_coords(1)) + median(diff(x_coords))/2;
 
 % Reassign temp_data to new data matrix
 data = nan(size(temp_data, 1), max(loc_new));
@@ -105,6 +107,8 @@ plotset.colors = {ColorPicker('medgray'); ColorPicker('red')};
 % plotset.mask_data = strcmpi(tbl_sub.Sex, 'F'); % plot only female mice
 % str_mask = 'Sex=F';
 
+% plotset.plot_individual = true;
+% plotset.smooth_win = 30;
 
 %% Plot (grouped) data
 clf;

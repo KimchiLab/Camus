@@ -205,6 +205,7 @@ end
 if islogical(groups)
     groups = double(groups);
 end
+
 if isnumeric(groups)
     if size(groups, 2) > 1
         [group_names, idx_group, group_hash] = unique(groups, 'rows');
@@ -389,6 +390,23 @@ for i_group = 1:num_groups
             temp_data = SmoothRows(temp_data, plotset.smooth_win);
         end
         %     temp_data = temp_data(:, mask_x); % Do after smoothing % dont'save
+
+        if CheckValidStructField(plotset, 'plot_individual') && plotset.plot_individual
+            h_individual = plot(grid_peth, x_coords(mask_x), temp_data(:, mask_x));
+            set(h_individual, 'Color', color);
+            if ~CheckValidStructField(plotset, 'line_width_indy')
+                plotset.line_width_indy = plotset.line_width/4;
+            end
+            set(h_individual, 'LineWidth', plotset.line_width_indy);
+            if ~CheckValidStructField(plotset, 'opacity_indy')
+                plotset.opacity_indy = plotset.opacity/2;
+            end
+            if plotset.opacity_indy < 1
+                for i_h = 1:numel(h_individual)
+                    h_individual(i_h).Color(4) = plotset.opacity_indy;
+                end
+            end
+        end
 
         if CheckValidStructField(plotset, 'central') && strcmp(plotset.central, 'median')
             h_temp = PlotMedIQRAxis(grid_peth, temp_data(:, mask_x), color, x_coords(mask_x));
