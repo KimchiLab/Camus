@@ -13,6 +13,9 @@ import time
 import pandas as pd # To load csv files using pandas
 from pygrabber.dshow_graph import FilterGraph # To get Windows DevicePath info for each camera
 from cv2 import waitKey
+import ctypes
+from math import floor
+
 
 def camus_capture_settings(device_name):
     # Folloiwng settings need to be formatted differently
@@ -204,3 +207,14 @@ def input_number(): # Indefinite blocking call until New line
 
     num = int(txt)
     return num
+
+def camus_window_pos(assigned_cam_num, VID_WIDTH, VID_HEIGHT):
+    user32 = ctypes.windll.user32
+    user32.SetProcessDPIAware()
+    [screen_width, screen_height] = [user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)]  # For windows multi-monitor setups: width, height
+    screen_width = floor(screen_width / 10) * 10 # Round screen_width down to nearest 10, due to windows adding a line to screens at times
+    # print(assigned_cam_num, VID_WIDTH, VID_HEIGHT, screen_width, screen_height)
+    window_x = (VID_WIDTH * assigned_cam_num + 1) % screen_width
+    window_y = (VID_HEIGHT * (assigned_cam_num // (screen_width // VID_WIDTH)) % screen_height) + 1
+    return window_x, window_y
+

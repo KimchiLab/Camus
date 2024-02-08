@@ -10,16 +10,14 @@ import re  # Regular Expressions
 import pandas as pd  # To load csv files using pandas
 import cv2  # OpenCV
 from multiprocessing import Process
-import ctypes
-from camus_util import camus_error, check_platform, camus_capture_settings  # Utility file for camus
+from camus_util import camus_error, check_platform, camus_capture_settings, camus_window_pos  # Utility file for camus
 from pygrabber.dshow_graph import FilterGraph  # To get Windows DevicePath info for each camera: 
-from math import floor
 
 def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
     # Camera/Capture settings:
     cap_set, CAP_CODEC = camus_capture_settings(device_name)
     
-    # Camera Setup
+    # Camera SetupX
     cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
     if not cap.isOpened():
         print('\x1b[31;1m' + f'Could not open Assigned {assigned_cam_num}, temp/OpenCV camera index {idx_cam}, device {device_name}' + '\x1b[0m')  # Ensure capture index device has been opened
@@ -28,13 +26,14 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
         temp_prop = 'CAP_PROP_' + prop.upper()
         ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
         # if not ret:
-        #     print(f'Could not adjust camera/capture setting for {prop}')
+        #     print(f'Could not adjust camera/captXure setting for {prop}')
     ret = cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*CAP_CODEC))
     # if not ret:
     #     print("Could not adjust camera/capture setting for codec")
     SCALE = 3  # How much smaller to make the image, e.g. 3=1/3 of original size
     VID_WIDTH = int(cap.get(getattr(cv2, "CAP_PROP_FRAME_WIDTH"))/SCALE)
     VID_HEIGHT = int(cap.get(getattr(cv2, "CAP_PROP_FRAME_HEIGHT"))/SCALE)
+    # print(assigned_cam_num, idx_cam, temp_name, device_name, VID_WIDTH, VID_HEIGHT, "that's it")
 
     # Text display settings
     font = cv2.FONT_HERSHEY_SIMPLEX
@@ -45,13 +44,8 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
     
     # Screen settings: move window
     window_name = f'Camus: Cam {assigned_cam_num}, Index {idx_cam}: {device_name}'
-    user32 = ctypes.windll.user32
-    user32.SetProcessDPIAware()
-    [screen_width, screen_height] = [user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)]  # For windows multi-monitor setups: width, height
-    screen_width = floor(screen_width / 10) * 10 # Round screen_width down to nearest 10, due to windows adding a line to screens at times
+    window_x, window_y = camus_window_pos(assigned_cam_num, VID_WIDTH, VID_HEIGHT)
     cv2.namedWindow(window_name)  # Create named window
-    window_x = (VID_WIDTH * assigned_cam_num + 1) % screen_width
-    window_y = (VID_HEIGHT * (assigned_cam_num // (screen_width // VID_WIDTH)) % screen_height) + 1
     cv2.moveWindow(window_name, window_x, window_y)
     num_frame_in_file = 0
     num_frame_skip_show = 1 # Needs to be int
