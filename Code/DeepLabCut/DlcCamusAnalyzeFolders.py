@@ -15,7 +15,7 @@
 #
 # conda activate DEEPLABCUT
 # cd C:\GitHub\Camus\Code\DeepLabCut
-# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive C --folder SampleVideo --subfolder N --gpu 0 --order N --videocreation Y --num_shuffle 2
+# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive C --folder SampleVideo --subfolder N --gpu 0 --order N --videocreation Y --num_shuffle 3
 # python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive C --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 1
 # python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 1
 # python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 1 --order N --videocreation N --num_shuffle 1
