@@ -17,12 +17,13 @@ import ctypes
 from math import floor
 
 
-def camus_capture_settings(device_name):
+def camus_capture_settings(device_name: str) -> tuple[dict, str]:
+    """ Set camera capture settings for different cameras """
     # Folloiwng settings need to be formatted differently
-    CAP_CODEC = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last in parent function after all other settings. Does not support 1280x720 full field of view?! Really should but likely crops funny https://www.webcamerausb.com/elp-infrared-usb-camera-support-ir-cut-free-driver-30fps-1080p-cctv-camera-board-with-24pcs-ir-led-p-317.html https://www.elpcctv.com/2mp-cmos-ov2710-sensor-free-driver-night-vision-ir-usb-camera-module-full-hd-1080p-p-383.html
+    CAP_CODEC: str = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last in parent function after all other settings. Does not support 1280x720 full field of view?! Really should but likely crops funny https://www.webcamerausb.com/elp-infrared-usb-camera-support-ir-cut-free-driver-30fps-1080p-cctv-camera-board-with-24pcs-ir-led-p-317.html https://www.elpcctv.com/2mp-cmos-ov2710-sensor-free-driver-night-vision-ir-usb-camera-module-full-hd-1080p-p-383.html
     if device_name == "HD USB Camera":  # ELP Webcam names
         # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
-        cap_set = {
+        cap_set: dict = {
             "frame_width": 1920,
             "frame_height": 1080,
             "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
@@ -60,7 +61,8 @@ def camus_capture_settings(device_name):
     return cap_set, CAP_CODEC
 
 
-def camus_error(msg):
+def camus_error(msg: str) -> None:
+    """ Utility function to print error message and exit """
     # CONSTANTS
     TIME_DELAY_EXIT_SEC = 5
     print('!!! Error: ' + msg)
@@ -73,14 +75,17 @@ def camus_error(msg):
 
 
 # Check platform/OS
-def check_platform():
+def check_platform() -> bool:
+    """ Check if the current platform is Windows, since many camus functions currently depend on this """
     current_platform = platform.system()
     TARGET_PLATFORM = "Windows"
-    if current_platform != TARGET_PLATFORM:
+    flag_platform = current_platform == TARGET_PLATFORM
+    if not flag_platform:
         camus_error(f'Only {TARGET_PLATFORM} platform currently supported, not {current_platform}')
+    return flag_platform
 
 
-def get_camera_index(num_cam_target=-1):
+def get_camera_index(num_cam_target: int = -1) -> tuple[int, int, str]:
     """ Try to identify a specific windows camera to get OpencCV index, which may not be stable """
     idx_return = -1  # Default error return value
     device_name = "No camera"  # Default error return value
@@ -94,14 +99,7 @@ def get_camera_index(num_cam_target=-1):
     except ValueError:
         print('ERROR: No available cameras at the moment on this computer!\n')
         return idx_return, num_cam_target, device_name
-
-    # Strip device paths to unique part for matching with device details
-    format_device_paths = []
-    for temp_path in device_paths:
-        temp_format = re.findall("\\\\\\\\\\?\\\(.*)#{", temp_path)
-        temp_format = temp_format[0]
-        temp_format = temp_format.replace("#", "\\")
-        format_device_paths.append(temp_format) # Diff is lowercase vs uppercase, and # -> \
+    format_device_paths = format_windows_device_paths(device_paths)
 
     # Check if there is a saved CamusInfo.csv which details Camera and Device Path Info
     file_info = r'CamusInfo.csv'
@@ -150,21 +148,7 @@ def get_camera_index(num_cam_target=-1):
               f' Camera # {df["CameraNum"][count]:2d} = '
               f'{df["Status"][count]}: '
               f'{df["DeviceName"][count]} '
-              # f', {df["Notes"][count]} '
               f'(Path= {device_path}) ')
-              # f'(temp index= {df["IndexCV2"][count]:2d})')
-        # Colors not working well across various intepreters and Windows shells
-        # if df["Status"][count] == 'Not found':
-            # str_color = '\x1b[31;1m'  # Red
-        # else:
-        # print(str_color + 
-              # f'Camera # {df["CameraNum"][count]:2d} = '
-              # f'{df["Status"][count]}: '
-              # f'{df["DeviceName"][count]} '
-              # f', {df["Notes"][count]} '
-              # f'(Path= {device_path}) '
-              # f'(temp index= {df["IndexCV2"][count]:2d})'
-              # + '\x1b[0m')
 
     # Choose camera from list
     df_row_default = df.where((df.Status == "Found") | (df.Status == "Plugged in, Not in file")).first_valid_index()
@@ -196,7 +180,19 @@ def get_camera_index(num_cam_target=-1):
     return idx_return, num_cam_target, device_name
 
 
-def input_number(): # Indefinite blocking call until New line
+def format_windows_device_paths(device_paths: list) -> list:
+    """ Format Windows Device Paths to unique part for matching with device details """
+    format_device_paths = []
+    for temp_path in device_paths:
+        temp_format = re.findall("\\\\\\\\\\?\\\(.*)#{", temp_path)
+        temp_format = temp_format[0]
+        temp_format = temp_format.replace("#", "\\")
+        format_device_paths.append(temp_format) # Diff is lowercase vs uppercase, and # -> \
+    return format_device_paths
+
+
+def input_number() -> int: 
+    """ Get number: Indefinite blocking call until New line """
     txt = ""
     while True:
         temp_key = waitKey(0) & 0xFF
@@ -204,11 +200,11 @@ def input_number(): # Indefinite blocking call until New line
             break
         else:
             txt = txt + chr(temp_key)
-
     num = int(txt)
     return num
 
-def camus_window_pos(assigned_cam_num, VID_WIDTH, VID_HEIGHT):
+def camus_window_pos(assigned_cam_num: int, VID_WIDTH: int, VID_HEIGHT: int) -> tuple[int, int]:
+    """ Set window position for each camus/camera """
     user32 = ctypes.windll.user32
     user32.SetProcessDPIAware()
     [screen_width, screen_height] = [user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)]  # For windows multi-monitor setups: width, height
