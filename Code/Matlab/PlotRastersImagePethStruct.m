@@ -1,4 +1,4 @@
-% function PlotRastersImagePethStruct(data, x_coords, plotset)
+% function [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset, grid_raster, grid_peth)
 % plotting function for rasters and peths
 % will plot rasters in top panel, peths in bottom panel
 %
@@ -122,6 +122,10 @@ if ~CheckValidStructField(plotset, 'colors')
         ColorPicker('green');
         ColorPicker('orange');
         };
+elseif iscell(plotset.colors) && ischar(plotset.colors{1})
+    for i_color = 1:numel(plotset.colors)
+        plotset.colors{i_color} = ColorPicker(plotset.colors{i_color});
+    end
 end
 num_colors = size(plotset.colors,1);
 
@@ -392,7 +396,13 @@ for i_group = 1:num_groups
         %     temp_data = temp_data(:, mask_x); % Do after smoothing % dont'save
 
         if CheckValidStructField(plotset, 'plot_individual') && plotset.plot_individual
-            h_individual = plot(grid_peth, x_coords(mask_x), temp_data(:, mask_x));
+            % Matlab will swap dimensions if the data is a square matrix,
+            % so temp transpose
+            if size(temp_data, 1) == size(temp_data, 2)
+                h_individual = plot(grid_peth, x_coords(mask_x), temp_data(:, mask_x)');
+            else
+                h_individual = plot(grid_peth, x_coords(mask_x), temp_data(:, mask_x));
+            end
             set(h_individual, 'Color', color);
             if ~CheckValidStructField(plotset, 'line_width_indy')
                 plotset.line_width_indy = plotset.line_width/4;
