@@ -1,3 +1,8 @@
+%% Got to script/code folder (vs temporarily add to path)
+path_script = matlab.desktop.editor.getActiveFilename;
+dir_script = fileparts(path_script);
+cd(dir_script);
+
 %% Load merged data w/Velocities
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 dir_summary = fullfile(dir_server_parent, 'Summary');
@@ -10,12 +15,6 @@ tic;
 fprintf('Loading %s from %s ...\n', filename_load, dir_summary);
 load(fullfile(dir_summary, filename_load));
 fprintf('Done %.1f sec\n', toc);
-
-
-%% Got to script/code folder
-path_script = matlab.desktop.editor.getActiveFilename;
-dir_script = fileparts(path_script);
-cd(dir_script);
 
 %% Restrict table to valid data: remove empty/invalid rows
 mask_valid = cellfun(@numel, tbl_sub.file_inj) > 0;

@@ -1,3 +1,8 @@
+%% Got to script/code folder (vs temporarily add to path)
+path_script = matlab.desktop.editor.getActiveFilename;
+dir_script = fileparts(path_script);
+cd(dir_script);
+
 %% Load Wegiht check data
 dir_colony = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects';  % Only backups of the colony file live here
 file_colony = 'MouseColony.xlsx';
