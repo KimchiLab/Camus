@@ -1,9 +1,12 @@
 %% Load injection data
 % name_lightdark = {'Dark'};
-name_lightdark = {'Light'};
-name_substance = {'Sal', 'Scop', 'LPS'};
+% name_lightdark = {'Light'};
 % name_substance = {'Sal', 'Scop', 'LPS'};
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark);
+% name_substance = {'Sal', 'Scop', 'LPS'};
+name_lightdark = {'Dark'};
+name_substance = {};
+name_mouse = {'3450', '3454'};
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
 tbl_sub = CamusIdentifyVideos(tbl_sub);
 
 %% Find relevant files for each injection

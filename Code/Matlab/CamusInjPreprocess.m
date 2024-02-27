@@ -1,10 +1,11 @@
 %% Identify injection and video data
 % name_lightdark = {'Dark'};
-% name_substance = {'Sal', 'Scop', 'LPS'};
-% name_lightdark = {'Dark', 'Light'};
-name_lightdark = {'Light'};
-name_substance = {'Sal', 'Scop'};
-name_mouse = {}; % For all mice leave empty
+% name_lightdark = {'Light'};
+name_lightdark = {'Dark', 'Light'};
+name_substance = {'Sal', 'Scop', 'LPS'};
+% name_substance = {'Sal', 'Scop'};
+% name_mouse = {}; % For all mice leave empty
+name_mouse = {'3450', '3454'};
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
 hour_pre = -0.5;
 % hour_post = 24;
@@ -30,6 +31,7 @@ for i_row = 1:size(tbl_sub, 1)
     for i_file = 1:num_file_avi  % No major speedup with parfor, neither on first loop nor second, and on third cache-ing? dominates
         source_filename = fullfile(dir_server_sub, cell_file_avi{i_file});
         [file_dir, file_name, file_ext] = fileparts(source_filename);
+        % What to do if more than 1 type of DLC analysis: choose most recent
         file_dlc_csv = dir(sprintf('%sDLC*.csv', fullfile(file_dir, file_name)));
         if 1 == numel(file_dlc_csv)
             cell_table{i_file} = DlcLoadCsv(fullfile(file_dir, file_dlc_csv.name));

@@ -25,13 +25,13 @@ tbl_inj.dts_inj.Format = 'yyyy/MM/dd HH:mm';
 mask_include = true(size(tbl_inj, 1), 1);
 mask_include = mask_include & tbl_inj.Problem ~= 1;
 mask_include = mask_include & cellfun(@numel, tbl_inj.MouseID);
-if exist('name_lightdark', 'var')
+if exist('name_lightdark', 'var') && numel(name_lightdark)
     mask_include = mask_include & startsWith(tbl_inj.LightDark, name_lightdark, 'IgnoreCase', true);
 end
-if exist('name_substance', 'var')
+if exist('name_substance', 'var') && numel(name_substance)
     mask_include = mask_include & startsWith(tbl_inj.Substance, name_substance, 'IgnoreCase', true);
 end
 if exist('name_mouse', 'var') && numel(name_mouse)
-    mask_include = mask_include & strcmpi(tbl_inj.MouseID, name_mouse);
+    mask_include = mask_include & startsWith(tbl_inj.MouseID, name_mouse, 'IgnoreCase', true);
 end
 tbl_sub = tbl_inj(mask_include, :);

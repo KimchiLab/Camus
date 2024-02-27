@@ -25,6 +25,9 @@ classdef TimeCounter
             end
             obj.time_start = tic();
             obj.time_last_update = obj.time_start;
+            fprintf('Started %s (n=%3d, %s)\n', ...
+                obj.str_text, obj.num_steps, ...
+                datetime('now', 'Format', 'hh:mm'));
         end
 
         function obj = UpdateStep(obj)
