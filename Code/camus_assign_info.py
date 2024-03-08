@@ -80,7 +80,7 @@ while idx_cam < len(format_device_paths):
     print(f'({idx_cam+1}/{len(format_device_paths)}) Opening Assigned# = {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
     cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
     if not cap.isOpened():
-        print('\x1b[31;1m' + f'Could not open Assigned {assigned_cam_num}, temp/OpenCV camera index {idx_cam}, device path {temp_path}' + '\x1b[0m')  # Ensure capture index device has been opened
+        print(f'*** Could not open Assigned {assigned_cam_num}, temp/OpenCV camera index {idx_cam}, device path {temp_path} ***')  # Ensure capture index device has been opened
         idx_cam += 1
         if idx_cam > len(format_device_paths):
             print('Already past last camera, will quit')

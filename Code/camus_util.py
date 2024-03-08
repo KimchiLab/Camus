@@ -68,8 +68,8 @@ def camus_error(msg: str) -> None:
     print('!!! Error: ' + msg)
     print(f'Quitting in {TIME_DELAY_EXIT_SEC} seconds...')
     # Colors not working well across various intepreters and Windows shells
-    # print('\x1b[31;1mError: ' + msg + '\x1b[0m')
-    # print('\x1b[31;1m' + f'Quitting in {TIME_DELAY_EXIT_SEC} seconds...' + '\x1b[0m')
+    # print(f'*** Error: {msg} ***')
+    # print(f'*** Quitting in {TIME_DELAY_EXIT_SEC} seconds... ***')
     time.sleep(TIME_DELAY_EXIT_SEC)
     sys.exit()
 
