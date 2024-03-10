@@ -8,16 +8,17 @@
 # cd C:\GitHub\Camus\Code\DeepLabCut
 # cd D:\GitHub\Camus\Code\DeepLabCut
 #
-# python DlcCamusAnalyzeFolders.py --project C:\DLC\Camus-S-2023-12-22 --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 3 --csv Y --yaml config.yaml
-# python DlcCamusAnalyzeFolders.py --project \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22 --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\TEST --subfolder N --gpu 0 --order N --videocreation N --num_shuffle 3 --csv Y --yaml config.yaml
+# python DlcCamusAnalyzeFolders.py --project C:\DLC\Camus-S-2023-12-22 --folder VideosToProcess --subfolder Y --gpu 0 --order R --videocreation N --num_shuffle -1 --csv Y --yaml config.yaml
+# python DlcCamusAnalyzeFolders.py --project \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22 --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\TEST --subfolder N --gpu 0 --order R --videocreation N --num_shuffle -1 --csv Y --yaml config.yaml
 # or batch command
-# %windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT && python DlcCamusAnalyzeFolders.py --project \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22 --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\TEST --subfolder N --gpu 0 --order N --videocreation N --num_shuffle 3 --csv Y --yaml config.yaml
+# %windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT && python DlcCamusAnalyzeFolders.py --project \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22 --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\TEST --subfolder N --gpu 0 --order R --videocreation N --num_shuffle -1 --csv Y --yaml config.yaml
 
 import deeplabcut
 import os
 from pathlib import Path
 import argparse
 import re
+import random
 
 # Options via command line interface
 parser = argparse.ArgumentParser(description = "Camus DeepLabCut command line options")
@@ -25,7 +26,7 @@ parser.add_argument("-p", "--project", help="Project path/path to config.yaml fi
 parser.add_argument("-f", "--folder", help="Folder to process, can be at same level of project folder, otherwise specify fully (default=%(default)s)", action="store", default="VideosToProcess")
 parser.add_argument("-s", "--subfolder", help="Subfolders? Flag for whether to process videos in subfolders from a parent directory (default=%(default)s)", action="store", default='Y')
 parser.add_argument("-g", "--gpu", help="GPU Index (default=%(default)d)", action="store", default=0, type=int)
-parser.add_argument("-o", "--order", help="Order to process files in: n=Newest first, o=Oldest first (default=%(default)s)", action="store", default='n')
+parser.add_argument("-o", "--order", help="Order to process files in: n=Newest first, o=Oldest first, r=Random order (default=%(default)s)", action="store", default='n')
 parser.add_argument("-v", "--videocreation", help="Video creation after analysis? (default=%(default)s)", action="store", default="N")
 parser.add_argument("-n", "--num_shuffle", help="Number of shuffle to use? (default=%(default)d, -1=newest)", action="store", default=-1, type=int)
 parser.add_argument("-c", "--csv", help="Save data as csv? (default=%(default)s)", action="store", default="Y")
@@ -34,13 +35,13 @@ args = parser.parse_args() # Read arguments from command line
 
 # Input parameters
 idx_gpu = args.gpu # if args.gpu:  # Don't need to test since these options have defaults, and default may be 0
-flag_reverse = args.order.lower() == 'n'
 flag_subfolder = args.subfolder.lower() == 'y'
 dir_folder_to_process = args.folder
 path_project = args.project
 flag_createvideo = args.videocreation.lower() == 'y'
 flag_csv = args.csv.lower() == 'y'
 file_config_yaml = args.yaml
+order_sort = args.order.lower()
 
 # DeepLabCut model path
 num_batch = 16  # Memory maxes out even at 1, but it/sec increases from 1 (90) - 8 (160), then more slowly to 16=180. https://github.com/DeepLabCut/DeepLabCut/wiki/DOCSTRINGS#analyze_videos
@@ -50,11 +51,11 @@ print(f"Config file path: {config_path}")
 shuffle = args.num_shuffle
 if shuffle == -1:
     dir_iteration = [f for f in Path(os.path.join(path_project, 'dlc-models')).iterdir() if f.is_dir()]
-    dir_iteration = sorted(dir_iteration, key=os.path.getmtime, reverse=flag_reverse)
+    dir_iteration = sorted(dir_iteration, key=os.path.getmtime, reverse=True)
     dir_iteration = dir_iteration[0]
     print(f"Iteration = {dir_iteration}")
     dir_shuffle = [f for f in Path(dir_iteration).iterdir() if f.is_dir()]
-    dir_shuffle = sorted(dir_shuffle, reverse=flag_reverse)
+    dir_shuffle = sorted(dir_shuffle, reverse=True)
     dir_shuffle = dir_shuffle[0]
     print(f"Shuffle = {dir_shuffle}")
     shuffle = int(re.match('.*?shuffle([0-9]+)$', str(dir_shuffle)).group(1));
@@ -86,7 +87,14 @@ if flag_subfolder:
     # Go through folders and analyze most recently modified folders first
     # FYI: This function requires all files to be in subfolders
     subfolders = [f for f in Path(dir_video_parent).iterdir() if f.is_dir()]
-    subfolders = sorted(subfolders, key=os.path.getmtime, reverse=flag_reverse)
+    if order_sort == 'n': # Newest first
+        subfolders = sorted(subfolders, key=os.path.getmtime, reverse=True)
+    elif order_sort == 'o': # Oldest first
+        subfolders = sorted(subfolders, key=os.path.getmtime, reverse=True)
+    elif order_sort == 'r': # Random Order
+        subfolders = sorted(subfolders, key=lambda x: random.random())    
+    else: # Alphabetical
+        subfolders = sorted(subfolders)
 else:
     subfolders = [dir_video_parent]
 
