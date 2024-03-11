@@ -9,7 +9,7 @@
 # cd D:\GitHub\Camus\Code\DeepLabCut
 #
 # python DlcCamusAnalyzeFolders.py --project C:\DLC\Camus-S-2023-12-22 --folder VideosToProcess --subfolder Y --gpu 0 --order R --videocreation N --num_shuffle -1 --csv Y --yaml config.yaml
-# python DlcCamusAnalyzeFolders.py --project \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22 --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\TEST --subfolder N --gpu 0 --order R --videocreation N --num_shuffle -1 --csv Y --yaml config.yaml
+# python \GitHub\Camus\Code\DeepLabCut\DlcCamusAnalyzeFolders.py --project \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22 --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus --subfolder Y --gpu 0 --order R --videocreation N --num_shuffle -1 --csv Y --yaml config.yaml
 # or batch command
 # %windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT && python DlcCamusAnalyzeFolders.py --project \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22 --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\TEST --subfolder N --gpu 0 --order R --videocreation N --num_shuffle -1 --csv Y --yaml config.yaml
 
