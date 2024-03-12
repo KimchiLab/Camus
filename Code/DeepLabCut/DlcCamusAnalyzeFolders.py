@@ -2,71 +2,71 @@
 # Created on Wed Mar 10 08:44:03 2021
 # @author: Eyal Kimchi
 #
-# 
 # Examples:
 # Anaconda Prompt
 # conda activate DEEPLABCUT
+# cd C:\GitHub\Camus\Code\DeepLabCut
 # cd D:\GitHub\Camus\Code\DeepLabCut
 #
-# python DlcCamusAnalyzeFolders.py --project Camus-C-2023-08-30 --drive C --folder SampleVideo --subfolder N --gpu 0 --order N --videocreation Y -num_shuffle 5
-# python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-14 -d C -f SampleVideo -s N -g 1 -o N -v Y -n 2
-# python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f SampleVideo -s N -g 0 -o N -v Y -n 1
-# python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f VideosToProcess -s Y -g 0 -o N -v N -n 1
-#
-# conda activate DEEPLABCUT
-# cd C:\GitHub\Camus\Code\DeepLabCut
-# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive C --folder SampleVideo --subfolder N --gpu 0 --order N --videocreation Y --num_shuffle 3
-# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive C --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 3
-# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 1
-# python DlcCamusAnalyzeFolders.py --project Camus-S-2023-12-22 --drive D --folder VideosToProcess --subfolder Y --gpu 1 --order N --videocreation N --num_shuffle 1
-#
+# python DlcCamusAnalyzeFolders.py --project C:\DLC\Camus-S-2023-12-22 --folder VideosToProcess --subfolder Y --gpu 0 --order N --videocreation N --num_shuffle 3 --csv Y --yaml config.yaml
+# python DlcCamusAnalyzeFolders.py --project \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22 --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\TEST --subfolder N --gpu 0 --order N --videocreation N --num_shuffle 3 --csv Y --yaml config.yaml
 # or batch command
-# %windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT && python DlcCamusAnalyzeFolders.py -p Camus-S-2023-12-22 -d C -f VideosToProcess -s Y -g 0 -o N -v N -n 1
-#
-# To create videos
-# python DlcCamusAnalyzeFolders.py --gpu 1 --csv N --videocreation Y --project Camus-S-2023-12-22 --drive C --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\SampleVideo --subfolder N --order N --num_shuffle 1
+# %windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT && python DlcCamusAnalyzeFolders.py --project \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22 --folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\TEST --subfolder N --gpu 0 --order N --videocreation N --num_shuffle 3 --csv Y --yaml config.yaml
 
 import deeplabcut
 import os
 from pathlib import Path
 import argparse
+import re
 
 # Options via command line interface
 parser = argparse.ArgumentParser(description = "Camus DeepLabCut command line options")
-parser.add_argument("-p", "--project", help="Project path within DLC folder? (default=%(default)s)", action="store", default="Camus-S-2023-12-22")
-parser.add_argument("-d", "--drive", help="Drive for DLC folder? (default=%(default)s)", action="store", default="C")
-parser.add_argument("-f", "--folder", help="Folder to process, can be within DLC folder, otherwise specify fully (default=%(default)s)", action="store", default="VideosToProcess")
+parser.add_argument("-p", "--project", help="Project path/path to config.yaml file? (default=%(default)s)", action="store", default=r"C:\DLC\Camus-S-2023-12-22")
+parser.add_argument("-f", "--folder", help="Folder to process, can be at same level of project folder, otherwise specify fully (default=%(default)s)", action="store", default="VideosToProcess")
 parser.add_argument("-s", "--subfolder", help="Subfolders? Flag for whether to process videos in subfolders from a parent directory (default=%(default)s)", action="store", default='Y')
 parser.add_argument("-g", "--gpu", help="GPU Index (default=%(default)d)", action="store", default=0, type=int)
 parser.add_argument("-o", "--order", help="Order to process files in: n=Newest first, o=Oldest first (default=%(default)s)", action="store", default='n')
 parser.add_argument("-v", "--videocreation", help="Video creation after analysis? (default=%(default)s)", action="store", default="N")
-parser.add_argument("-n", "--num_shuffle", help="Number of shuffle to use? (default=%(default)d)", action="store", default=1, type=int)
+parser.add_argument("-n", "--num_shuffle", help="Number of shuffle to use? (default=%(default)d, -1=newest)", action="store", default=-1, type=int)
 parser.add_argument("-c", "--csv", help="Save data as csv? (default=%(default)s)", action="store", default="Y")
+parser.add_argument("-y", "--yaml", help="Filename of config.yaml file (default=%(default)s)", action="store", default="config.yaml")
 args = parser.parse_args() # Read arguments from command line
 
 # Input parameters
-drive_dlc = args.drive
 idx_gpu = args.gpu # if args.gpu:  # Don't need to test since these options have defaults, and default may be 0
 flag_reverse = args.order.lower() == 'n'
 flag_subfolder = args.subfolder.lower() == 'y'
 dir_folder_to_process = args.folder
+path_project = args.project
 flag_createvideo = args.videocreation.lower() == 'y'
 flag_csv = args.csv.lower() == 'y'
-
-# Folder with files to analyze: Better to do this from a local directory for now, server is very slow for large amounts of data
-dir_dlc = os.path.join(drive_dlc + ':' + os.sep, 'DLC') # Local
-if '\\' in dir_folder_to_process:
-    dir_video_parent = dir_folder_to_process
-else:
-    dir_video_parent = os.path.join(dir_dlc, dir_folder_to_process)
+file_config_yaml = args.yaml
 
 # DeepLabCut model path
-project = args.project
-project_path = os.path.join(dir_dlc, project)
-config_path = os.path.join(project_path, 'config.yaml')
-shuffle = args.num_shuffle
 num_batch = 16  # Memory maxes out even at 1, but it/sec increases from 1 (90) - 8 (160), then more slowly to 16=180. https://github.com/DeepLabCut/DeepLabCut/wiki/DOCSTRINGS#analyze_videos
 n_tracks = 1  # Number of mice to look for in these files: 1 for most right of our experiments right now
+config_path = os.path.join(path_project, file_config_yaml)
+print(f"Config file path: {config_path}")
+shuffle = args.num_shuffle
+if shuffle == -1:
+    dir_iteration = [f for f in Path(os.path.join(path_project, 'dlc-models')).iterdir() if f.is_dir()]
+    dir_iteration = sorted(dir_iteration, key=os.path.getmtime, reverse=flag_reverse)
+    dir_iteration = dir_iteration[0]
+    print(f"Iteration = {dir_iteration}")
+    dir_shuffle = [f for f in Path(dir_iteration).iterdir() if f.is_dir()]
+    dir_shuffle = sorted(dir_shuffle, reverse=flag_reverse)
+    dir_shuffle = dir_shuffle[0]
+    print(f"Shuffle = {dir_shuffle}")
+    shuffle = int(re.match('.*?shuffle([0-9]+)$', str(dir_shuffle)).group(1));
+print(f"Shuffle = {shuffle}")
+
+# Folder with files to analyze: Better to do this from a local directory for now, server is very slow for large amounts of data
+if '\\' in dir_folder_to_process or ':' in dir_folder_to_process:
+    dir_video_parent = dir_folder_to_process
+else:
+    dir_video_parent = os.path.abspath(os.path.join(path_project, os.pardir))
+    dir_video_parent = os.path.join(dir_video_parent, dir_folder_to_process)
+print("Video Parent Dir:", dir_video_parent)
 
 # DLC output saving:
 # Saving in original directory? Yes.
@@ -82,8 +82,6 @@ n_tracks = 1  # Number of mice to look for in these files: 1 for most right of o
     # Number of data files gets too large/unwieldy due to too many files in DLC directory, maginified by multiple files
     # Also gets hard to create labeled videos, which expect original video and result to be in same dir
 
-print("Video Parent Dir:", dir_video_parent)
-
 if flag_subfolder:
     # Go through folders and analyze most recently modified folders first
     # FYI: This function requires all files to be in subfolders
@@ -93,7 +91,7 @@ else:
     subfolders = [dir_video_parent]
 
 for i, subfolder in enumerate(reversed(subfolders)):
-    if str(subfolder).find('Prob') >= 0 or str(subfolder).find('Archive') >= 0:  # Skip ProbSessions and Archive folders
+    if str(subfolder).find('Prob') >= 0 or str(subfolder).find('Archive') >= 0 or str(subfolder).find('Summary') >= 0 or str(subfolder).find('TEST') >= 0:  # Skip ProbSessions and Archive folders
         print(f'Skipping {subfolder}')
     else:
         print(f'\nSubFolder {i+1}/{len(subfolders)}: {subfolder}')
