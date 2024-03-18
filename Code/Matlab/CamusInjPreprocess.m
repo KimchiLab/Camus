@@ -1,16 +1,19 @@
-%% Identify injection and video data
+%% Set Parameters for which Sessions to Analyze
 % name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 name_lightdark = {'Dark', 'Light'};
-name_substance = {'Sal', 'Scop', 'LPS'};
+name_substance = {'Sal', 'Scop', 'LPS', 'None'};
 % name_substance = {'Sal', 'Scop'};
 % name_mouse = {}; % For all mice leave empty
 name_mouse = {'3450', '3454'};
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
+
+% Time for analysis
 hour_pre = -0.5;
 % hour_post = 24;
 hour_post = 72; 
 
+%% Based on above parameters, identify injections and video files
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
 tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre);
 tbl_sub = sortrows(tbl_sub, {'MouseID', 'Substance'});
 
