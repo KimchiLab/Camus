@@ -1,3 +1,4 @@
+% Returns a table of all injections (tbl_inj) and the subset that match the requested conditions (tbl_sub)
 function [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse)
 
 %% Default values

@@ -1,4 +1,4 @@
-function [tbl_sub] = CamusIdentifyFrameTimestamps(tbl_sub)
+ function [tbl_sub] = CamusIdentifyFrameTimestamps(tbl_sub)
 
 t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)

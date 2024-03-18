@@ -1,4 +1,4 @@
-function [tbl_sub] = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre)
+function [tbl_sub] = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre, dir_server_parent)
 
 if ~exist('hour_post', 'var')
     hour_post = 72;
@@ -6,6 +6,10 @@ end
 if ~exist('hour_pre', 'var')
     hour_pre = -0.5;
 end
+if ~exist('dir_server_parent', 'var')
+    dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
+end
+
 
 %% Load injection data
 if ~exist('tbl_sub', 'var')
@@ -16,8 +20,6 @@ if ~exist('tbl_sub', 'var')
 end
 
 %% Find relevant files for each injection
-dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
-
 % Do by mouse to save some of the processing
 [mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
 for i_mouse = 1:max(hash_mouseid)
@@ -33,7 +35,7 @@ for i_mouse = 1:max(hash_mouseid)
     % Get datetimes for each file
     tokens = regexpi(filename_server_avi, '^([A-Za-z\d]{1,5})_(\d{8})-(\d{6})_Cam(\d{1,3})', 'tokens');
     if isempty(tokens)
-        fprintf('No video files found!!!\n');
+        fprintf('No video files found for ID %s!!!\n', mouseid{i_mouse});
         continue;
     end
     tokens = vertcat(tokens{:});
