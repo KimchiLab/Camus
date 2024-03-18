@@ -12,7 +12,7 @@ import re  # Regular Expressions
 import pandas as pd  # To load csv files using pandas
 import cv2  # OpenCV
 from pygrabber.dshow_graph import FilterGraph  # To get Windows DevicePath info for each camera
-from camus_util import camus_error, check_platform, input_number, camus_capture_settings # Utility file for camus
+from camus_util import camus_error, camus_message_quit, check_platform, input_number, camus_capture_settings # Utility file for camus
 
 check_platform()
 
@@ -59,6 +59,9 @@ else:
 
 # Initialize webcam & check settings
 # for idx_cam, temp_path in enumerate(format_device_paths):
+print(f'\nInstructions to assign numbers to cameras:')
+print(f'Press C to change assigned #, Q to quit')
+print(f'Press N or + to go to next camera, P or - to go to previous camera\n')
 idx_cam = 0
 while idx_cam < len(format_device_paths):
     temp_path = format_device_paths[idx_cam]
@@ -66,7 +69,7 @@ while idx_cam < len(format_device_paths):
     # Check if camera already in camus_info, if so present assigned camera num
     temp_match = df['DevicePath'] == temp_path.upper()
     if sum(temp_match):
-        assigned_cam_num = int(df.loc[temp_match, 'CameraNum'])
+        assigned_cam_num = df.loc[temp_match, 'CameraNum'].values[0].astype(int)
         temp_name = df.loc[temp_match, 'DeviceName'].values[0]
     else:
         assigned_cam_num = -1
@@ -77,7 +80,7 @@ while idx_cam < len(format_device_paths):
     cap_set, CAP_CODEC = camus_capture_settings(device_names[idx_cam])
 
     # Camera Setup
-    print(f'({idx_cam+1}/{len(format_device_paths)}) Opening Assigned# = {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
+    print(f'(Temp {idx_cam+1}/{len(format_device_paths)}) Opening Assigned# = {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
     cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
     if not cap.isOpened():
         print(f'*** Could not open Assigned {assigned_cam_num}, temp/OpenCV camera index {idx_cam}, device path {temp_path} ***')  # Ensure capture index device has been opened
@@ -121,7 +124,8 @@ while idx_cam < len(format_device_paths):
         # Quick wait/check for input
         temp_char = cv2.waitKey(1) & 0xFF
         if (temp_char) == ord('q') or (temp_char) == ord('Q'):  # Quit script
-            camus_error('Quitting per user request\n')
+            print()
+            camus_message_quit('Quitting per user request...')
         if (temp_char) == ord('p') or (temp_char) == ord('P') or (temp_char) == ord('-'):  # Previous camera
             idx_cam -= 1
             if idx_cam < 0:

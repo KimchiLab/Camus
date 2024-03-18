@@ -74,6 +74,16 @@ def camus_error(msg: str) -> None:
     sys.exit()
 
 
+def camus_message_quit(msg: str) -> None:
+    """ Utility function to print message and exit """
+    # CONSTANTS
+    TIME_DELAY_EXIT_SEC = 5
+    print('!!! ' + msg)
+    print(f'Quitting in {TIME_DELAY_EXIT_SEC} seconds...')
+    time.sleep(TIME_DELAY_EXIT_SEC)
+    sys.exit()
+
+
 # Check platform/OS
 def check_platform() -> bool:
     """ Check if the current platform is Windows, since many camus functions currently depend on this """
