@@ -1,4 +1,4 @@
-%% Got to script/code folder (vs temporarily add to path)
+%% Go to script/code folder (vs temporarily add to path)
 path_script = matlab.desktop.editor.getActiveFilename;
 dir_script = fileparts(path_script);
 cd(dir_script);
@@ -7,9 +7,9 @@ cd(dir_script);
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 dir_summary = fullfile(dir_server_parent, 'Summary');
 
-% file_load = dir(fullfile(dir_summary, 'DbCamusInjPreprocessVel-*.mat'));
-% filename_load = file_load(end).name; % Last preprocessed data
 filename_load = 'DbCamusInjPreprocessVel-20240206-182419.mat'; % First Light sessions
+% file_load = dir(fullfile(dir_summary, 'DbCamusInjPreprocessFeatures-*.mat'));
+% filename_load = file_load(end).name; % Last preprocessed data
 
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, dir_summary);
