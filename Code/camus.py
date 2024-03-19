@@ -23,6 +23,7 @@ parser = argparse.ArgumentParser(description = "Camus command line interface")
 parser.add_argument("-s", "--subject", help="Subject Name/ID", action="store", default="")
 parser.add_argument("-c", "--camera", help="Camera Index", action="store", default=-1, type=int)
 parser.add_argument("-d", "--duration_min", type=float, action="store", default=DEFAULT_DURATION_MIN, help = "Duration of each recording file in minutes")
+parser.add_argument("-n", "--number_first_camera", type=int, action="store", default=0, help = "Number of camera corresponding to first position, in case indexing is spread across computers")
 parser.add_argument("-f", "--frame_skip_show", type=int, action="store", default=1, help = "nth Frame number to show, 1=all frames, 30=every 30th frame, etc") # 10 vs 1 saves 1-2% CPU on personal desktop
 parser.add_argument("-i", "--frame_initial_show", type=int, action="store", default=1800, help = "number of frame to show Initially, duration will depend on frame rate, e.g. 1800=60sec*30fps") # 10 vs 1 saves 1-2% CPU on personal desktop
 args = parser.parse_args() # Read arguments from command line
@@ -45,7 +46,7 @@ if not os.path.exists(save_path):  # Make sure path exists
     os.mkdir(save_path)
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
-idx_cam, num_cam_target, device_name = get_camera_index(args.camera)
+idx_cam, num_cam_target, device_name, num_first_valid_camera = get_camera_index(args.camera)
 if idx_cam < 0:
     camus_error('No valid camera chosen, check active valid camera and info file')
 
@@ -108,13 +109,21 @@ user32.SetProcessDPIAware()
 [screen_width, screen_height] = [user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)]  # For windows multi-monitor setups: width, height
 screen_width = floor(screen_width / 10) * 10 # Round screen_width down to nearest 10, due to windows adding a line to screens at times
 cv2.namedWindow(window_name)  # Create named window
-window_x = (VID_WIDTH * num_cam_target + 1) % screen_width
-window_y = (VID_HEIGHT * (num_cam_target // (screen_width // VID_WIDTH)) % screen_height) + 1
+if args.number_first_camera:
+    number_camera_first_position = args.number_first_camera
+else:
+    # number_camera_first_position = 0
+    number_camera_first_position = num_first_valid_camera
+temp_cam_pos = num_cam_target - number_camera_first_position
+if temp_cam_pos < 0:
+    print(f'Negative camera position for camera {num_cam_target}, first camera should be {number_camera_first_position}, setting at 0')
+    temp_cam_pos = 0
+window_x = (VID_WIDTH * temp_cam_pos + 1) % screen_width
+window_y = (VID_HEIGHT * (temp_cam_pos // (screen_width // VID_WIDTH)) % screen_height) + 1
 cv2.moveWindow(window_name, window_x, window_y)
 # print("Screen: ", screen_width, screen_height)
 # print(" Video: ", VID_WIDTH, VID_HEIGHT)
 # print("Window: ", window_x, window_y)
-
 
 
 # Setup window and Start counters (frames & time)

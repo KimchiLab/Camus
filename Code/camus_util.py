@@ -17,7 +17,7 @@ import ctypes
 from math import floor
 
 
-def camus_capture_settings(device_name: str) -> tuple[dict, str]:
+def camus_capture_settings(device_name: str) -> tuple:
     """ Set camera capture settings for different cameras """
     # Folloiwng settings need to be formatted differently
     CAP_CODEC: str = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last in parent function after all other settings. Does not support 1280x720 full field of view?! Really should but likely crops funny https://www.webcamerausb.com/elp-infrared-usb-camera-support-ir-cut-free-driver-30fps-1080p-cctv-camera-board-with-24pcs-ir-led-p-317.html https://www.elpcctv.com/2mp-cmos-ov2710-sensor-free-driver-night-vision-ir-usb-camera-module-full-hd-1080p-p-383.html
@@ -95,11 +95,12 @@ def check_platform() -> bool:
     return flag_platform
 
 
-def get_camera_index(num_cam_target: int = -1) -> tuple[int, int, str]:
+def get_camera_index(num_cam_target: int = -1) -> tuple:
     """ Try to identify a specific windows camera to get OpencCV index, which may not be stable """
     idx_return = -1  # Default error return value
     device_name = "No camera"  # Default error return value
-
+    num_first_valid_camera = 0  # Default error return value
+    
     # first find what cameras are currently connected to/registered with Windows
     # Get camera info using Windows DSHOW API from pygrabber
     graph = FilterGraph()
@@ -108,7 +109,7 @@ def get_camera_index(num_cam_target: int = -1) -> tuple[int, int, str]:
         device_paths = graph.get_input_device_paths() # Get DevicePath for each device, unique even if same Friendly names
     except ValueError:
         print('ERROR: No available cameras at the moment on this computer!\n')
-        return idx_return, num_cam_target, device_name
+        return idx_return, num_cam_target, device_name, num_first_valid_camera
     format_device_paths = format_windows_device_paths(device_paths)
 
     # Check if there is a saved CamusInfo.csv which details Camera and Device Path Info
@@ -163,6 +164,7 @@ def get_camera_index(num_cam_target: int = -1) -> tuple[int, int, str]:
     # Choose camera from list
     df_row_default = df.where((df.Status == "Found") | (df.Status == "Plugged in, Not in file")).first_valid_index()
     assigned_num_default = int(df.loc[df_row_default, "CameraNum"])
+    num_first_valid_camera = assigned_num_default
     # Keep track of intended user numbers vs cv2 indexes
     if num_cam_target < 0:
         num_cam_target = input(f"Enter the desired assigned camera number (default={assigned_num_default}): ") or assigned_num_default
@@ -171,7 +173,7 @@ def get_camera_index(num_cam_target: int = -1) -> tuple[int, int, str]:
             num_cam_target = int(num_cam_target)
         except ValueError:
             print(f'ERROR: "{num_cam_target}" could not be converted to integer camera index')
-            return idx_return, num_cam_target, device_name
+            return idx_return, num_cam_target, device_name, num_first_valid_camera
     # Make sure camera selected from info file is currently registered
     if isinstance(num_cam_target, int) and (sum(df['CameraNum'] == num_cam_target) > 0):
         df_row_target = df.where(df.CameraNum == num_cam_target).first_valid_index()
@@ -180,14 +182,14 @@ def get_camera_index(num_cam_target: int = -1) -> tuple[int, int, str]:
         device_name = df.DeviceName[df_row_target]
     else:
         print(f'Camera index {num_cam_target} not valid')
-        return idx_return, num_cam_target, device_name
+        return idx_return, num_cam_target, device_name, num_first_valid_camera
 
     if idx_return >= 0:
         print(f'Target camera {num_cam_target} found at current python index {idx_return} ({df.loc[df_row_target,"Notes"]}: {df.loc[df_row_target, "DevicePath"]})')
     else:
         print(f'Target camera {num_cam_target} not found ({df.loc[df_row_target, "Notes"]}: {df.loc[df_row_target, "DevicePath"]})')
 
-    return idx_return, num_cam_target, device_name
+    return idx_return, num_cam_target, device_name, num_first_valid_camera
 
 
 def format_windows_device_paths(device_paths: list) -> list:
@@ -213,7 +215,7 @@ def input_number() -> int:
     num = int(txt)
     return num
 
-def camus_window_pos(assigned_cam_num: int, VID_WIDTH: int, VID_HEIGHT: int) -> tuple[int, int]:
+def camus_window_pos(assigned_cam_num: int, VID_WIDTH: int, VID_HEIGHT: int) -> tuple:
     """ Set window position for each camus/camera """
     user32 = ctypes.windll.user32
     user32.SetProcessDPIAware()
