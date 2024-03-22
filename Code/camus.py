@@ -57,7 +57,7 @@ cap_set, CAP_CODEC = camus_util.camus_capture_settings(device_name)
 
 # Initialize webcam & check settings
 print("Opening camera...")
-cap = camus_util.camus_initialize_camera(idx_cam, cap_set, CAP_CODEC)
+cap = camus_util.camus_initialize_camera(idx_cam, cap_set, CAP_CODEC, num_cam_target)
 
 # Setup dummy vars
 file_vid = ''
@@ -143,7 +143,7 @@ while True:
                     idx_cam, temp_num_cam_target, temp_device_name, temp_num_first_valid_camera, temp_target_device_path = camus_util.get_camera_index(num_cam_target, target_device_path)
                     if idx_cam >= 0:
                         # Initialize camera
-                        cap = camus_util.camus_initialize_camera(idx_cam, cap_set, CAP_CODEC)
+                        cap = camus_util.camus_initialize_camera(idx_cam, cap_set, CAP_CODEC, num_cam_target)
                         break
                     elif i_try > max_retry:
                         camus_util.camus_error(f'Could not reconnect to camera after {i_try} attempts, quitting...')

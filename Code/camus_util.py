@@ -248,7 +248,7 @@ def camus_close_file(file_vid, file_csv, num_frame_in_file, idx_file) -> tuple:
     idx_file += 1
     return file_vid, file_csv, num_frame_in_file, idx_file
 
-def camus_initialize_camera(idx_cam, cap_set, CAP_CODEC) -> tuple:
+def camus_initialize_camera(idx_cam, cap_set, CAP_CODEC, num_cam_target) -> tuple:
     cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
     if not cap.isOpened():
         camus_error(f'Could not open camera number {num_cam_target}, index {idx_cam}, intended camera number {num_cam_target}')  # Ensure capture index device has been opened
