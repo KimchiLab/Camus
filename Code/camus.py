@@ -9,13 +9,14 @@ Make sure you are in the correct working directory
 import time
 from datetime import datetime
 import os.path  # To navigate paths within the OS
-import cv2  # OpenCV
-from camus_util import get_camera_index, camus_error, check_platform, camus_capture_settings  # Utility file for camus
+import cv2
 import ctypes
 import argparse
 from math import floor
+import numpy as np
+import camus_util
  
-check_platform()
+camus_util.check_platform()
 
 # Options via command line interface
 DEFAULT_DURATION_MIN = 60  # Files need to be <2GB. 2hr=120min was approximately 1.5GB, but files a bit slow for processing, so switched to 1hr=60min 2024/01/01
@@ -46,36 +47,21 @@ if not os.path.exists(save_path):  # Make sure path exists
     os.mkdir(save_path)
 
 # Choose appropriately indexed camera: not straightforward using cv2 and Windows
-idx_cam, num_cam_target, device_name, num_first_valid_camera = get_camera_index(args.camera)
+idx_cam, num_cam_target, device_name, num_first_valid_camera, target_device_path = camus_util.get_camera_index(args.camera)
 if idx_cam < 0:
-    camus_error('No valid camera chosen, check active valid camera and info file')
+    camus_util.camus_error('No valid camera chosen, check active valid camera and info file')
 
 # Camera/Capture settings:
 # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
-cap_set, CAP_CODEC = camus_capture_settings(device_name)
+cap_set, CAP_CODEC = camus_util.camus_capture_settings(device_name)
 
 # Initialize webcam & check settings
 print("Opening camera...")
-cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
-if not cap.isOpened():
-    camus_error(f'Could not open camera number {num_cam_target}, index {idx_cam}, intended camera number {num_cam_target}')  # Ensure capture index device has been opened
-for prop in cap_set:
-    temp_prop = 'CAP_PROP_' + prop.upper()
-    ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
-    if not ret:
-        print(f'Could not adjust camera/capture setting for {prop}')
-ret = cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*CAP_CODEC))
-if not ret:
-    print("Could not adjust camera/capture setting for codec")
+cap = camus_util.camus_initialize_camera(idx_cam, cap_set, CAP_CODEC)
 
-# Check camera settings applied as expected
-for prop in cap_set:
-    temp_prop = 'CAP_PROP_' + prop.upper()
-    if cap_set[prop] != cap.get(getattr(cv2, temp_prop)):
-        print(f'FYI: {prop}: Target= {cap_set[prop]:.1f}, Set= {cap.get(getattr(cv2, temp_prop)):.1f}')
-if cv2.VideoWriter_fourcc(*CAP_CODEC) != cap.get(cv2.CAP_PROP_FOURCC):
-    print(f'FYI: codec: Target= {cv2.VideoWriter_fourcc(*CAP_CODEC):.1f}, Set= {cap.get(cv2.CAP_PROP_FOURCC)}')
-
+# Setup dummy vars
+file_vid = ''
+file_csv = ''
 
 # Video settings for saving, not set by camera settings
 VID_COLOR = False  # True=Color, False=black&white/monochrome/graySCALE, filesize only about 5-10% smaller?
@@ -94,13 +80,6 @@ VID_EXT = 'avi'
 # fourcc = cv2.VideoWriter_fourcc(*'H264')  # Same output as x264 & avc1
 # VID_EXT = 'mp4'
 fourcc = cv2.VideoWriter_fourcc(*VID_CODEC)  # Same output as x264 & avc1
-
-
-# Setup dummy vars
-file_vid = ''
-file_csv = ''
-
-
 # Screen settings: move window
 window_name = f"{filename_prefix}_Cam{num_cam_target:02d}"
 user32 = ctypes.windll.user32
@@ -131,6 +110,7 @@ print("Starting recording...")
 flag_show_img = True
 # flag_write_file = True
 idx_file = 0
+num_error = 0
 num_frame_in_file = [0]  # keep as list
 MAX_FRAME_IN_FILE = args.duration_min * 60 * cap_set['fps']  # min * sec * fps
 num_frame_skip_show = args.frame_skip_show
@@ -140,22 +120,46 @@ ts_start = time.perf_counter()
 font = cv2.FONT_HERSHEY_SIMPLEX
 org = (20, 20)
 fontScale = 0.5
+max_error = 100
+max_retry = 100
 
 # LOOP runs if capturing has been initialized.
 while True:
     # reads frames from a camera, ret checks return at each frame
     ret, frame = cap.read()
-    if ret:
+    if ret: # Surprisingly this is still evaluating as True when the camera has been disconnected? but only coming in ~1/sec
+        if 0 == np.sum(frame):
+            num_error += 1
+            print(f'No frame data received: Error # {num_error}, closing file...')
+            file_vid, file_csv, num_frame_in_file, idx_file = camus_util.camus_close_file(file_vid, file_csv, num_frame_in_file, idx_file)
+            # Reconnect to camera
+            if num_error <= max_error:
+                print('Trying to reconnect to camera...')
+                cap.release()  # Release webcam
+                i_try = 0
+                while True:
+                    # Need to reidentify idx_cam to see if back/present: translate from num_cam_target -> idx_cam
+                    print(f'Reconnection attempt {i_try} of {max_retry}...')
+                    idx_cam, temp_num_cam_target, temp_device_name, temp_num_first_valid_camera, temp_target_device_path = camus_util.get_camera_index(num_cam_target, target_device_path)
+                    if idx_cam >= 0:
+                        # Initialize camera
+                        cap = camus_util.camus_initialize_camera(idx_cam, cap_set, CAP_CODEC)
+                        break
+                    elif i_try > max_retry:
+                        camus_util.camus_error(f'Could not reconnect to camera after {i_try} attempts, quitting...')
+                    else:
+                        time.sleep(1)
+                    i_try += 1
+            else:
+                print(f'Too many invalid frame errors ({num_error}), quitting...')
+                break
+    
         # Get/note time of new frame
         str_datetime = datetime.now().strftime("%Y%m%d-%H%M%S.%f")
 
         # Before saving: check if need to close last file
         if num_frame_in_file[idx_file] >= MAX_FRAME_IN_FILE:
-            # Close/release prior output/files
-            file_vid.release()  # Video output
-            file_csv.close()  # Close csv file
-            num_frame_in_file.append(0)  # reset file/frame counter
-            idx_file += 1
+            file_vid, file_csv, num_frame_in_file, idx_file = camus_util.camus_close_file(file_vid, file_csv, num_frame_in_file, idx_file)
 
         # If empty file: setup new files: has the "odometer" rolled over and/or (re-)started at 0?
         if num_frame_in_file[idx_file] == 0:
@@ -232,8 +236,7 @@ print(f'duration (sec): {dur}')
 print(f'fps actual: {sum(num_frame_in_file) / dur}')
 
 # When completely done, close files/windows/release webcam/files
-file_vid.release()  # Video output
-file_csv.close()  # Close csv file
+file_vid, file_csv, num_frame_in_file, idx_file = camus_util.camus_close_file(file_vid, file_csv, num_frame_in_file, idx_file)
 cap.release()  # Release webcam
 cv2.destroyWindow(window_name)
 cv2.destroyAllWindows()  # De-allocate any associated memory usage
