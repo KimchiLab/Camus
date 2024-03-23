@@ -15,6 +15,7 @@ from pygrabber.dshow_graph import FilterGraph # To get Windows DevicePath info f
 from cv2 import waitKey
 import ctypes
 from math import floor
+import cv2  # OpenCV
 
 
 def camus_capture_settings(device_name: str) -> tuple:
@@ -95,12 +96,13 @@ def check_platform() -> bool:
     return flag_platform
 
 
-def get_camera_index(num_cam_target: int = -1) -> tuple:
+def get_camera_index(num_cam_target: int = -1, target_device_path = None) -> tuple:
     """ Try to identify a specific windows camera to get OpencCV index, which may not be stable """
     idx_return = -1  # Default error return value
     device_name = "No camera"  # Default error return value
     num_first_valid_camera = 0  # Default error return value
-    
+    device_path = ""   # Default error return value
+
     # first find what cameras are currently connected to/registered with Windows
     # Get camera info using Windows DSHOW API from pygrabber
     graph = FilterGraph()
@@ -109,14 +111,14 @@ def get_camera_index(num_cam_target: int = -1) -> tuple:
         device_paths = graph.get_input_device_paths() # Get DevicePath for each device, unique even if same Friendly names
     except ValueError:
         print('ERROR: No available cameras at the moment on this computer!\n')
-        return idx_return, num_cam_target, device_name, num_first_valid_camera
+        return idx_return, num_cam_target, device_name, num_first_valid_camera, device_path
     format_device_paths = format_windows_device_paths(device_paths)
 
     # Check if there is a saved CamusInfo.csv which details Camera and Device Path Info
     file_info = r'CamusInfo.csv'
     flag_file_info_found = os.path.isfile(file_info)
     if flag_file_info_found:
-        print(f'Camera Selection: Camus info file {file_info} found')
+        # print(f'Camera Selection: Camus info file {file_info} found')
         df = pd.read_csv(file_info)
         # ### !!!
         # ### Make sure there are no duplicate camera numbers?
@@ -149,8 +151,19 @@ def get_camera_index(num_cam_target: int = -1) -> tuple:
                               , 'IndexCV2': i
                               , 'Status': 'Plugged in, Not in file'}
 
+    # If a target device path was passed in, try to use it to select the camera
+    if target_device_path is not None:
+        temp_match = df['DevicePath'] == target_device_path.lower()
+        if sum(temp_match) > 0:
+            idx_return = df.loc[temp_match, "IndexCV2"].item()
+            num_cam_target = df.loc[temp_match, "CameraNum"]
+            device_name = df.loc[temp_match, "DeviceName"]
+            device_path = target_device_path
+            num_first_valid_camera = 0 # ### Edit to actually include correct information? Currently only used when information already had been determined
+        return idx_return, num_cam_target, device_name, num_first_valid_camera, device_path
+        
     print('Choose from possible cameras: +Available, -Not available')
-    for (count, device_path) in enumerate(df['DevicePath']):
+    for (count, temp_device_path) in enumerate(df['DevicePath']):
         if df["Status"][count] == 'Not found':
             str_found = '-'
         else:
@@ -159,7 +172,7 @@ def get_camera_index(num_cam_target: int = -1) -> tuple:
               f' Camera # {df["CameraNum"][count]:2d} = '
               f'{df["Status"][count]}: '
               f'{df["DeviceName"][count]} '
-              f'(Path= {device_path}) ')
+              f'(Path= {temp_device_path}) ')
 
     # Choose camera from list
     df_row_default = df.where((df.Status == "Found") | (df.Status == "Plugged in, Not in file")).first_valid_index()
@@ -173,23 +186,24 @@ def get_camera_index(num_cam_target: int = -1) -> tuple:
             num_cam_target = int(num_cam_target)
         except ValueError:
             print(f'ERROR: "{num_cam_target}" could not be converted to integer camera index')
-            return idx_return, num_cam_target, device_name, num_first_valid_camera
+            return idx_return, num_cam_target, device_name, num_first_valid_camera, device_path
     # Make sure camera selected from info file is currently registered
     if isinstance(num_cam_target, int) and (sum(df['CameraNum'] == num_cam_target) > 0):
         df_row_target = df.where(df.CameraNum == num_cam_target).first_valid_index()
         print(f'Trying camera number = {num_cam_target}, {df.loc[df_row_target, "Notes"]}: {df.loc[df_row_target, "DevicePath"]}')
         idx_return = df.IndexCV2[df_row_target].item()
         device_name = df.DeviceName[df_row_target]
+        device_path = df.loc[df_row_target, "DevicePath"]
     else:
         print(f'Camera index {num_cam_target} not valid')
-        return idx_return, num_cam_target, device_name, num_first_valid_camera
+        return idx_return, num_cam_target, device_name, num_first_valid_camera, device_path
 
     if idx_return >= 0:
         print(f'Target camera {num_cam_target} found at current python index {idx_return} ({df.loc[df_row_target,"Notes"]}: {df.loc[df_row_target, "DevicePath"]})')
     else:
         print(f'Target camera {num_cam_target} not found ({df.loc[df_row_target, "Notes"]}: {df.loc[df_row_target, "DevicePath"]})')
 
-    return idx_return, num_cam_target, device_name, num_first_valid_camera
+    return idx_return, num_cam_target, device_name, num_first_valid_camera, device_path
 
 
 def format_windows_device_paths(device_paths: list) -> list:
@@ -226,3 +240,34 @@ def camus_window_pos(assigned_cam_num: int, VID_WIDTH: int, VID_HEIGHT: int) -> 
     window_y = (VID_HEIGHT * (assigned_cam_num // (screen_width // VID_WIDTH)) % screen_height) + 1
     return window_x, window_y
 
+def camus_close_file(file_vid, file_csv, num_frame_in_file, idx_file) -> tuple:
+    # Close/release prior output/files
+    file_vid.release()  # Video output
+    file_csv.close()  # Close csv file
+    num_frame_in_file.append(0)  # reset file/frame counter
+    idx_file += 1
+    return file_vid, file_csv, num_frame_in_file, idx_file
+
+def camus_initialize_camera(idx_cam, cap_set, CAP_CODEC) -> tuple:
+    cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
+    if not cap.isOpened():
+        camus_error(f'Could not open camera number {num_cam_target}, index {idx_cam}, intended camera number {num_cam_target}')  # Ensure capture index device has been opened
+    for prop in cap_set:
+        temp_prop = 'CAP_PROP_' + prop.upper()
+        ret = cap.set(getattr(cv2, temp_prop), cap_set[prop])
+        if not ret:
+            print(f'Could not adjust camera/capture setting for {prop}')
+    ret = cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*CAP_CODEC))
+    if not ret:
+        print("Could not adjust camera/capture setting for codec")
+
+    # Check camera settings applied as expected
+    for prop in cap_set:
+        temp_prop = 'CAP_PROP_' + prop.upper()
+        if cap_set[prop] != cap.get(getattr(cv2, temp_prop)):
+            print(f'FYI: {prop}: Target= {cap_set[prop]:.1f}, Set= {cap.get(getattr(cv2, temp_prop)):.1f}')
+    if cv2.VideoWriter_fourcc(*CAP_CODEC) != cap.get(cv2.CAP_PROP_FOURCC):
+        print(f'FYI: codec: Target= {cv2.VideoWriter_fourcc(*CAP_CODEC):.1f}, Set= {cap.get(cv2.CAP_PROP_FOURCC)}')
+
+    return cap
+    
