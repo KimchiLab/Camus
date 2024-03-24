@@ -9,8 +9,10 @@ Make sure you are in the correct working directory
 import time
 from datetime import datetime
 import os.path  # To navigate paths within the OS
+from os import system
 import cv2
 import ctypes
+from ctypes import wintypes
 import argparse
 from math import floor
 import numpy as np
@@ -27,9 +29,11 @@ parser.add_argument("-d", "--duration_min", type=float, action="store", default=
 parser.add_argument("-n", "--number_first_camera", type=int, action="store", default=0, help = "Number of camera corresponding to first position, in case indexing is spread across computers")
 parser.add_argument("-f", "--frame_skip_show", type=int, action="store", default=1, help = "nth Frame number to show, 1=all frames, 30=every 30th frame, etc") # 10 vs 1 saves 1-2% CPU on personal desktop
 parser.add_argument("-i", "--frame_initial_show", type=int, action="store", default=1800, help = "number of frame to show Initially, duration will depend on frame rate, e.g. 1800=60sec*30fps") # 10 vs 1 saves 1-2% CPU on personal desktop
+parser.add_argument("-l", "--led_type", action="store", default="Spinel", help = "Type of LED Panel, to adjust prestored brightness settings")
 args = parser.parse_args() # Read arguments from command line
 
 # Set Filename/Participant name
+print(args.subject)
 if args.subject:
     filename_prefix = args.subject
 else:
@@ -53,7 +57,10 @@ if idx_cam < 0:
 
 # Camera/Capture settings:
 # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
-cap_set, CAP_CODEC = camus_util.camus_capture_settings(device_name)
+if args.led_type:
+    led_type = args.led_type
+    led_type = led_type.replace('\"', '')
+cap_set, CAP_CODEC = camus_util.camus_capture_settings(device_name, led_type)
 
 # Initialize webcam & check settings
 print("Opening camera...")
@@ -80,8 +87,23 @@ VID_EXT = 'avi'
 # fourcc = cv2.VideoWriter_fourcc(*'H264')  # Same output as x264 & avc1
 # VID_EXT = 'mp4'
 fourcc = cv2.VideoWriter_fourcc(*VID_CODEC)  # Same output as x264 & avc1
-# Screen settings: move window
+
+# Screen settings: move windows
 window_name = f"{filename_prefix}_Cam{num_cam_target:02d}"
+# Rename and minimize the command console window
+system("title " + window_name + " Console") # Rename command prompt window name
+user32 = ctypes.WinDLL('user32')
+user32.GetForegroundWindow.argtypes = ()
+user32.GetForegroundWindow.restype = wintypes.HWND
+user32.ShowWindow.argtypes = wintypes.HWND, wintypes.BOOL
+user32.ShowWindow.restype = wintypes.BOOL
+hWnd = user32.GetForegroundWindow()
+SW_SHOWNORMAL = 1
+SW_MINIMIZE = 6
+SW_RESTORE = 9
+user32.ShowWindow(hWnd, SW_MINIMIZE)
+
+# Create and reposition the video window
 user32 = ctypes.windll.user32
 user32.SetProcessDPIAware()
 # [screen_width, screen_height] = [user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)]  # Single monitor setups
@@ -103,6 +125,7 @@ cv2.moveWindow(window_name, window_x, window_y)
 # print("Screen: ", screen_width, screen_height)
 # print(" Video: ", VID_WIDTH, VID_HEIGHT)
 # print("Window: ", window_x, window_y)
+
 
 
 # Setup window and Start counters (frames & time)
@@ -230,6 +253,7 @@ while True:
 
 # At end: Display number of frames collected & fps
 ts_end = time.perf_counter()
+user32.ShowWindow(hWnd, SW_RESTORE)
 dur = ts_end - ts_start
 print(f'num total frames: {sum(num_frame_in_file)}')
 print(f'duration (sec): {dur}')

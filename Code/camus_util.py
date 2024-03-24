@@ -18,7 +18,7 @@ from math import floor
 import cv2  # OpenCV
 
 
-def camus_capture_settings(device_name: str) -> tuple:
+def camus_capture_settings(device_name: str, led_type: str) -> tuple:
     """ Set camera capture settings for different cameras """
     # Folloiwng settings need to be formatted differently
     CAP_CODEC: str = "MJPG" # Codec for camera capture, not saving. Need MJPEG for faster frame rates than YUY2. Needs to be set last in parent function after all other settings. Does not support 1280x720 full field of view?! Really should but likely crops funny https://www.webcamerausb.com/elp-infrared-usb-camera-support-ir-cut-free-driver-30fps-1080p-cctv-camera-board-with-24pcs-ir-led-p-317.html https://www.elpcctv.com/2mp-cmos-ov2710-sensor-free-driver-night-vision-ir-usb-camera-module-full-hd-1080p-p-383.html
@@ -29,18 +29,28 @@ def camus_capture_settings(device_name: str) -> tuple:
             "frame_height": 1080,
             "fps": 30.0,  # Frames per second: Should be a float. Setting to 30.0 requires MJPG rather than YUY2, and yield ~19.97 fps
             "sharpness": 2.0,  # Min 0.0, Max 6.0, default 2.0
-            # Settings to change for brightness adjustments
-            "exposure": -8.0,  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
-            "brightness": 20.0,  # Min -64.0, Max 64.0, default 0.0
-            "contrast": 32.0,  # Min 0.0, Max 64.0, default 32.0
             "gamma": 100.0,  # Range 72.0 to 500.0, Default 100.0
-            "gain": 0.0,  # Range 0.0 to 100.0; Default 0.0
             "backlight": 1.0,  # Range 0.0 to 2.0; Default 1.0
+            "contrast": 32.0,  # Min 0.0, Max 64.0, default 32.0
+            "gain": 0.0,  # Range 0.0 to 100.0; Default 0.0
             # Not needed or supported:
             # "saturation": 32.0,  # Min 0.0, Max 64.0, default 60.0 # Doesn't do much for monochrome images
             # "hue": 0.0, # ??? Min -64.0, Max 64.0, default 0.0 # Doesn't do much for monochrome images
             # cap_white_balance =  # Default CAP_PROP_WHITE_BALANCE_BLUE_U 4600.0, but not same
         }
+        # Settings to change for brightness adjustments
+        if led_type == "Spinel":
+            # Spinel LEDs 120 degrees x 2
+            cap_set.update({"exposure": -8.0})  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
+            cap_set.update({"brightness": 12.0})  # Range -64.0 to 64.0; Default 0.0
+        elif led_type == "ELP":
+            # ELP LEDs 120 degrees x 2
+            cap_set.update({"exposure": -7.0})  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
+            cap_set.update({"brightness": 48.0})  # Range -64.0 to 64.0; Default 0.0
+        else: 
+            print(f"LED type {led_type} not recognized, using default settings")
+            cap_set.update({"exposure": -6.0})  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
+            cap_set.update({"brightness": 0.0})  # Range -64.0 to 64.0; Default 0.0
     elif device_name == "HD Pro Webcam C920":  # Desktop Webcam
         cap_set = {
             "frame_width": 1920,
