@@ -32,3 +32,8 @@ for i_sub = 1:numel(dir_sub)
     fprintf('(%3d/%3d) %s: %4d/%4d\n', i_sub, numel(dir_sub), dir_sub(i_sub).name, tbl_sub.NumCsv(i_sub), tbl_sub.NumAvi(i_sub));
 %     t_sub = t_sub.UpdateStep;
 end
+
+
+%% Files done vs remaining
+sum(tbl_sub.NumCsv) / sum(tbl_sub.NumAvi)
+
