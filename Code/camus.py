@@ -33,9 +33,9 @@ parser.add_argument("-l", "--led_type", action="store", default="Spinel", help =
 args = parser.parse_args() # Read arguments from command line
 
 # Set Filename/Participant name
-print(args.subject)
 if args.subject:
     filename_prefix = args.subject
+    filename_prefix = filename_prefix.replace('\"', '')
 else:
     FILENAME_DEFAULT = "Test"
     filename_prefix = input(f'Enter the filename prefix, typically the participant ID (default={FILENAME_DEFAULT})\nif recording more than one, put dashes between each, e.g. 01-02-04: ') or FILENAME_DEFAULT
@@ -90,18 +90,19 @@ fourcc = cv2.VideoWriter_fourcc(*VID_CODEC)  # Same output as x264 & avc1
 
 # Screen settings: move windows
 window_name = f"{filename_prefix}_Cam{num_cam_target:02d}"
+console_name = window_name + " Console"
 # Rename and minimize the command console window
-system("title " + window_name + " Console") # Rename command prompt window name
+system("title " + console_name) # Rename command prompt window name
+time.sleep(0.1) # Give rename time to work
+# Find console window by title, otherwise the active/foreground window may change before selection
 user32 = ctypes.WinDLL('user32')
-user32.GetForegroundWindow.argtypes = ()
-user32.GetForegroundWindow.restype = wintypes.HWND
-user32.ShowWindow.argtypes = wintypes.HWND, wintypes.BOOL
-user32.ShowWindow.restype = wintypes.BOOL
-hWnd = user32.GetForegroundWindow()
+handle_console = user32.FindWindowW(None, console_name)
+print(handle_console)
+print(type(handle_console))
 SW_SHOWNORMAL = 1
 SW_MINIMIZE = 6
 SW_RESTORE = 9
-user32.ShowWindow(hWnd, SW_MINIMIZE)
+user32.ShowWindow(handle_console, SW_MINIMIZE)
 
 # Create and reposition the video window
 user32 = ctypes.windll.user32
@@ -253,7 +254,7 @@ while True:
 
 # At end: Display number of frames collected & fps
 ts_end = time.perf_counter()
-user32.ShowWindow(hWnd, SW_RESTORE)
+user32.ShowWindow(handle_console, SW_RESTORE)
 dur = ts_end - ts_start
 print(f'num total frames: {sum(num_frame_in_file)}')
 print(f'duration (sec): {dur}')
