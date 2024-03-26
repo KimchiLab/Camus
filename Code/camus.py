@@ -97,8 +97,6 @@ time.sleep(0.1) # Give rename time to work
 # Find console window by title, otherwise the active/foreground window may change before selection
 user32 = ctypes.WinDLL('user32')
 handle_console = user32.FindWindowW(None, console_name)
-print(handle_console)
-print(type(handle_console))
 SW_SHOWNORMAL = 1
 SW_MINIMIZE = 6
 SW_RESTORE = 9
@@ -111,6 +109,7 @@ user32.SetProcessDPIAware()
 [screen_width, screen_height] = [user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)]  # For windows multi-monitor setups: width, height
 screen_width = floor(screen_width / 10) * 10 # Round screen_width down to nearest 10, due to windows adding a line to screens at times
 cv2.namedWindow(window_name)  # Create named window
+time.sleep(0.1) # Give window creation time to work
 if args.number_first_camera:
     number_camera_first_position = args.number_first_camera
 else:
@@ -126,7 +125,6 @@ cv2.moveWindow(window_name, window_x, window_y)
 # print("Screen: ", screen_width, screen_height)
 # print(" Video: ", VID_WIDTH, VID_HEIGHT)
 # print("Window: ", window_x, window_y)
-
 
 
 # Setup window and Start counters (frames & time)
