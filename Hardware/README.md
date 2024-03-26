@@ -7,7 +7,7 @@ Before starting make sure you use all parts that are already printed before repr
 Place any extra parts in the yellow bin outside 13-310 labeled “camera parts”
 
 ## 3D Printed Parts
-1. <Image_of_CameraHolder/Cap src="https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/cap%20and%20camera%20holder%20-%20Copy.jpeg" width="100" height="100">
+1. <img src="https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/cap%20and%20camera%20holder%20-%20Copy.jpeg" width="100" height="100">
 1. CameraHolder & Cap: ![Image of CameraHolder/Cap](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/cap%20and%20camera%20holder%20-%20Copy.jpeg)
 1. 2 Photosensor round covers for LED panels (1 for each panel): **Must be printed in black PLA for light shielding** 
 1. 4 LED rectangular covers for LED panels (2 for  each panel):  **Must be printed in black PLA for light shielding** ![Image of 2 round ps cover](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/the%20blockers.jpeg)
