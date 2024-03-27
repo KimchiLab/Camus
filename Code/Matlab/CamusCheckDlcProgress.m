@@ -19,21 +19,51 @@ for i_sub = 1:numel(dir_sub)
     tbl_sub.FileAvi{i_sub} = {file_avi.name}';
     tbl_sub.ByteAvi{i_sub} = vertcat(file_avi.bytes);
     mask_dlc = false(numel(file_avi), 1);
+    avi_num_frame = nan(numel(file_avi), 1);
+    dlc_num_frame = nan(numel(file_avi), 1);
+    t_file = TimeCounter(numel(file_avi), 1, 'File');
     for i_file = 1:numel(file_avi)
         % Check csv for each file
         [~, filename] = fileparts(file_avi(i_file).name);
         file_dlc = dir(fullfile(dir_server_parent, dir_sub(i_sub).name, [filename 'DLC_*.csv']));
         mask_dlc(i_file) = numel(file_dlc) > 0;
+
+        % %% Check frames in each avi file: VERY SLOW!!!
+        % obj = VideoReader(fullfile(file_avi(i_file).folder, file_avi(i_file).name));
+        % avi_num_frame(i_file) = obj.NumFrames;
+        % clear obj;
+
+        %% Check frames in DLC: SLOW!!! ~24sec
+        if numel(file_dlc) > 0
+            filename_dlc = fullfile(file_dlc(end).folder, file_dlc(end).name);
+            % https://www.mathworks.com/matlabcentral/answers/81137-pre-determining-the-number-of-lines-in-a-text-file
+            fid = fopen(filename_dlc, 'rt');
+            chunksize = 1e6; % read chuncks of 1MB at a time
+            numRows = 0;
+            while ~feof(fid)
+               ch = fread(fid, chunksize, '*uchar');
+               if isempty(ch)
+                   break
+               end
+               numRows = numRows + sum(ch == sprintf('\n'));
+            end
+            fclose(fid);
+        end
+        dlc_num_frame(i_file) = numRows - 3;
+
+        t_file = t_file.UpdateStep;
     end
+
 %     num_csv{i_sub} = sum(mask_dlc);
+    tbl_sub.AviNumFrame{i_sub} = avi_num_frame;
+    tbl_sub.DlcNumFrame{i_sub} = dlc_num_frame;
     tbl_sub.MaskDlc{i_sub} = mask_dlc;
     tbl_sub.NumCsv(i_sub) = sum(mask_dlc);
     tbl_sub.SumByte(i_sub) = sum(tbl_sub.ByteAvi{i_sub});
     fprintf('(%3d/%3d) %s: %4d/%4d\n', i_sub, numel(dir_sub), dir_sub(i_sub).name, tbl_sub.NumCsv(i_sub), tbl_sub.NumAvi(i_sub));
-%     t_sub = t_sub.UpdateStep;
+    t_sub = t_sub.UpdateStep;
 end
 
 
 %% Files done vs remaining
 sum(tbl_sub.NumCsv) / sum(tbl_sub.NumAvi)
-
