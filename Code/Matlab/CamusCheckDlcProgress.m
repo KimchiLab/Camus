@@ -48,8 +48,8 @@ for i_sub = 1:numel(dir_sub)
                numRows = numRows + sum(ch == sprintf('\n'));
             end
             fclose(fid);
+            dlc_num_frame(i_file) = numRows - 3;
         end
-        dlc_num_frame(i_file) = numRows - 3;
 
         t_file = t_file.UpdateStep;
     end
@@ -67,3 +67,14 @@ end
 
 %% Files done vs remaining
 sum(tbl_sub.NumCsv) / sum(tbl_sub.NumAvi)
+
+
+%% Look at frame number discrepancies
+for i_row = 1:size(tbl_sub, 1)
+    avi_num_frame = tbl_sub.AviNumFrame{i_row};
+    dlc_num_frame = tbl_sub.DlcNumFrame{i_row};
+    idx_mismatch = find(avi_num_frame ~= dlc_num_frame);
+    for i_mismatch = 1:numel(idx_mismatch)
+        fprintf('Avi=%d, Dlc=%d\n', avi_num_frame(idx_mismatch(i_mismatch)), dlc_num_frame(idx_mismatch(i_mismatch)));
+    end
+end
