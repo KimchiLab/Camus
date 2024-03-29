@@ -7,7 +7,8 @@ cd(dir_script);
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 dir_summary = fullfile(dir_server_parent, 'Summary');
 
-filename_load = 'DbCamusInjPreprocessVel-20240206-182419.mat'; % First Light sessions
+% filename_load = 'DbCamusInjPreprocessVel-20240206-182419.mat'; % First Light sessions
+filename_load = 'DbCamusInjPreprocessFeatures-20240329-101956.mat'; % Single WT Dark session for Puneet Opal prelim data
 % file_load = dir(fullfile(dir_summary, 'DbCamusInjPreprocessFeatures-*.mat'));
 % filename_load = file_load(end).name; % Last preprocessed data
 
@@ -17,7 +18,7 @@ load(fullfile(dir_summary, filename_load));
 fprintf('Done %.1f sec\n', toc);
 
 %% Restrict table to valid data: remove empty/invalid rows
-mask_valid = cellfun(@numel, tbl_sub.file_inj) > 0;
+mask_valid = cellfun(@numel, tbl_sub.dts_edges) > 0;
 tbl_sub = tbl_sub(mask_valid, :);
 
 %% Prep/reformat data
@@ -32,12 +33,14 @@ dur_bin_new = minutes(10); % To rebin
 dts_edges = tbl_sub.dts_edges;
 dts_edges = vertcat(dts_edges{:});
 dts_edges.Format = 'h:mm a';
-mean_dts_edges = mean(dts_edges, 'omitnan');
+mean_dts_edges = mean(dts_edges, 1, 'omitnan');
 mean_dts_edges = mean_dts_edges - mean_dts_edges(1);
 mean_dts_edges = mean_dts_edges + mean(timeofday(dts_edges(:, 1)), 'omitnan');
 
 % Extract data into matrix form
-temp_data = tbl_sub.velocity_binned;
+% temp_data = tbl_sub.velocity_binned;
+% temp_data = tbl_sub.food_binned;
+temp_data = tbl_sub.rear_binned;
 temp_data = [temp_data{:}]';
 
 % Convert to new edges

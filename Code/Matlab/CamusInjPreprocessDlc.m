@@ -8,13 +8,18 @@ name_substance = {'None'};
 % name_substance = {'Sal', 'Scop'};
 
 name_mouse = {}; % For all mice leave empty
-% name_mouse = {'3488'};
+% name_mouse = {'K0137'};
+
+name_sex = {}; % For all mice leave empty
+
+% name_genotype = {}; % For all mice leave empty
+name_genotype = {'WT'};
 
 % Time for analysis in units of hours surrounding injections
 hour_pre = -0.5;
-hour_post = 1;
+% hour_post = 1;
 % hour_post = 24;
-% hour_post = 72; 
+hour_post = 72; 
 
 
 %% Go to script/code folder (vs temporarily add to path)
@@ -24,7 +29,7 @@ cd(dir_script);
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 
 %% Based on above parameters, identify injections and video files
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
 tbl_sub = sortrows(tbl_sub, {'MouseID', 'Substance'});
 
 %% Load Camus frame timestamp info from csv

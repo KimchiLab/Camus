@@ -1,5 +1,5 @@
 % Returns a table of all injections (tbl_inj) and the subset that match the requested conditions (tbl_sub)
-function [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse)
+function [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse, name_sex, name_genotype)
 
 %% Default values
 if ~exist('name_substance', 'var')
@@ -11,7 +11,8 @@ end
 
 %% Load injection data
 dir_colony = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects';  % Only backups of the colony file live here
-file_colony = 'MouseColony.xlsx';
+% file_colony = 'MouseColony.xlsx';
+file_colony = 'CamusInjections.xlsx';
 opts = detectImportOptions(fullfile(dir_colony, file_colony), 'Sheet', 'Injections');
 opts = setvartype(opts, "MouseID", "char");
 opts = setvartype(opts, "DateInj", "datetime");
@@ -34,5 +35,11 @@ if exist('name_substance', 'var') && numel(name_substance)
 end
 if exist('name_mouse', 'var') && numel(name_mouse)
     mask_include = mask_include & startsWith(tbl_inj.MouseID, name_mouse, 'IgnoreCase', true);
+end
+if exist('name_sex', 'var') && numel(name_sex)
+    mask_include = mask_include & startsWith(tbl_inj.Sex, name_sex, 'IgnoreCase', true);
+end
+if exist('name_genotype', 'var') && numel(name_genotype)
+    mask_include = mask_include & startsWith(tbl_inj.Genotype, name_genotype, 'IgnoreCase', true);
 end
 tbl_sub = tbl_inj(mask_include, :);

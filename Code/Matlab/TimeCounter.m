@@ -4,7 +4,8 @@ classdef TimeCounter
         num_steps = 1
         mod_step = 1
         str_text = ''
-        dur_min_report = seconds(10);
+%         dur_min_report = seconds(10);
+        dur_min_report = minutes(1);
         time_start
         time_elapsed
         time_last_update

@@ -1,14 +1,14 @@
 %% Set Parameters for which Sessions to Analyze
-name_lightdark = {'Dark', 'Light'};
-% name_lightdark = {'Dark'};
+% name_lightdark = {'Dark', 'Light'};
+name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
-name_substance = {'Sal', 'Scop', 'LPS', 'None'};
-% name_substance = {'None'};
+% name_substance = {'Sal', 'Scop', 'LPS', 'None'};
+name_substance = {'None'};
 % name_substance = {'Sal', 'Scop'};
 
-name_mouse = {}; % For all mice leave empty
-% name_mouse = {'3488'};
+% name_mouse = {}; % For all mice leave empty
+name_mouse = {'K0137'};
 
 % Time for analysis in units of hours surrounding injections
 hour_pre = -0.5;
@@ -38,7 +38,7 @@ for i_row = 1:size(tbl_sub, 1)
     file_dlc = sprintf('CamusDlcMerge-%s-%s-%s.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'));
     fullfile_dlc = fullfile(dir_summary, file_dlc);
     if exist(fullfile_dlc, 'file')
-        load(fullfile_dlc, 'tbl_dlc');
+        load(fullfile_dlc, 'tbl_dlc', 'tbl_file');
     else
         continue;
     end
@@ -59,15 +59,8 @@ for i_row = 1:size(tbl_sub, 1)
 
     % Find mouse "center", just average all valid points and carry forward or interpolate when all NaN
     p_thresh = 0.9;
-    str_mouse_center = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck', 'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
-    idx_mouse_center = find(startsWith(tbl_dlc.Properties.VariableNames, str_mouse_center, 'IgnoreCase', true));
-    temp_mouse_center = tbl_dlc{:, idx_mouse_center};
-    temp_mouse_center = reshape(temp_mouse_center, size(temp_mouse_center, 1), 3, numel(idx_mouse_center)/3);
-    mask_invalid = temp_mouse_center(:, 3, :) < p_thresh;
-    mask_invalid = repmat(mask_invalid, [1 3 1]);
-    temp_mouse_center(mask_invalid) = NaN;
-    MouseCenter_x = mean(squeeze(temp_mouse_center(:, 1, :)), 2, 'omitnan');
-    MouseCenter_y = mean(squeeze(temp_mouse_center(:, 2, :)), 2, 'omitnan');
+    str_part = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck', 'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
+    [MouseCenter_x, MouseCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
 
     % % Plot mouse position using dots
     % clf;
@@ -93,19 +86,21 @@ for i_row = 1:size(tbl_sub, 1)
     % colorbar;
 
     % Movement/velocity
+    dts_frame = tbl_file.dts_frame{1}(:); % There should only be 1 row in this table
     distance = (diff(MouseCenter_x).^2 + diff(MouseCenter_y).^2) .^ 0.5;  % in units of pixels
-    velocity = distance ./ seconds(diff(tbl_sub.dts_frame{i_row}));  % in units of pixels / sec
+    velocity = distance ./ seconds(diff(dts_frame));  % in units of pixels / sec;
+    % velocity = distance ./ seconds(diff(tbl_sub.dts_frame{i_row}));  % in units of pixels / sec
 
     % % Plot velocity over time
-    % plot(tbl_sub.dts_frame{i_row}(2:end), velocity);
+    % plot(dts_frame(2:end), velocity);
     % axis tight;
     % % Plot dark gray underneath where night
     % hours_lightsoff = [9 21];
-    % mask_lightsoff = [0; hours_lightsoff(1) <= hour(tbl_sub.dts_frame{i_row}(:)) & hour(tbl_sub.dts_frame{i_row}(:)) < hours_lightsoff(2)];
-    % dt_on = tbl_sub.dts_frame{i_row}(diff(mask_lightsoff) == 1);
-    % dt_off = tbl_sub.dts_frame{i_row}(diff(mask_lightsoff) == -1);
+    % mask_lightsoff = [0; hours_lightsoff(1) <= hour(dts_frame) & hour(dts_frame) < hours_lightsoff(2)];
+    % dt_on = dts_frame(diff(mask_lightsoff) == 1);
+    % dt_off = dts_frame(diff(mask_lightsoff) == -1);
     % if numel(dt_off) < numel(dt_on)
-    %     dt_off(end+1) = tbl_sub.dts_frame{i_row}(end);
+    %     dt_off(end+1) = dts_frame(end);
     % end
     % % datenum_on = datenum(dt_on);
     % % datenum_off = datenum(dt_off);
@@ -122,65 +117,63 @@ for i_row = 1:size(tbl_sub, 1)
     % Find Hopper
     p_thresh = 0.9;
     str_part = {'FoodHopperN', 'FoodHopperS'};
-    idx_part = find(startsWith(tbl_dlc.Properties.VariableNames, str_part, 'IgnoreCase', true));
-    temp_part = tbl_dlc{:, idx_part};
-    temp_part = reshape(temp_part, size(temp_part, 1), 3, numel(idx_part)/3);
-    mask_invalid = temp_part(:, 3, :) < p_thresh;
-    mask_invalid = repmat(mask_invalid, [1 3 1]);
-    temp_part(mask_invalid) = NaN;
-    temp_x = mean(squeeze(temp_part(:, 1, :)), 2, 'omitnan');
-    temp_y = mean(squeeze(temp_part(:, 2, :)), 2, 'omitnan');
-    FoodHopper_x = temp_x;
-    FoodHopper_y = temp_y;
-    
+    [FoodHopper_x, FoodHopper_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    str_part = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck'};
+    [MouseHead_x, MouseHead_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
     str_part = {'Nosetip'};
-    idx_part = find(startsWith(tbl_dlc.Properties.VariableNames, str_part, 'IgnoreCase', true));
-    temp_part = tbl_dlc{:, idx_part};
-    temp_part = reshape(temp_part, size(temp_part, 1), 3, numel(idx_part)/3);
-    mask_invalid = temp_part(:, 3, :) < p_thresh;
-    mask_invalid = repmat(mask_invalid, [1 3 1]);
-    temp_part(mask_invalid) = NaN;
-    temp_x = mean(squeeze(temp_part(:, 1, :)), 2, 'omitnan');
-    temp_y = mean(squeeze(temp_part(:, 2, :)), 2, 'omitnan');
-    Nosetip_x = temp_x;
-    Nosetip_y = temp_y;
-    
-    % Shrink Hopper coordinates to 1 point over all time
-    FoodHopper_x = mean([FoodHopperN_x, FoodHopperS_x]);
-    FoodHopper_y = mean([FoodHopperN_y, FoodHopperS_y]);
+    [Nosetip_x, Nosetip_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
     % Calculate feeding based on distance
     dist_head_hopper = ( (MouseHead_x - FoodHopper_x) .^ 2 + (MouseHead_y - FoodHopper_y) .^ 2) .^ 0.5;
     dist_nosetip_hopper_x = Nosetip_x - FoodHopper_x;
-    mask_feeding = dist_head_hopper < 65 & dist_nosetip_hopper_x < 10;
-
-
-
-
+    mask_food = dist_head_hopper < 65 & dist_nosetip_hopper_x < 10;
 
     % Calculate distance of mouse to: water spout
 
     % Nesting: When is nest made?
     % Nesting: is the mouse on/in the nest?
     % Nesting: is the mouse building the nest?
-
-
     
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge
     % Or head in frame but lower body not: standing up in center
+    str_part = {'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
+    [MouseBody_x, MouseBody_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    str_part = {'Nosetip', 'EyeR', 'EyeL', 'EarinsideR', 'EarinsideL', 'EaroutsideR', 'EaroutsideL'};
+    [MouseFace_x, MouseFacey_y, num_valid_face_parts] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    mask_face = num_valid_face_parts >= numel(str_part) - 1;
+    % Mask Rear
+    mask_rear = (isnan(MouseHead_x) & ~isnan(MouseBody_x)) | ...
+                (~isnan(MouseHead_x) & isnan(MouseBody_x)) | ...
+                mask_face;
 
     % Convert to binned values (histogram) over time
     dur_bin = minutes(1);
     dur_edges = hours(0):dur_bin:hours(hour_post);
     tbl_sub.dts_edges{i_row} = tbl_sub.dts_inj(i_row) + dur_edges;
-    loc = discretize(tbl_sub.dts_frame{i_row}(2:end), tbl_sub.dts_edges{i_row});
+    loc = discretize(dts_frame(2:end), tbl_sub.dts_edges{i_row});
     if numel(unique(loc(~isnan(loc)))) < numel(tbl_sub.dts_edges{i_row})-1
         missing_bins = setdiff(1:numel(tbl_sub.dts_edges{i_row})-1, unique(loc(~isnan(loc))));
         temp_add = numel(missing_bins);
         loc(end + (1:temp_add)) = missing_bins;
         velocity(end + (1:temp_add)) = NaN; 
+        mask_rear(end + (1:temp_add)) = NaN; 
+        mask_food(end + (1:temp_add)) = NaN; 
+    end
+    if numel(mask_food) == numel(loc) + 1
+        mask_food = mask_food(2:end);
+    end
+    if numel(mask_rear) == numel(loc) + 1
+        mask_rear = mask_rear(2:end);
     end
     tbl_sub.velocity_binned{i_row} = splitapply(@nanmean, velocity, findgroups(loc));
+    tbl_sub.rear_binned{i_row} = splitapply(@nanmean, mask_rear, findgroups(loc));
+    tbl_sub.food_binned{i_row} = splitapply(@nanmean, mask_food, findgroups(loc));
+
+    % % Plot binned data
+    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.velocity_binned{i_row})
+    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.rear_binned{i_row})
+    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.food_binned{i_row})
+    % axis tight;
 
     % Update timer
     t_row = t_row.UpdateStep;
