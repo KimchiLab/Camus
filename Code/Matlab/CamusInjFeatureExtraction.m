@@ -4,13 +4,15 @@ name_lightdark = {'Dark', 'Light'};
 % name_lightdark = {'Light'};
 
 name_substance = {'Sal', 'Scop', 'LPS', 'None'};
+% name_substance = {'None'};
 % name_substance = {'Sal', 'Scop'};
 
 name_mouse = {}; % For all mice leave empty
-% name_mouse = {'3450', '3454'};
+% name_mouse = {'3488'};
 
 % Time for analysis in units of hours surrounding injections
 hour_pre = -0.5;
+% hour_post = 1; 
 % hour_post = 24;
 hour_post = 72; 
 
@@ -123,6 +125,10 @@ for i_row = 1:size(tbl_sub, 1)
     % Nesting: When is nest made?
     % Nesting: is the mouse on/in the nest?
     % Nesting: is the mouse building the nest?
+
+    % Rearing: When is mouse rearing: 
+    % Head out of frame but lower body still in frame, esp at edge
+    % Or head in frame but lower body not: standing up in center
 
     % Convert to binned values (histogram) over time
     dur_bin = minutes(1);

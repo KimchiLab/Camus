@@ -1,9 +1,10 @@
 %% Set Parameters for which Sessions to Analyze
-name_lightdark = {'Dark', 'Light'};
-% name_lightdark = {'Dark'};
+% name_lightdark = {'Dark', 'Light'};
+name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
-name_substance = {'Sal', 'Scop', 'LPS', 'None'};
+% name_substance = {'Sal', 'Scop', 'LPS', 'None'};
+name_substance = {'None'};
 % name_substance = {'Sal', 'Scop'};
 
 name_mouse = {}; % For all mice leave empty
@@ -11,8 +12,9 @@ name_mouse = {}; % For all mice leave empty
 
 % Time for analysis in units of hours surrounding injections
 hour_pre = -0.5;
+hour_post = 1;
 % hour_post = 24;
-hour_post = 72; 
+% hour_post = 72; 
 
 
 %% Go to script/code folder (vs temporarily add to path)
