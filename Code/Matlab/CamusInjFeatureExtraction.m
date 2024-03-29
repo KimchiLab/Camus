@@ -119,6 +119,43 @@ for i_row = 1:size(tbl_sub, 1)
 
     % Calculate distance of mouse (center? or nose and/or eyes?) to: hopper
     % Threshold is the mouse <x # of pixels from hopper
+    % Find Hopper
+    p_thresh = 0.9;
+    str_part = {'FoodHopperN', 'FoodHopperS'};
+    idx_part = find(startsWith(tbl_dlc.Properties.VariableNames, str_part, 'IgnoreCase', true));
+    temp_part = tbl_dlc{:, idx_part};
+    temp_part = reshape(temp_part, size(temp_part, 1), 3, numel(idx_part)/3);
+    mask_invalid = temp_part(:, 3, :) < p_thresh;
+    mask_invalid = repmat(mask_invalid, [1 3 1]);
+    temp_part(mask_invalid) = NaN;
+    temp_x = mean(squeeze(temp_part(:, 1, :)), 2, 'omitnan');
+    temp_y = mean(squeeze(temp_part(:, 2, :)), 2, 'omitnan');
+    FoodHopper_x = temp_x;
+    FoodHopper_y = temp_y;
+    
+    str_part = {'Nosetip'};
+    idx_part = find(startsWith(tbl_dlc.Properties.VariableNames, str_part, 'IgnoreCase', true));
+    temp_part = tbl_dlc{:, idx_part};
+    temp_part = reshape(temp_part, size(temp_part, 1), 3, numel(idx_part)/3);
+    mask_invalid = temp_part(:, 3, :) < p_thresh;
+    mask_invalid = repmat(mask_invalid, [1 3 1]);
+    temp_part(mask_invalid) = NaN;
+    temp_x = mean(squeeze(temp_part(:, 1, :)), 2, 'omitnan');
+    temp_y = mean(squeeze(temp_part(:, 2, :)), 2, 'omitnan');
+    Nosetip_x = temp_x;
+    Nosetip_y = temp_y;
+    
+    % Shrink Hopper coordinates to 1 point over all time
+    FoodHopper_x = mean([FoodHopperN_x, FoodHopperS_x]);
+    FoodHopper_y = mean([FoodHopperN_y, FoodHopperS_y]);
+    % Calculate feeding based on distance
+    dist_head_hopper = ( (MouseHead_x - FoodHopper_x) .^ 2 + (MouseHead_y - FoodHopper_y) .^ 2) .^ 0.5;
+    dist_nosetip_hopper_x = Nosetip_x - FoodHopper_x;
+    mask_feeding = dist_head_hopper < 65 & dist_nosetip_hopper_x < 10;
+
+
+
+
 
     % Calculate distance of mouse to: water spout
 
@@ -126,6 +163,8 @@ for i_row = 1:size(tbl_sub, 1)
     % Nesting: is the mouse on/in the nest?
     % Nesting: is the mouse building the nest?
 
+
+    
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge
     % Or head in frame but lower body not: standing up in center
