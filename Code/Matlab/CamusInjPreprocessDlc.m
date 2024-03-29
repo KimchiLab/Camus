@@ -1,10 +1,12 @@
 %% Set Parameters for which Sessions to Analyze
+name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark', 'Light'};
-name_lightdark = {'Dark'};
+% name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
+name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
-name_substance = {'None'};
+% name_substance = {'None'};
 % name_substance = {'Sal', 'Scop'};
 
 name_mouse = {}; % For all mice leave empty
@@ -12,11 +14,11 @@ name_mouse = {}; % For all mice leave empty
 
 name_sex = {}; % For all mice leave empty
 
-% name_genotype = {}; % For all mice leave empty
-name_genotype = {'WT'};
+name_genotype = {}; % For all mice leave empty
+% name_genotype = {'WT'};
 
-% Time for analysis in units of hours surrounding injections
-hour_pre = -0.5;
+% Time for analysis in units of hours surrounding injections, currently assuming integers below
+hour_pre = -1;
 % hour_post = 1;
 % hour_post = 24;
 hour_post = 72; 
@@ -30,16 +32,20 @@ dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Ki
 
 %% Based on above parameters, identify injections and video files
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
-tbl_sub = sortrows(tbl_sub, {'MouseID', 'Substance'});
 
-%% Load Camus frame timestamp info from csv
-tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre, dir_server_parent);
+%% Load Camus frame timestamp info from csv files
+tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_post, hour_pre, dir_server_parent);
 tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub); % This can probably be done within the code below?
 
 %% Load DLC data for each row/injection
 % This code just merges DLC data without calculating any features
 t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
+    % Check if file already processed/saved?
+    str_substance = tbl_sub.Substance{i_row};
+    str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
+    file_save = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_pre, hour_post);
+
     dir_server_sub = fullfile(dir_server_parent, tbl_sub.MouseID{i_row});
     cell_file_avi = tbl_sub.file_inj{i_row};
     num_file_avi = numel(cell_file_avi);
@@ -93,15 +99,12 @@ for i_row = 1:size(tbl_sub, 1)
         end
         t_file = t_file.UpdateStep;
     end
-    % tbl_dlc = vertcat(cell_table{:}); % Out of memory with 64GB at file 36/92. Max would be 128 on current analysis machine: 4 x DDR DIMM sockets supporting up to 128 GB (32 GB single DIMM capacity) of system memory 
-    % Need to save individual sessions locally, process one by one elsewhere
-    tbl_dlc = vertcat(cell_table{:});
+    
+    % Save individual sessions, process one by one to extract features in next function
+    tbl_dlc = vertcat(cell_table{:}); % Out of memory with 64GB when doing multiple sessions simultaneously (>=36). Max would be 128 on current analysis machine: 4 x DDR DIMM sockets supporting up to 128 GB (32 GB single DIMM capacity) of system memory 
     clear cell_table;
     if numel(tbl_dlc)
-        str_substance = tbl_sub.Substance{i_row};
-        str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-        % str_substance(str_substance == '_') = '-';
-        file_save = sprintf('CamusDlcMerge-%s-%s-%s.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'));
+        file_save = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_pre, hour_post);
         dir_save = fullfile(dir_server_parent, 'Summary');
         fprintf('Saving as %s in %s...\n', file_save, dir_save);
         tbl_file = tbl_sub(i_row, :);

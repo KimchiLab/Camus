@@ -43,3 +43,6 @@ if exist('name_genotype', 'var') && numel(name_genotype)
     mask_include = mask_include & startsWith(tbl_inj.Genotype, name_genotype, 'IgnoreCase', true);
 end
 tbl_sub = tbl_inj(mask_include, :);
+
+%% Sort rows
+tbl_sub = sortrows(tbl_sub, {'MouseID', 'Substance', 'DateInj'});

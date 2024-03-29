@@ -1,4 +1,4 @@
-function [tbl_sub] = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre, dir_server_parent)
+function [tbl_sub] = CamusIdentifyVideoFiles(tbl_sub, hour_post, hour_pre, dir_server_parent)
 
 if ~exist('hour_post', 'var')
     hour_post = 72;

@@ -8,7 +8,8 @@ dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Ki
 dir_summary = fullfile(dir_server_parent, 'Summary');
 
 % filename_load = 'DbCamusInjPreprocessVel-20240206-182419.mat'; % First Light sessions
-filename_load = 'DbCamusInjPreprocessFeatures-20240329-101956.mat'; % Single WT Dark session for Puneet Opal prelim data
+% filename_load = 'DbCamusInjPreprocessFeatures-20240329-123630.mat'; % WT Dark sessions for Puneet Opal prelim data: First 24 hours
+filename_load = 'DbCamusInjPreprocessFeatures-20240329-142545.mat'; % WT Dark sessions for Puneet Opal prelim data: First 72 hours
 % file_load = dir(fullfile(dir_summary, 'DbCamusInjPreprocessFeatures-*.mat'));
 % filename_load = file_load(end).name; % Last preprocessed data
 
@@ -25,6 +26,7 @@ tbl_sub = tbl_sub(mask_valid, :);
 % Reformat bins if needed
 % dur_bin_new = minutes(1); % To rebin
 dur_bin_new = minutes(10); % To rebin
+% dur_bin_new = minutes(30); % To rebin
 % dur_bin_new = hours(1); % To rebin
 % dur_bin_new = hours(2); % To rebin
 % dur_bin_new = hours(3); % To rebin
@@ -38,9 +40,10 @@ mean_dts_edges = mean_dts_edges - mean_dts_edges(1);
 mean_dts_edges = mean_dts_edges + mean(timeofday(dts_edges(:, 1)), 'omitnan');
 
 % Extract data into matrix form
-temp_data = tbl_sub.velocity_binned;
-% temp_data = tbl_sub.food_binned;
-% temp_data = tbl_sub.rear_binned;
+% name_data = 'Velocity';
+% name_data = 'Rear';
+name_data = 'Food';
+temp_data = tbl_sub.(sprintf('%s_binned', lower(name_data)));
 temp_data = [temp_data{:}]';
 
 % Convert to new edges
@@ -76,13 +79,16 @@ end
 % Define basic plot settings
 plotset = struct();
 plotset.flag_legend = true;
-plotset.label_y_peth = 'Velocity (pixels/sec)';
-plotset.x_lim = [hours(0) hours(72)];
+% plotset.label_y_peth = 'Velocity (pixels/sec)';
+plotset.label_y_peth = sprintf('%s (au)', name_data);
+plotset.x_lim = [hours(0) hours(hour_post)];
 
 % Define plotting groups: The plots will be split by the various values in this field
-plotset.groups = tbl_sub.Substance;
+plotset.groups = '';
+plotset.colors = {ColorPicker('darkblue')};
+% plotset.groups = tbl_sub.Substance;
 % plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
-plotset.colors = {ColorPicker('medgray'); ColorPicker('red')};
+% plotset.colors = {ColorPicker('medgray'); ColorPicker('red')};
 % plotset.groups = tbl_sub.Genotype;
 % plotset.colors = {ColorPicker('red'); ColorPicker('gray')};
 % plotset.groups = tbl_sub.Sex;
@@ -93,6 +99,7 @@ plotset.colors = {ColorPicker('medgray'); ColorPicker('red')};
 % plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('red'); ColorPicker('orange')};
 
 % Define mask of what to plot: Only values meeting the criteria will be plotted,
+plotset.mask_data = [true true true true false false]';
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'LPS');
 % str_mask = 'LPS';
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'Scop');
@@ -112,9 +119,20 @@ plotset.colors = {ColorPicker('medgray'); ColorPicker('red')};
 % plotset.plot_individual = true;
 % plotset.smooth_win = 30;
 
+% plotset.plot_var = false;
+plotset.plot_var = true;
+plotset.font_size = 8;
+plotset.text_raster_fontsize = 8;
+plotset.line_width = 0.5;
+
 %% Plot (grouped) data
 clf;
-[grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
+boundaries = [0.7 0.9 0.75 0.9];
+margins = [0.05 0.05 0.05];
+frac_raster_vert = 0.4;
+[grid_raster, grid_peth] = AxesPeth(1, 1, boundaries, margins, frac_raster_vert);
+[grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset, grid_raster, grid_peth);
+% [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
 
 % Plot Title
 str_title = filename_load;
@@ -163,4 +181,3 @@ ch = grid_peth.Children;
 ch_type = get(ch, 'type');
 [~, idx_sort] = sort(ch_type);
 grid_peth.Children = ch(idx_sort);
-

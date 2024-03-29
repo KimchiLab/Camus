@@ -423,6 +423,7 @@ for i_group = 1:num_groups
         else
             if CheckValidStructField(plotset, 'plot_var') && plotset.plot_var
                 h_temp = PlotMeanErrAxis(grid_peth, temp_data(:, mask_x), color, x_coords(mask_x));
+                set(h_temp, 'LineWidth', plotset.line_width);
             else
                 h_temp = plot(grid_peth, x_coords(mask_x), nanmean(temp_data(:, mask_x), 1));
                 set(h_temp, 'Color', color);

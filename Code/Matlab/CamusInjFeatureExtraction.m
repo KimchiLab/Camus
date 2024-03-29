@@ -1,18 +1,25 @@
 %% Set Parameters for which Sessions to Analyze
+name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark', 'Light'};
-name_lightdark = {'Dark'};
+% name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
+name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
-name_substance = {'None'};
+% name_substance = {'None'};
 % name_substance = {'Sal', 'Scop'};
 
-% name_mouse = {}; % For all mice leave empty
-name_mouse = {'K0137'};
+name_mouse = {}; % For all mice leave empty
+% name_mouse = {'K0137'};
 
-% Time for analysis in units of hours surrounding injections
-hour_pre = -0.5;
-% hour_post = 1; 
+name_sex = {}; % For all mice leave empty
+
+name_genotype = {}; % For all mice leave empty
+% name_genotype = {'WT'};
+
+% Time for analysis in units of hours surrounding injections, currently assuming integers below
+hour_pre = -1;
+% hour_post = 1;
 % hour_post = 24;
 hour_post = 72; 
 
@@ -24,10 +31,9 @@ cd(dir_script);
 dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 
 %% Based on above parameters, identify injections and video files
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
-tbl_sub = sortrows(tbl_sub, {'MouseID', 'Substance'});
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
 
-%% Begin analysis of merged DLC data by session 
+%% Begin analysis of DLC data by merged session 
 % to extract usable features/data, e.g. velocity over frames/time
 t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
@@ -35,10 +41,15 @@ for i_row = 1:size(tbl_sub, 1)
     dir_summary = fullfile(dir_server_parent, 'Summary');
     str_substance = tbl_sub.Substance{i_row};
     str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-    file_dlc = sprintf('CamusDlcMerge-%s-%s-%s.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'));
+    file_dlc = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_pre, hour_post);
+
     fullfile_dlc = fullfile(dir_summary, file_dlc);
     if exist(fullfile_dlc, 'file')
         load(fullfile_dlc, 'tbl_dlc', 'tbl_file');
+        if numel(tbl_file.dts_frame{:}) ~= size(tbl_dlc, 1)
+            fprintf('!!! Mismatch frame timestamps (%d) and frame DLC eval (%d), skipping !!!\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
+            continue;
+        end
     else
         continue;
     end
@@ -115,7 +126,6 @@ for i_row = 1:size(tbl_sub, 1)
     % Calculate distance of mouse (center? or nose and/or eyes?) to: hopper
     % Threshold is the mouse <x # of pixels from hopper
     % Find Hopper
-    p_thresh = 0.9;
     str_part = {'FoodHopperN', 'FoodHopperS'};
     [FoodHopper_x, FoodHopper_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
     str_part = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck'};
@@ -145,6 +155,8 @@ for i_row = 1:size(tbl_sub, 1)
     mask_rear = (isnan(MouseHead_x) & ~isnan(MouseBody_x)) | ...
                 (~isnan(MouseHead_x) & isnan(MouseBody_x)) | ...
                 mask_face;
+
+    % Grooming: When grooming?
 
     % Convert to binned values (histogram) over time
     dur_bin = minutes(1);
@@ -185,7 +197,7 @@ dir_summary = fullfile(dir_server_parent, 'Summary');
 tic;
 fprintf('Saving as %s in %s...\n', file_save, dir_summary);
 save(fullfile(dir_summary, file_save), '-mat', '-v7.3');
-fprintf('Done %.1f sec', toc);
+fprintf('Done %.1f sec\n', toc);
 
 
 % %% Play "Movie" of frames
