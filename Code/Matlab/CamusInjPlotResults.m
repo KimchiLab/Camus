@@ -38,9 +38,9 @@ mean_dts_edges = mean_dts_edges - mean_dts_edges(1);
 mean_dts_edges = mean_dts_edges + mean(timeofday(dts_edges(:, 1)), 'omitnan');
 
 % Extract data into matrix form
-% temp_data = tbl_sub.velocity_binned;
+temp_data = tbl_sub.velocity_binned;
 % temp_data = tbl_sub.food_binned;
-temp_data = tbl_sub.rear_binned;
+% temp_data = tbl_sub.rear_binned;
 temp_data = [temp_data{:}]';
 
 % Convert to new edges
