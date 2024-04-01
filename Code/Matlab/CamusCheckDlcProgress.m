@@ -66,8 +66,7 @@ end
 
 
 %% Files done vs remaining
-sum(tbl_sub.NumCsv) / sum(tbl_sub.NumAvi)
-
+fprintf('%d/%d (%.3f)\n', sum(tbl_sub.NumCsv), sum(tbl_sub.NumAvi), sum(tbl_sub.NumCsv) / sum(tbl_sub.NumAvi));
 
 %% Look at frame number discrepancies
 for i_row = 1:size(tbl_sub, 1)
@@ -75,6 +74,6 @@ for i_row = 1:size(tbl_sub, 1)
     dlc_num_frame = tbl_sub.DlcNumFrame{i_row};
     idx_mismatch = find(avi_num_frame ~= dlc_num_frame);
     for i_mismatch = 1:numel(idx_mismatch)
-        fprintf('Avi=%d, Dlc=%d\n', avi_num_frame(idx_mismatch(i_mismatch)), dlc_num_frame(idx_mismatch(i_mismatch)));
+        % fprintf('Avi=%d, Dlc=%d\n', avi_num_frame(idx_mismatch(i_mismatch)), dlc_num_frame(idx_mismatch(i_mismatch)));
     end
 end
