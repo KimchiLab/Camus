@@ -15,7 +15,7 @@ from pygrabber.dshow_graph import FilterGraph  # To get Windows DevicePath info 
 
 def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
     # Camera/Capture settings:
-    cap_set, CAP_CODEC = camus_capture_settings(device_name)
+    cap_set, CAP_CODEC = camus_capture_settings(device_name, 'Spinel')
     
     # Camera SetupX
     cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
