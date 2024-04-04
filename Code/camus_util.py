@@ -46,7 +46,7 @@ def camus_capture_settings(device_name: str, led_type: str) -> tuple:
         elif led_type == "ELP":
             # ELP LEDs 120 degrees x 2
             cap_set.update({"exposure": -7.0})  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
-            cap_set.update({"brightness": 48.0})  # Range -64.0 to 64.0; Default 0.0
+            cap_set.update({"brightness": 16.0})  # Range -64.0 to 64.0; Default 0.0
         else: 
             print(f"LED type {led_type} not recognized, using default settings")
             cap_set.update({"exposure": -6.0})  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
