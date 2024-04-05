@@ -54,14 +54,25 @@ Place any extra parts in the yellow bin outside 13-310 labeled â€œcamera partsâ€
 
 ## Securing the Camera to the Ceiling
 1. Put the camera holder in the center of the cage.
+![Image of camera in cage](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num%201.png)
+1. Thread the USB cord through the cage top
+![Image of top of cage](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num2.png)
+![Image of top of cage](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num2.2.png)
+![Image of top of cage](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num%203%20(2).png)
+
+1. Thread the USB cord through the mouse escape prevention system grid
+![img of cable through grid](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num4.png)
 1. Take a 2" wide x 4" long strip of duct tape and split it down the middle so you have two 1" pieces.
+
 1. Use the pieces to tape the lateral edge tabs of the wings of the camera holder to the sides of the cage top.
+![img of 1st taping](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num%205.png)
 1. Take two 2" wide x 2" long pieces of duct tape.
 1. Use the pieces to tape the flat/longer wings of the camera holder to the ceiling of the cage top.
-1. Thread the USB cord through the cage top 
-1. Thread the USB cord through the mouse escape prevention system grid
+![img of 2nd taping](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num6.png)
 1. Tape the USB wiring to the outside of the top of the lid so that it lays as flat as possible and the cage can slide in the rack.
 1. Tape the USB wiring to the side of the Cage
+![img of usb thing](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num7.png)
 1. Connect the USB cable to the extension cable
+![img of usb thing](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num%208.png)
 1. Make sure to cover the USB connection very securely and firmly to the side of the cage. **If this can wiggle, the camera will become disconnected and need to be unplugged and plugged back in.**
 1. Plug the extension cable into the computer. Make sure there is enough slack. 
