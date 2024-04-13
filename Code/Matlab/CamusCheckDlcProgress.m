@@ -23,7 +23,7 @@ for i_sub = 1:numel(dir_sub)
     dlc_num_frame = nan(numel(file_avi), 1);
     t_file = TimeCounter(numel(file_avi), 1, 'File');
     for i_file = 1:numel(file_avi)
-        % Check csv for each file
+        % Check for csv file for each avi file
         [~, filename] = fileparts(file_avi(i_file).name);
         file_dlc = dir(fullfile(dir_server_parent, dir_sub(i_sub).name, [filename 'DLC_*.csv']));
         mask_dlc(i_file) = numel(file_dlc) > 0;
@@ -33,23 +33,23 @@ for i_sub = 1:numel(dir_sub)
         % avi_num_frame(i_file) = obj.NumFrames;
         % clear obj;
 
-        %% Check frames in DLC: SLOW!!! ~24sec
-        if numel(file_dlc) > 0
-            filename_dlc = fullfile(file_dlc(end).folder, file_dlc(end).name);
-            % https://www.mathworks.com/matlabcentral/answers/81137-pre-determining-the-number-of-lines-in-a-text-file
-            fid = fopen(filename_dlc, 'rt');
-            chunksize = 1e6; % read chuncks of 1MB at a time
-            numRows = 0;
-            while ~feof(fid)
-               ch = fread(fid, chunksize, '*uchar');
-               if isempty(ch)
-                   break
-               end
-               numRows = numRows + sum(ch == sprintf('\n'));
-            end
-            fclose(fid);
-            dlc_num_frame(i_file) = numRows - 3;
-        end
+        % %% Check frames in DLC: SLOW!!! ~24sec
+        % if numel(file_dlc) > 0
+        %     filename_dlc = fullfile(file_dlc(end).folder, file_dlc(end).name);
+        %     % https://www.mathworks.com/matlabcentral/answers/81137-pre-determining-the-number-of-lines-in-a-text-file
+        %     fid = fopen(filename_dlc, 'rt');
+        %     chunksize = 1e6; % read chuncks of 1MB at a time
+        %     numRows = 0;
+        %     while ~feof(fid)
+        %        ch = fread(fid, chunksize, '*uchar');
+        %        if isempty(ch)
+        %            break
+        %        end
+        %        numRows = numRows + sum(ch == sprintf('\n'));
+        %     end
+        %     fclose(fid);
+        %     dlc_num_frame(i_file) = numRows - 3;
+        % end
 
         t_file = t_file.UpdateStep;
     end
