@@ -99,7 +99,7 @@ plotset.colors = {ColorPicker('darkblue')};
 % plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('red'); ColorPicker('orange')};
 
 % Define mask of what to plot: Only values meeting the criteria will be plotted,
-plotset.mask_data = [true true true true false false]';
+plotset.mask_data = true(size(tbl_sub, 1), 1);
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'LPS');
 % str_mask = 'LPS';
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'Scop');
