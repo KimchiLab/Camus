@@ -37,13 +37,13 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
 
     # Text display settings
     font = cv2.FONT_HERSHEY_SIMPLEX
-    org = (20, 20)
-    fontScale = 0.5
+    org = (10, 40)
+    fontScale = 0.8
     color = (0, 0, 255)  # Blue in BGR
     thickness = 1  # Line thickness in pixels
     
     # Screen settings: move window
-    window_name = f'Camus: Cam {assigned_cam_num}, Index {idx_cam}: {device_name}'
+    window_name = f'Camus: Cam {assigned_cam_num}, Idx {idx_cam}: {device_name}'
     window_x, window_y = camus_window_pos(assigned_cam_num, VID_WIDTH, VID_HEIGHT)
     cv2.namedWindow(window_name)  # Create named window
     cv2.moveWindow(window_name, window_x, window_y)
