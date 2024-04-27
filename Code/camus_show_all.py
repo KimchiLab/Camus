@@ -10,10 +10,10 @@ import re  # Regular Expressions
 import pandas as pd  # To load csv files using pandas
 import cv2  # OpenCV
 from multiprocessing import Process
-from camus_util import camus_error, check_platform, camus_capture_settings, camus_window_pos  # Utility file for camus
+from camus_util import camus_error, check_platform, camus_capture_settings, camus_window_pos, get_all_camera_status  # Utility file for camus
 from pygrabber.dshow_graph import FilterGraph  # To get Windows DevicePath info for each camera: 
 
-def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
+def process_camera(assigned_cam_num, idx_cam, device_name, num_first_valid_camera):
     # Camera/Capture settings:
     cap_set, CAP_CODEC = camus_capture_settings(device_name, 'Spinel')
     
@@ -44,7 +44,7 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
     
     # Screen settings: move window
     window_name = f'Camus: Cam {assigned_cam_num}, Idx {idx_cam}: {device_name}'
-    window_x, window_y = camus_window_pos(assigned_cam_num, VID_WIDTH, VID_HEIGHT)
+    window_x, window_y = camus_window_pos(assigned_cam_num, VID_WIDTH, VID_HEIGHT, num_first_valid_camera)
     cv2.namedWindow(window_name)  # Create named window
     cv2.moveWindow(window_name, window_x, window_y)
     num_frame_in_file = 0
@@ -80,76 +80,27 @@ def process_camera(assigned_cam_num, idx_cam, temp_name, device_name):
 ### MAIN FUNCTION ###
 if __name__ == '__main__':
     check_platform()
+    processes = []
     
     # first find what cameras are currently connected to/registered with Windows
-    # Get camera info using Windows DSHOW API from pygrabber
-    graph = FilterGraph()
-    try:
-        device_names = graph.get_input_devices() # Get device default friendly names, may have more than 1 with same name
-        device_paths = graph.get_input_device_paths() # Get DevicePath for each device, unique even if same Friendly names
-    except ValueError:
-        camus_error('No available cameras at the moment on this computer!\n')
-    
-    
-    # Cycle through each current camera
-    # Strip device paths to unique part for matching with device details
-    format_device_paths = []
-    for temp_path in device_paths:
-        temp_format = re.findall("\\\\\\\\\\?\\\(.*)#{", temp_path)
-        temp_format = temp_format[0]
-        temp_format = temp_format.replace("#", "\\")
-        format_device_paths.append(temp_format) # Diff is lowercase vs uppercase, and # -> \
-    
-    
-    # Load CamusInfo.csv info/details
-    # Check if there is saved Camera and Device Path Info
-    # Otherwise create a blank dataframe
-    file_prefix = 'CamusInfo'
-    file_info = file_prefix + '.csv'
-    flag_file_info_found = os.path.isfile(file_info)
-    if flag_file_info_found:
-        print(f'Camera Selection: Camus info file {file_info} found')
-        df = pd.read_csv(file_info)
-    else:
-        print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
-        df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes'])
-    
-    
-    # Initialize webcam & check settings
-    idx_cam = 0
-    processes = []
-    assigned_cam_num = []
-    for idx_cam, temp_path in enumerate(format_device_paths):
-        # Check if camera already in camus_info, if so present assigned camera num
-        temp_match = df['DevicePath'] == temp_path.upper()
-        if sum(temp_match):
-            temp_num = df.loc[temp_match, 'CameraNum']
-            temp_num = int(temp_num.iloc[0])
-            assigned_cam_num.append(temp_num)
-            temp_name = df.loc[temp_match, 'Notes'].values[0]
+    df = get_all_camera_status()
+    df_row_default = df.where((df.Status == "Found") | (df.Status == "Plugged in, Not in file")).first_valid_index()
+    num_first_valid_camera = int(df.loc[df_row_default, "CameraNum"])
+
+    for idx_cam, temp_path in enumerate(df['DevicePath']):
+        if df["Status"][idx_cam] == 'Not found':
+            str_found = '-'
         else:
-            # assigned_cam_num = -1
-            temp_name = device_names[idx_cam]
-            if len(df) > 0:
-                # int_list = [int(i) for i in df['CameraNum'].tolist()]
-                int_list = list(map(int, df['CameraNum'].tolist()))
-                temp_list = int_list + assigned_cam_num  # In case one but not both lists are empty
-                assigned_cam_num.append(max(temp_list) + 1)
-            else: 
-                if len(assigned_cam_num) > 0:
-                    assigned_cam_num.append(max(assigned_cam_num) + 1)
-                else: 
-                    assigned_cam_num.append(0)
+            str_found = '+'
+            device_name = df['DeviceName'][idx_cam]
+            # Start process for this camera: will not work for multiple cameras on same USB hub: at least on one computer (office desktop) tested so far
+            p = Process(target=process_camera, args=(df['CameraNum'][idx_cam], df['IndexCV2'][idx_cam], df['DeviceName'][idx_cam],  num_first_valid_camera))
+            
+            p.start()
+            processes.append(p)
 
-        device_name = device_names[idx_cam]
-        # Start process for this camera: will not work for multiple cameras on same USB hub: at least on one computer (office desktop) tested so far
-        p = Process(target=process_camera, args=(assigned_cam_num[idx_cam], idx_cam, temp_name, device_name, ))
-        
-        p.start()
-        processes.append(p)
-
-        # Single process: one at a time: will work for multiple cameras on same USB hub
-        # process_camera(assigned_cam_num, idx_cam, temp_name, device_name)
+            # Single process: one at a time: will work for multiple cameras on same USB hub
+            # process_camera(assigned_cam_num, idx_cam, temp_name, device_name)
 
     # Check if any processes have been quit, and if so wait for all processes to end
     done = False

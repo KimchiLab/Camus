@@ -40,10 +40,12 @@ def camus_capture_settings(device_name: str, led_type: str) -> tuple:
         }
         # Settings to change for brightness adjustments
         if led_type == "Spinel":
+            print(f"LED settings set for {led_type}")
             # Spinel LEDs 120 degrees x 2
             cap_set.update({"exposure": -8.0})  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
             cap_set.update({"brightness": 12.0})  # Range -64.0 to 64.0; Default 0.0
         elif led_type == "ELP":
+            print(f"LED settings set for {led_type}")
             # ELP LEDs 120 degrees x 2
             cap_set.update({"exposure": -7.0})  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms
             cap_set.update({"brightness": 16.0})  # Range -64.0 to 64.0; Default 0.0
@@ -112,54 +114,9 @@ def get_camera_index(num_cam_target: int = -1, target_device_path = None) -> tup
     device_name = "No camera"  # Default error return value
     num_first_valid_camera = 0  # Default error return value
     device_path = ""   # Default error return value
-
+    
     # first find what cameras are currently connected to/registered with Windows
-    # Get camera info using Windows DSHOW API from pygrabber
-    graph = FilterGraph()
-    try:
-        device_names = graph.get_input_devices() # Get device default friendly names, may have more than 1 with same name
-        device_paths = graph.get_input_device_paths() # Get DevicePath for each device, unique even if same Friendly names
-    except ValueError:
-        print('ERROR: No available cameras at the moment on this computer!\n')
-        return idx_return, num_cam_target, device_name, num_first_valid_camera, device_path
-    format_device_paths = format_windows_device_paths(device_paths)
-
-    # Check if there is a saved CamusInfo.csv which details Camera and Device Path Info
-    file_info = r'CamusInfo.csv'
-    flag_file_info_found = os.path.isfile(file_info)
-    if flag_file_info_found:
-        # print(f'Camera Selection: Camus info file {file_info} found')
-        df = pd.read_csv(file_info)
-        # ### !!!
-        # ### Make sure there are no duplicate camera numbers?
-        # ### !!!
-    else:
-        # Otherwise create a blank dataframe
-        print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
-        df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes', 'DeviceName'])
-        
-    # Fill in dataframe with dummy active camera info
-    df.insert(df.shape[1], "IndexCV2", -1)
-    df.insert(df.shape[1], "Status", "Not found")
-        
-    # Find CamusInfo device paths among the currently connected camera device paths
-    for i, temp_path in enumerate(format_device_paths):
-        temp_match = df['DevicePath'] == temp_path.upper()
-        if sum(temp_match):
-            df.loc[temp_match,'IndexCV2'] = i
-            df.loc[temp_match,'Status'] = "Found"
-        # If camera are not listed in Camus file, display them too at the end
-        else:
-            if df.shape[0] == 0:
-                temp_num = 0
-            else:
-                temp_num = df["CameraNum"].max()+1
-            df.loc[len(df)] = {'CameraNum': temp_num
-                              , 'DevicePath': temp_path
-                              , 'DeviceName': device_names[i]
-                              , 'Notes': device_names[i]
-                              , 'IndexCV2': i
-                              , 'Status': 'Plugged in, Not in file'}
+    df = get_all_camera_status();
 
     # If a target device path was passed in, try to use it to select the camera
     if target_device_path is not None:
@@ -216,6 +173,60 @@ def get_camera_index(num_cam_target: int = -1, target_device_path = None) -> tup
     return idx_return, num_cam_target, device_name, num_first_valid_camera, device_path
 
 
+def get_all_camera_status():  # No super simple way to provide return DataFrame type info?
+    """ Try to get statuses for all cameras """
+    # Create a blank dataframe
+    df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes', 'DeviceName', 'IndexCV2', 'Status'])
+        
+    # first find what cameras are currently connected to/registered with Windows
+    # Get camera info using Windows DSHOW API from pygrabber
+    graph = FilterGraph()
+    try:
+        device_names = graph.get_input_devices() # Get device default friendly names, may have more than 1 with same name
+        device_paths = graph.get_input_device_paths() # Get DevicePath for each device, unique even if same Friendly names
+    except ValueError:
+        print('ERROR: No available cameras at the moment on this computer!\n')
+        return df
+    format_device_paths = format_windows_device_paths(device_paths)
+
+    # Check if there is a saved CamusInfo.csv which details Camera and Device Path Info
+    file_info = r'CamusInfo.csv'
+    flag_file_info_found = os.path.isfile(file_info)
+    if flag_file_info_found:
+        # print(f'Camera Selection: Camus info file {file_info} found')
+        df = pd.read_csv(file_info)
+        # ### !!!
+        # ### Make sure there are no duplicate camera numbers?
+        # ### !!!
+    else:
+        # Otherwise create a blank dataframe
+        print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
+        
+    # Fill in dataframe with dummy active camera info
+    df.insert(df.shape[1], "IndexCV2", -1)
+    df.insert(df.shape[1], "Status", "Not found")
+        
+    # Find CamusInfo device paths among the currently connected camera device paths
+    for i, temp_path in enumerate(format_device_paths):
+        temp_match = df['DevicePath'] == temp_path.upper()
+        if sum(temp_match):
+            df.loc[temp_match,'IndexCV2'] = i
+            df.loc[temp_match,'Status'] = "Found"
+        # If camera are not listed in Camus file, display them too at the end
+        else:
+            if df.shape[0] == 0:
+                temp_num = 0
+            else:
+                temp_num = df["CameraNum"].max()+1
+            df.loc[len(df)] = {'CameraNum': temp_num
+                              , 'DevicePath': temp_path
+                              , 'DeviceName': device_names[i]
+                              , 'Notes': device_names[i]
+                              , 'IndexCV2': i
+                              , 'Status': 'Plugged in, Not in file'}
+    return df
+
+
 def format_windows_device_paths(device_paths: list) -> list:
     """ Format Windows Device Paths to unique part for matching with device details """
     format_device_paths = []
@@ -239,15 +250,21 @@ def input_number() -> int:
     num = int(txt)
     return num
 
-def camus_window_pos(assigned_cam_num: int, VID_WIDTH: int, VID_HEIGHT: int) -> tuple:
+def camus_window_pos(assigned_cam_num: int, VID_WIDTH: int, VID_HEIGHT: int, num_camera_first_position = 0) -> tuple:
     """ Set window position for each camus/camera """
     user32 = ctypes.windll.user32
     user32.SetProcessDPIAware()
+    # [screen_width, screen_height] = [user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)]  # Single monitor setups
     [screen_width, screen_height] = [user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)]  # For windows multi-monitor setups: width, height
     screen_width = floor(screen_width / 10) * 10 # Round screen_width down to nearest 10, due to windows adding a line to screens at times
+    # Readjust camera position if needed
+    temp_cam_pos = assigned_cam_num - num_camera_first_position
+    if temp_cam_pos < 0:
+        print(f'Negative camera position for camera {assigned_cam_num}, first camera should be {num_camera_first_position}, setting at 0')
+        temp_cam_pos = 0
     # print(assigned_cam_num, VID_WIDTH, VID_HEIGHT, screen_width, screen_height)
-    window_x = (VID_WIDTH * assigned_cam_num + 1) % screen_width
-    window_y = (VID_HEIGHT * (assigned_cam_num // (screen_width // VID_WIDTH)) % screen_height) + 1
+    window_x = (VID_WIDTH * temp_cam_pos + 1) % screen_width
+    window_y = (VID_HEIGHT * (temp_cam_pos // (screen_width // VID_WIDTH)) % screen_height) + 1
     return window_x, window_y
 
 def camus_close_file(file_vid, file_csv, num_frame_in_file, idx_file) -> tuple:

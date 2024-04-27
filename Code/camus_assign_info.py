@@ -12,76 +12,37 @@ import re  # Regular Expressions
 import pandas as pd  # To load csv files using pandas
 import cv2  # OpenCV
 from pygrabber.dshow_graph import FilterGraph  # To get Windows DevicePath info for each camera
-from camus_util import camus_error, camus_message_quit, check_platform, input_number, camus_capture_settings # Utility file for camus
+from camus_util import camus_error, camus_message_quit, check_platform, input_number, camus_capture_settings, get_all_camera_status # Utility file for camus
 
 check_platform()
-
-# first find what cameras are currently connected to/registered with Windows
-# Get camera info using Windows DSHOW API from pygrabber
-graph = FilterGraph()
-try:
-    device_names = graph.get_input_devices() # Get device default friendly names, may have more than 1 with same name
-    device_paths = graph.get_input_device_paths() # Get DevicePath for each device, unique even if same Friendly names
-except ValueError:
-    camus_error('No available cameras at the moment on this computer!\n')
-
-
-# Cycle through each current camera
-# Strip device paths to unique part for matching with device details
-format_device_paths = []
-for temp_path in device_paths:
-    temp_format = re.findall("\\\\\\\\\\?\\\(.*)#{", temp_path)
-    temp_format = temp_format[0]
-    temp_format = temp_format.replace("#", "\\")
-    format_device_paths.append(temp_format) # Diff is lowercase vs uppercase, and # -> \
-
-
-# Load CamusInfo.csv info/details
-# Check if there is saved Camera and Device Path Info
-# Otherwise create a blank dataframe
-file_prefix = 'CamusInfo'
-file_info = file_prefix + '.csv'
-flag_file_info_found = os.path.isfile(file_info)
-if flag_file_info_found:
-    print(f'Camera Selection: Camus info file {file_info} found')
-    df = pd.read_csv(file_info)
-    # Backup old csv file
-    file_backup = f'{file_prefix}_{datetime.now().strftime("%Y%m%d-%H%M%S")}.csv'
-    SAVE_PATH = 'Backup/'
-    if not os.path.exists(SAVE_PATH):  # Make sure path exists
-        SAVE_PATH = ''
-    path_filename = os.path.join(SAVE_PATH, file_backup)
-    df.to_csv(path_filename, index=False)
-else:
-    print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
-    df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes', 'DeviceName'])
-
+df = get_all_camera_status()
+# print(df.to_string())
 
 # Initialize webcam & check settings
-# for idx_cam, temp_path in enumerate(format_device_paths):
 print(f'\nInstructions to assign numbers to cameras:')
+print(f'Make the camera image is the active window')
 print(f'Press C to change assigned #, Q to quit')
 print(f'Press N or + to go to next camera, P or - to go to previous camera\n')
 idx_cam = 0
-while idx_cam < len(format_device_paths):
-    temp_path = format_device_paths[idx_cam]
+while idx_cam < len(df['DevicePath']):
+    temp_path = df['DevicePath'][idx_cam]
+    temp_name = df['DeviceName'][idx_cam]
+    assigned_cam_num = df['CameraNum'][idx_cam]
     
-    # Check if camera already in camus_info, if so present assigned camera num
-    temp_match = df['DevicePath'] == temp_path.upper()
-    if sum(temp_match):
-        assigned_cam_num = df.loc[temp_match, 'CameraNum'].values[0].astype(int)
-        temp_name = df.loc[temp_match, 'DeviceName'].values[0]
-    else:
-        assigned_cam_num = -1
-        temp_name = device_names[idx_cam]
-
+    # Check that camera is valid/found by OpenCV
+    if df['IndexCV2'][idx_cam] < 0:
+        print(f'*** Could not open Assigned {assigned_cam_num}, temp/OpenCV camera index {idx_cam}, device path {temp_path} ***')
+        idx_cam += 1
+        continue
+    
     # Camera/Capture settings:
     # for ELP-USBFHD05MT : 1/2.7" OV2710: valid resolutions (need wide) = 320x240=1.33, 640x480=1.33, 800x600=1.33, 1024x768=1.33, 1280x720=1.78, 1280x1024=1.25, 1920x1080=1.78
-    cap_set, CAP_CODEC = camus_capture_settings(device_names[idx_cam], 'Spinel')
+    cap_set, CAP_CODEC = camus_capture_settings(temp_name, 'Spinel')
 
     # Camera Setup
-    print(f'(Temp {idx_cam+1}/{len(format_device_paths)}) Opening Assigned# = {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
-    cap = cv2.VideoCapture(idx_cam, cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
+    format_device_paths = df['DevicePath']
+    print(f'\n(Temp {idx_cam+1}/{len(format_device_paths)}) Opening Assigned# = {assigned_cam_num}, name= {temp_name}, path= {temp_path}')
+    cap = cv2.VideoCapture(df['IndexCV2'][idx_cam], cv2.CAP_DSHOW)  # Need to use this for windows compatibility in order to change settings correctly (vs CAP_MSMF? )
     if not cap.isOpened():
         print(f'*** Could not open Assigned {assigned_cam_num}, temp/OpenCV camera index {idx_cam}, device path {temp_path} ***')  # Ensure capture index device has been opened
         idx_cam += 1
