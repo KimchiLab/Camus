@@ -22,10 +22,11 @@ for i_sub = 1:numel(dir_sub)
     avi_num_frame = nan(numel(file_avi), 1);
     dlc_num_frame = nan(numel(file_avi), 1);
     t_file = TimeCounter(numel(file_avi), 1, 'File');
-    for i_file = 1:numel(file_avi)
+    dir_sub_name = dir_sub(i_sub).name;
+    parfor i_file = 1:numel(file_avi)
         % Check for csv file for each avi file
         [~, filename] = fileparts(file_avi(i_file).name);
-        file_dlc = dir(fullfile(dir_server_parent, dir_sub(i_sub).name, [filename 'DLC_*.csv']));
+        file_dlc = dir(fullfile(dir_server_parent, dir_sub_name, [filename 'DLC_*.csv']));
         mask_dlc(i_file) = numel(file_dlc) > 0;
 
         % %% Check frames in each avi file: VERY SLOW!!!
@@ -33,7 +34,8 @@ for i_sub = 1:numel(dir_sub)
         % avi_num_frame(i_file) = obj.NumFrames;
         % clear obj;
 
-        %% Check frames in DLC: SLOW!!! ~24sec
+        %% Check frames in DLC: SLOW!!! ~24sec per file, likely hundreds in each folder. 
+        % Main speed limitation likely network
         if numel(file_dlc) > 0
             filename_dlc = fullfile(file_dlc(end).folder, file_dlc(end).name);
             % https://www.mathworks.com/matlabcentral/answers/81137-pre-determining-the-number-of-lines-in-a-text-file
@@ -45,16 +47,15 @@ for i_sub = 1:numel(dir_sub)
                if isempty(ch)
                    break
                end
-               numRows = numRows + sum(ch == sprintf('\n'));
+               numRows = numRows + sum(ch == newline());
             end
             fclose(fid);
             dlc_num_frame(i_file) = numRows - 3;
         end
 
-        t_file = t_file.UpdateStep;
+        % t_file = t_file.UpdateStep; % Removed in order to use parfor
     end
 
-%     num_csv{i_sub} = sum(mask_dlc);
     tbl_sub.AviNumFrame{i_sub} = avi_num_frame;
     tbl_sub.DlcNumFrame{i_sub} = dlc_num_frame;
     tbl_sub.MaskDlc{i_sub} = mask_dlc;
@@ -64,6 +65,10 @@ for i_sub = 1:numel(dir_sub)
     t_sub = t_sub.UpdateStep;
 end
 
+%% Save table
+file_save = fullfile(dir_server_parent, sprintf('TblCamusCheckDlc-%s', DateTimestamp()));
+save(file_save, "tbl_sub");
+fprintf('Saved as %s\n', file_save);
 
 %% Files done vs remaining
 fprintf('%d/%d (%.3f)\n', sum(tbl_sub.NumCsv), sum(tbl_sub.NumAvi), sum(tbl_sub.NumCsv) / sum(tbl_sub.NumAvi));
@@ -78,4 +83,4 @@ fprintf('%d/%d (%.3f)\n', sum(tbl_sub.NumCsv), sum(tbl_sub.NumAvi), sum(tbl_sub.
 %         % fprintf('Avi=%d, Dlc=%d\n', avi_num_frame(idx_mismatch(i_mismatch)), dlc_num_frame(idx_mismatch(i_mismatch)));
 %     end
 % end
-dlc_num_frame = vertcat(tbl_sub.DlcNumFrame{:});
+% dlc_num_frame = vertcat(tbl_sub.DlcNumFrame{:});
