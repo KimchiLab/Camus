@@ -103,29 +103,14 @@ SW_RESTORE = 9
 user32.ShowWindow(handle_console, SW_MINIMIZE)
 
 # Create and reposition the video window
-user32 = ctypes.windll.user32
-user32.SetProcessDPIAware()
-# [screen_width, screen_height] = [user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)]  # Single monitor setups
-[screen_width, screen_height] = [user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)]  # For windows multi-monitor setups: width, height
-screen_width = floor(screen_width / 10) * 10 # Round screen_width down to nearest 10, due to windows adding a line to screens at times
 cv2.namedWindow(window_name)  # Create named window
 time.sleep(0.1) # Give window creation time to work
 if args.number_first_camera:
-    number_camera_first_position = args.number_first_camera
+    num_camera_first_position = args.number_first_camera
 else:
-    # number_camera_first_position = 0
-    number_camera_first_position = num_first_valid_camera
-temp_cam_pos = num_cam_target - number_camera_first_position
-if temp_cam_pos < 0:
-    print(f'Negative camera position for camera {num_cam_target}, first camera should be {number_camera_first_position}, setting at 0')
-    temp_cam_pos = 0
-window_x = (VID_WIDTH * temp_cam_pos + 1) % screen_width
-window_y = (VID_HEIGHT * (temp_cam_pos // (screen_width // VID_WIDTH)) % screen_height) + 1
+    num_camera_first_position = num_first_valid_camera
+window_x, window_y = camus_util.camus_window_pos(num_cam_target, VID_WIDTH, VID_HEIGHT, num_camera_first_position)
 cv2.moveWindow(window_name, window_x, window_y)
-# print("Screen: ", screen_width, screen_height)
-# print(" Video: ", VID_WIDTH, VID_HEIGHT)
-# print("Window: ", window_x, window_y)
-
 
 # Setup window and Start counters (frames & time)
 print("Starting recording...")
