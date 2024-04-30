@@ -53,6 +53,9 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 1. Use 4 “2-56 1in+1/8" screws” to screw in the camera square holder cap to the housing ![Image of screwed in camera](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/pt%205.jpeg)
 
 ## Securing the Camera to the Ceiling
+1. Tape the Side of the cable to the side wing of the camera holder from below **This prevents any rough movement from disconnecting the camera,and stabilizes the connection**
+![Image of tape stablization](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/small%20tape%20thingy%20to%20stabalize%20pt2.jpeg)
+![Image of tape stabilizer](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/small%20tape%20thingy%20to%20stabalize.jpeg)
 1. Put the camera holder in the center of the cage.
 ![Image of camera in cage](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num%201.png)
 1. Thread the USB cord through the cage top
@@ -74,5 +77,6 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 ![img of usb thing](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num7.png)
 1. Connect the USB cable to the extension cable
 ![img of usb thing](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num%208.png)
-1. Make sure to cover the USB connection very securely and firmly to the side of the cage. **If this can wiggle, the camera will become disconnected and need to be unplugged and plugged back in.**
+1. Cover USB connection with cover, and make sure to secure firmly against side of the cage using 2-3 strips of tape. **If this can wiggle, the camera will become disconnected and need to be unplugged and plugged back in.**
+1. If needed, loop second USB cable around cage
 1. Plug the extension cable into the computer. Make sure there is enough slack. 
