@@ -1,11 +1,8 @@
-%% Go to script/code folder (vs temporarily add to path)
-path_script = matlab.desktop.editor.getActiveFilename;
-dir_script = fileparts(path_script);
-cd(dir_script);
+%% PATHs: Go to script/code folder (vs temporarily add to path)
+camus_dir = CamusDir();
 
 %% Load merged data w/Velocities
-dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
-dir_summary = fullfile(dir_server_parent, 'Summary');
+dir_summary = fullfile(camus_dir.data_parent, 'Summary');
 
 % filename_load = 'DbCamusInjPreprocessVel-20240206-182419.mat'; % First Light sessions
 % filename_load = 'DbCamusInjPreprocessFeatures-20240329-123630.mat'; % WT Dark sessions for Puneet Opal prelim data: First 24 hours
@@ -93,6 +90,8 @@ plotset.colors = {ColorPicker('darkblue')};
 % plotset.colors = {ColorPicker('red'); ColorPicker('gray')};
 % plotset.groups = tbl_sub.Sex;
 % plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
+% plotset.groups = tbl_sub.Age_moEst_ >= 8; % Separate out mice by age
+% plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
 
 % % Define joint plotting groups
 % plotset.groups = tbl_sub(:, {'Genotype', 'Sex'});
@@ -106,6 +105,10 @@ plotset.mask_data = true(size(tbl_sub, 1), 1);
 % str_mask = 'Scop';
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'Sal');
 % str_mask = 'Sal';
+
+% Example to mask by age, and only plot older mice
+% plotset.mask_data = tbl_sub.Age_moEst_ >= 8;
+% str_mask = 'OlderMice';
 
 % sex = 'M';
 % plotset.mask_data = plotset.mask_data & strcmpi(tbl_sub.Sex, sex); % plot only female mice
