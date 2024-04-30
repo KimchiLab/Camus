@@ -153,6 +153,20 @@ for i_row = 1:size(tbl_sub, 1)
     % Nesting: When is nest made?
     % Nesting: is the mouse on/in the nest?
     % Nesting: is the mouse building the nest?
+
+    % Nestlet Interaction
+    % Extract x and y coordinates for the NestletSquareCenter joint
+    str_part = {'NestletSquareCenter'};
+    [NestletSquareCenter_x, NestletSquareCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    % Extract x and y coordinates for the mouse head joints
+    str_part = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck'}; %Assuming mouse uses front half of the body to make interact with the nestlet 
+    [MouseHead_x, MouseHead_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    % Calculate distance between the NestletSquareCenter and mouse head joints
+    dist_head_nestlet_square_center = ( (MouseHead_x - NestletSquareCenter_x) .^ 2 + (MouseHead_y - NestletSquareCenter_y) .^ 2) .^ 0.5;
+    % Calculate distance between the Nosetip and NestletSquareCenter in the x-direction
+    dist_nosetip_nestlet_square_center_x = Nosetip_x - NestletSquareCenter_x;
+    % Create a mask to identify frames where the mouse head is within 20 units of the NestletSquareCenter and the Nosetip is within 10 units of the NestletSquareCenter in the x-direction
+    mask_nestlet_square_center = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
     
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge
@@ -192,10 +206,14 @@ for i_row = 1:size(tbl_sub, 1)
    % if numel(mask_rear) == numel(loc) + 1
       %  mask_rear = mask_rear(2:end);
    % end
+   if numel(mask_nestlet_square_center) == numel(loc) + 1
+        mask_nestlet_square_center = mask_nestlet_square_center(2:end);
+    end
     tbl_sub.velocity_binned{i_row} = splitapply(@nanmean, velocity, findgroups(loc));
   %  tbl_sub.rear_binned{i_row} = splitapply(@nanmean, mask_rear, findgroups(loc));
     tbl_sub.food_binned{i_row} = splitapply(@nanmean, mask_food, findgroups(loc));
     tbl_sub.water_spout_binned{i_row} = splitapply(@nanmean, mask_water_spout, findgroups(loc));
+    tbl_sub.nestlet_square_center_binned{i_row} = splitapply(@nanmean, mask_nestlet_square_center, findgroups(loc));
 
     % % Plot binned data
     % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.velocity_binned{i_row})

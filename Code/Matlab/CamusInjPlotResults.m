@@ -10,7 +10,8 @@ dir_summary = fullfile(dir_server_parent, 'Summary');
 % filename_load = 'DbCamusInjPreprocessVel-20240206-182419.mat'; % First Light sessions
 % filename_load = 'DbCamusInjPreprocessFeatures-20240329-123630.mat'; % WT Dark sessions for Puneet Opal prelim data: First 24 hours
 % filename_load = 'DbCamusInjPreprocessFeatures-20240329-142545.mat'; % WT Dark sessions for Puneet Opal prelim data: First 72 hours
-filename_load = 'DbCamusInjPreprocessFeatures-20240422-143445.mat'
+% filename_load = 'DbCamusInjPreprocessFeatures-20240422-143445.mat' K0145
+filename_load = 'DbCamusInjPreprocessFeatures-20240430-153933.mat'
 % file_load = dir(fullfile(dir_summary, 'DbCamusInjPreprocessFeatures-*.mat'));
 % filename_load = file_load(end).name; % Last preprocessed data
 
@@ -44,8 +45,9 @@ mean_dts_edges = mean_dts_edges + mean(timeofday(dts_edges(:, 1)), 'omitnan');
 % Extract data into matrix form
 % name_data = 'Velocity';
 % name_data = 'Rear';
- name_data = 'Food';
+% name_data = 'Food';
 % name_data = 'Water_Spout'
+name_data = 'Nestlet_Square_Center';
 temp_data = tbl_sub.(sprintf('%s_binned', lower(name_data)));
 temp_data = [temp_data{:}]';
 
