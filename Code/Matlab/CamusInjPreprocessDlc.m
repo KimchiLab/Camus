@@ -20,7 +20,8 @@ name_sex = {}; % For all mice leave empty
 name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
-age_mo_min = []; % For all mice leave empty
+% Age limits in months
+age_mo_min = []; % For all mice leave empty, otherwise specify as number of months, e.g. = 8;
 age_mo_max = []; % For all mice leave empty
 
 % Time for analysis in units of hours surrounding injections, currently assuming integers below

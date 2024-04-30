@@ -1,15 +1,5 @@
 %% PATHs: Go to script/code folder (vs temporarily add to path)
-path_script = matlab.desktop.editor.getActiveFilename;
-dir_script = fileparts(path_script);
-cd(dir_script);
-% Windows formatting of paths
-if ~ispc
-    fprintf('Currently code only formatted for Windows\n');
-    return;
-end
 camus_dir = CamusDir();
-dir_spreadsheet = camus_dir.spreadsheet;
-dir_server_parent = camus_dir.data_parent;
 
 %% Set Parameters for which Sessions to Analyze
 % name_lightdark = {}; % For all leave empty
@@ -30,6 +20,10 @@ name_sex = {}; % For all mice leave empty
 name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
+% Age limits in months
+age_mo_min = []; % For all mice leave empty, otherwise specify as number of months, e.g. = 8;
+age_mo_max = []; % For all mice leave empty
+
 % Time for analysis in units of hours surrounding injections, currently assuming integers below
 hour_pre = -1;
 % hour_post = 1;
@@ -37,14 +31,14 @@ hour_pre = -1;
 hour_post = 72; 
 
 %% Based on above parameters, identify injections and video files
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
 
 %% Begin analysis of DLC data by merged session 
 % to extract usable features/data, e.g. velocity over frames/time
 t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
     % Load relevant dlc merged data
-    dir_summary = fullfile(dir_server_parent, 'Summary');
+    dir_summary = fullfile(camus_dir.data_parent, 'Summary');
     str_substance = tbl_sub.Substance{i_row};
     str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
     file_dlc = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_pre, hour_post);
@@ -233,7 +227,7 @@ end
 
 % %% Save combined data w/Vel
 file_save = sprintf('DbCamusInjPreprocessFeatures-%s.mat', DateTimestamp());
-dir_summary = fullfile(dir_server_parent, 'Summary');
+dir_summary = fullfile(camus_dir.data_parent, 'Summary');
 tic;
 fprintf('Saving as %s in %s...\n', file_save, dir_summary);
 save(fullfile(dir_summary, file_save), '-mat', '-v7.3');
