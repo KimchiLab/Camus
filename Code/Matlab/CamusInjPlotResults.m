@@ -9,7 +9,8 @@ dir_summary = fullfile(dir_server_parent, 'Summary');
 
 % filename_load = 'DbCamusInjPreprocessVel-20240206-182419.mat'; % First Light sessions
 % filename_load = 'DbCamusInjPreprocessFeatures-20240329-123630.mat'; % WT Dark sessions for Puneet Opal prelim data: First 24 hours
-filename_load = 'DbCamusInjPreprocessFeatures-20240329-142545.mat'; % WT Dark sessions for Puneet Opal prelim data: First 72 hours
+% filename_load = 'DbCamusInjPreprocessFeatures-20240329-142545.mat'; % WT Dark sessions for Puneet Opal prelim data: First 72 hours
+filename_load = 'DbCamusInjPreprocessFeatures-20240422-143445.mat'
 % file_load = dir(fullfile(dir_summary, 'DbCamusInjPreprocessFeatures-*.mat'));
 % filename_load = file_load(end).name; % Last preprocessed data
 
@@ -24,8 +25,9 @@ tbl_sub = tbl_sub(mask_valid, :);
 
 %% Prep/reformat data
 % Reformat bins if needed
+ dur_bin_new = seconds(30); % To rebin
 % dur_bin_new = minutes(1); % To rebin
-dur_bin_new = minutes(10); % To rebin
+% dur_bin_new = minutes(10); % To rebin
 % dur_bin_new = minutes(30); % To rebin
 % dur_bin_new = hours(1); % To rebin
 % dur_bin_new = hours(2); % To rebin
@@ -42,7 +44,8 @@ mean_dts_edges = mean_dts_edges + mean(timeofday(dts_edges(:, 1)), 'omitnan');
 % Extract data into matrix form
 % name_data = 'Velocity';
 % name_data = 'Rear';
-name_data = 'Food';
+ name_data = 'Food';
+% name_data = 'Water_Spout'
 temp_data = tbl_sub.(sprintf('%s_binned', lower(name_data)));
 temp_data = [temp_data{:}]';
 
@@ -99,7 +102,7 @@ plotset.colors = {ColorPicker('darkblue')};
 % plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('red'); ColorPicker('orange')};
 
 % Define mask of what to plot: Only values meeting the criteria will be plotted,
-plotset.mask_data = [true true true true false false]';
+plotset.mask_data = true(size(tbl_sub, 1), 1);
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'LPS');
 % str_mask = 'LPS';
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'Scop');
@@ -127,7 +130,8 @@ plotset.line_width = 0.5;
 
 %% Plot (grouped) data
 clf;
-boundaries = [0.7 0.9 0.75 0.9];
+% boundaries = [0.7 0.9 0.75 0.9];
+boundaries = [0.1 0.9 0.1 0.9];
 margins = [0.05 0.05 0.05];
 frac_raster_vert = 0.4;
 [grid_raster, grid_peth] = AxesPeth(1, 1, boundaries, margins, frac_raster_vert);

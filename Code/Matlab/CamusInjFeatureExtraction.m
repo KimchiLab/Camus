@@ -1,16 +1,16 @@
 %% Set Parameters for which Sessions to Analyze
-name_lightdark = {}; % For all leave empty
+% name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark', 'Light'};
 % name_lightdark = {'Dark'};
-% name_lightdark = {'Light'};
+name_lightdark = {'Light'};
 
-name_substance = {}; % For all leave empty
+% name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
 % name_substance = {'None'};
-% name_substance = {'Sal', 'Scop'};
+name_substance = {'Sal'};
 
 name_mouse = {}; % For all mice leave empty
-% name_mouse = {'K0137'};
+ name_mouse = {'K0145'};
 
 name_sex = {}; % For all mice leave empty
 
@@ -135,9 +135,20 @@ for i_row = 1:size(tbl_sub, 1)
     % Calculate feeding based on distance
     dist_head_hopper = ( (MouseHead_x - FoodHopper_x) .^ 2 + (MouseHead_y - FoodHopper_y) .^ 2) .^ 0.5;
     dist_nosetip_hopper_x = Nosetip_x - FoodHopper_x;
-    mask_food = dist_head_hopper < 65 & dist_nosetip_hopper_x < 10;
+    mask_food = dist_head_hopper < 20 & dist_nosetip_hopper_x < 10;
 
     % Calculate distance of mouse to: water spout
+    % Calculate distance of mouse (head and nose tip) to: Water Spout
+    % Threshold is the mouse <x # of pixels from Water Spout
+    % Find Water Spout
+    str_part = {'WaterSpoutTip'};
+    [WaterSpoutTip_x, WaterSpoutTip_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    str_part = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck'};
+    [MouseHead_x, MouseHead_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    % Calculate distance based on distance
+    dist_head_water_spout = ( (MouseHead_x - WaterSpoutTip_x) .^ 2 + (MouseHead_y - WaterSpoutTip_y) .^ 2) .^ 0.5;
+    dist_nosetip_water_spout_x = Nosetip_x - WaterSpoutTip_x;
+    mask_water_spout = dist_head_water_spout < 20 & dist_nosetip_water_spout_x < 10;
 
     % Nesting: When is nest made?
     % Nesting: is the mouse on/in the nest?
@@ -146,15 +157,15 @@ for i_row = 1:size(tbl_sub, 1)
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge
     % Or head in frame but lower body not: standing up in center
-    str_part = {'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
-    [MouseBody_x, MouseBody_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
-    str_part = {'Nosetip', 'EyeR', 'EyeL', 'EarinsideR', 'EarinsideL', 'EaroutsideR', 'EaroutsideL'};
-    [MouseFace_x, MouseFacey_y, num_valid_face_parts] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
-    mask_face = num_valid_face_parts >= numel(str_part) - 1;
+    %str_part = {'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
+    %[MouseBody_x, MouseBody_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    %str_part = {'Nosetip', 'EyeR', 'EyeL', 'EarinsideR', 'EarinsideL', 'EaroutsideR', 'EaroutsideL'};
+    %[MouseFace_x, MouseFacey_y, num_valid_face_parts] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    %mask_face = num_valid_face_parts >= numel(str_part) - 1;
     % Mask Rear
-    mask_rear = (isnan(MouseHead_x) & ~isnan(MouseBody_x)) | ...
-                (~isnan(MouseHead_x) & isnan(MouseBody_x)) | ...
-                mask_face;
+   % mask_rear = (isnan(MouseHead_x) & ~isnan(MouseBody_x)) | ...
+              %  (~isnan(MouseHead_x) & isnan(MouseBody_x)) | ...
+              %  mask_face;
 
     % Grooming: When grooming?
 
@@ -168,18 +179,23 @@ for i_row = 1:size(tbl_sub, 1)
         temp_add = numel(missing_bins);
         loc(end + (1:temp_add)) = missing_bins;
         velocity(end + (1:temp_add)) = NaN; 
-        mask_rear(end + (1:temp_add)) = NaN; 
-        mask_food(end + (1:temp_add)) = NaN; 
+       % mask_rear(end + (1:temp_add)) = NaN; 
+        mask_food(end + (1:temp_add)) = false; 
+        mask_water_spout(end + (1:temp_add)) = false;
     end
     if numel(mask_food) == numel(loc) + 1
         mask_food = mask_food(2:end);
     end
-    if numel(mask_rear) == numel(loc) + 1
-        mask_rear = mask_rear(2:end);
+      if numel(mask_water_spout) == numel(loc) + 1
+        mask_water_spout = mask_water_spout(2:end);
     end
+   % if numel(mask_rear) == numel(loc) + 1
+      %  mask_rear = mask_rear(2:end);
+   % end
     tbl_sub.velocity_binned{i_row} = splitapply(@nanmean, velocity, findgroups(loc));
-    tbl_sub.rear_binned{i_row} = splitapply(@nanmean, mask_rear, findgroups(loc));
+  %  tbl_sub.rear_binned{i_row} = splitapply(@nanmean, mask_rear, findgroups(loc));
     tbl_sub.food_binned{i_row} = splitapply(@nanmean, mask_food, findgroups(loc));
+    tbl_sub.water_spout_binned{i_row} = splitapply(@nanmean, mask_water_spout, findgroups(loc));
 
     % % Plot binned data
     % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.velocity_binned{i_row})
