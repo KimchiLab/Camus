@@ -1,5 +1,6 @@
 %% Get table
-[~, tbl_inj] = CamusIdentifyInjections;
+camus_dir = CamusDir();
+[~, tbl_inj] = CamusIdentifyInjections(camus_dir.spreadsheet);
 
 %% Plot weights
 % plotset = struct;

@@ -1,3 +1,6 @@
+%% PATHs: Go to script/code folder (vs temporarily add to path)
+camus_dir = CamusDir();
+
 %% Set Parameters for which Sessions to Analyze
 name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark', 'Light'};
@@ -17,24 +20,20 @@ name_sex = {}; % For all mice leave empty
 name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
+age_mo_min = []; % For all mice leave empty
+age_mo_max = []; % For all mice leave empty
+
 % Time for analysis in units of hours surrounding injections, currently assuming integers below
 hour_pre = -1;
 % hour_post = 1;
 % hour_post = 24;
 hour_post = 72; 
 
-
-%% Go to script/code folder (vs temporarily add to path)
-path_script = matlab.desktop.editor.getActiveFilename;
-dir_script = fileparts(path_script);
-cd(dir_script);
-dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
-
 %% Based on above parameters, identify injections and video files
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype, age_mo_min, age_mo_max);
 
 %% Load Camus frame timestamp info from csv files
-tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_post, hour_pre, dir_server_parent);
+tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_post, hour_pre, camus_dir.data_parent);
 tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub); % This can probably be done within the code below?
 
 %% Load DLC data for each row/injection
@@ -46,14 +45,14 @@ for i_row = 1:size(tbl_sub, 1)
     str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
     file_save = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_pre, hour_post);
 
-    dir_server_sub = fullfile(dir_server_parent, tbl_sub.MouseID{i_row});
+    dir_data_sub = fullfile(camus_dir.data_parent, tbl_sub.MouseID{i_row});
     cell_file_avi = tbl_sub.file_inj{i_row};
     num_file_avi = numel(cell_file_avi);
     cell_table = cell(num_file_avi, 1);
     fprintf('\n%3d/%3d: Mouse %s (%d files)\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, num_file_avi);
     t_file = TimeCounter(numel(tbl_sub.file_csv{i_row}), 1, 'File');
     for i_file = 1:num_file_avi  % No major speedup with parfor, neither on first loop nor second, and on third cache-ing? dominates
-        source_filename = fullfile(dir_server_sub, cell_file_avi{i_file});
+        source_filename = fullfile(dir_data_sub, cell_file_avi{i_file});
         [file_dir, file_name, file_ext] = fileparts(source_filename);
         file_dlc_csv = dir(sprintf('%sDLC*.csv', fullfile(file_dir, file_name)));
         % What to do if more than 1 type of DLC analysis: choose most recent, this occurs when DLC models have been updated, with a new name, and rerun
@@ -105,7 +104,7 @@ for i_row = 1:size(tbl_sub, 1)
     clear cell_table;
     if numel(tbl_dlc)
         file_save = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_pre, hour_post);
-        dir_save = fullfile(dir_server_parent, 'Summary');
+        dir_save = fullfile(camus_dir.data_parent, 'Summary');
         fprintf('Saving as %s in %s...\n', file_save, dir_save);
         tbl_file = tbl_sub(i_row, :);
         save(fullfile(dir_save, file_save), 'tbl_file', 'hour_pre', 'hour_post', 'tbl_dlc', '-mat', '-v7.3');

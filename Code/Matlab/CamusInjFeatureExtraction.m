@@ -1,3 +1,16 @@
+%% PATHs: Go to script/code folder (vs temporarily add to path)
+path_script = matlab.desktop.editor.getActiveFilename;
+dir_script = fileparts(path_script);
+cd(dir_script);
+% Windows formatting of paths
+if ~ispc
+    fprintf('Currently code only formatted for Windows\n');
+    return;
+end
+camus_dir = CamusDir();
+dir_spreadsheet = camus_dir.spreadsheet;
+dir_server_parent = camus_dir.data_parent;
+
 %% Set Parameters for which Sessions to Analyze
 name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark', 'Light'};
@@ -23,15 +36,8 @@ hour_pre = -1;
 % hour_post = 24;
 hour_post = 72; 
 
-
-%% Go to script/code folder (vs temporarily add to path)
-path_script = matlab.desktop.editor.getActiveFilename;
-dir_script = fileparts(path_script);
-cd(dir_script);
-dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
-
 %% Based on above parameters, identify injections and video files
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
 
 %% Begin analysis of DLC data by merged session 
 % to extract usable features/data, e.g. velocity over frames/time
