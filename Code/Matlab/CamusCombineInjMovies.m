@@ -4,7 +4,9 @@ name_lightdark = 'Dark';
 name_substance = {'Sal'};
 % name_mouse = {'3454'};
 name_mouse = {};
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
+camus_dir = CamusDir();
+dir_spreadsheet = camus_dir.spreadsheet;
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark, name_mouse);
 hour_post = 72; hour_pre = -0.5;
 tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre);
 [~, idx_sort] = sort(tbl_sub.Substance); % Alphabetical by Substance name
@@ -17,7 +19,7 @@ tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub);
 % end
 
 %% Define output dir
-dir_target = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\Summary';
+dir_target = fullfile(camus_dir.data_parent, 'Summary');
 if ~exist(dir_target, 'dir')
     mkdir(dir_target);
 end

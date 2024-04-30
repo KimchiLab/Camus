@@ -6,7 +6,9 @@
 name_lightdark = {'Dark'};
 name_substance = {};
 name_mouse = {'3450', '3454'};
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
+camus_dir = CamusDir();
+dir_spreadsheet = camus_dir.spreadsheet;
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark, name_mouse);
 tbl_sub = CamusIdentifyVideos(tbl_sub);
 
 %% Find relevant files for each injection

@@ -1,8 +1,9 @@
 %% Identify injection and video data
 name_lightdark = 'Dark';
 name_substance = {'None'};
-name_mouse = {'3450'};
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(name_substance, name_lightdark, name_mouse);
+camus_dir = CamusDir();
+dir_spreadsheet = camus_dir.spreadsheet;
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark, name_mouse);
 hour_post = 1; hour_pre = -1;
 tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre);
 [~, idx_sort] = sort(tbl_sub.Substance); % Alphabetical by Substance name
@@ -13,13 +14,13 @@ tbl_sub = tbl_sub(1, :);
 tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub);
 
 %% Define output dir
-dir_target = 'D:\KimchiLab Dropbox\Eyal Kimchi\Research\Grants\OtherPeople\PuneetOpal_R01_2024';
+dir_target = fullfile(camus_dir.data_parent, 'Fig');
 if ~exist(dir_target, 'dir')
     mkdir(dir_target);
 end
 
 %% Load DLC data
-dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
+dir_server_parent = camus_dir.data_parent;
 for i_row = 1:size(tbl_sub, 1)
     dir_server_sub = fullfile(dir_server_parent, tbl_sub.MouseID{i_row});
     cell_file_avi = tbl_sub.file_inj{i_row};

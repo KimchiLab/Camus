@@ -1,4 +1,4 @@
-function [tbl_sub] = CamusIdentifyVideoFiles(tbl_sub, hour_post, hour_pre, dir_server_parent)
+function [tbl_sub] = CamusIdentifyVideoFiles(tbl_sub, hour_post, hour_pre, dir_server_parent, dir_spreadsheet)
 
 if ~exist('hour_post', 'var')
     hour_post = 72;
@@ -7,7 +7,12 @@ if ~exist('hour_pre', 'var')
     hour_pre = -0.5;
 end
 if ~exist('dir_server_parent', 'var')
-    dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
+    camus_dir = CamusDir();
+    dir_server_parent = camus_dir.data_parent;
+end
+if ~exist('dir_spreadsheet', 'var')
+    camus_dir = CamusDir();
+    dir_spreadsheet = camus_dir.spreadsheet;
 end
 
 
@@ -16,7 +21,7 @@ if ~exist('tbl_sub', 'var')
     name_lightdark = 'Dark';
     name_substance = {'Sal', 'Scop', 'LPS'};
     % name_substance = {'Sal', 'Scop', 'LPS'};
-    tbl_sub = CamusIdentifyInjections(name_substance, name_lightdark);
+    tbl_sub = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark);
 end
 
 %% Find relevant files for each injection

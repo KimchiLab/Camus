@@ -1,7 +1,7 @@
-dir_server_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
+camus_dir = CamusDir();
 
 %% Check dir
-dir_sub = dir(dir_server_parent);
+dir_sub = dir(camus_dir.data_parent);
 dir_sub = dir_sub([dir_sub.isdir]);
 % dir_sub = dir_sub(~contains({dir_sub.name}, '.'));
 dir_sub = dir_sub(~contains({dir_sub.name}, {'Test', 'Summary', '.'}));
@@ -13,7 +13,7 @@ tbl_sub = table;
 tbl_sub.SubName = {dir_sub.name}';
 t_sub = TimeCounter(size(dir_sub, 1), 1, 'Subdir');
 for i_sub = 1:numel(dir_sub)
-    file_avi = dir(fullfile(dir_server_parent, dir_sub(i_sub).name, '*.avi'));
+    file_avi = dir(fullfile(camus_dir.data_parent, dir_sub(i_sub).name, '*.avi'));
 %     num_avi{i_sub} = numel(file_avi);
     tbl_sub.NumAvi(i_sub) = numel(file_avi);
     tbl_sub.FileAvi{i_sub} = {file_avi.name}';
@@ -26,7 +26,7 @@ for i_sub = 1:numel(dir_sub)
     parfor i_file = 1:numel(file_avi)
         % Check for csv file for each avi file
         [~, filename] = fileparts(file_avi(i_file).name);
-        file_dlc = dir(fullfile(dir_server_parent, dir_sub_name, [filename 'DLC_*.csv']));
+        file_dlc = dir(fullfile(camus_dir.data_parent, dir_sub_name, [filename 'DLC_*.csv']));
         mask_dlc(i_file) = numel(file_dlc) > 0;
 
         % %% Check frames in each avi file: VERY SLOW!!!
@@ -66,7 +66,7 @@ for i_sub = 1:numel(dir_sub)
 end
 
 %% Save table
-file_save = fullfile(dir_server_parent, sprintf('TblCamusCheckDlc-%s', DateTimestamp()));
+file_save = fullfile(camus_dir.data_parent, sprintf('TblCamusCheckDlc-%s', DateTimestamp()));
 save(file_save, "tbl_sub");
 fprintf('Saved as %s\n', file_save);
 
