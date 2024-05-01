@@ -1,4 +1,5 @@
 %% PATHs: Go to script/code folder (vs temporarily add to path)
+cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
 camus_dir = CamusDir();
 
 %% Set Parameters for which Sessions to Analyze
@@ -13,16 +14,20 @@ name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop'};
 
 name_mouse = {}; % For all mice leave empty
-% name_mouse = {'K0137'};
+% name_mouse = {'3456'};
 
 name_sex = {}; % For all mice leave empty
 
 name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
-% Age limits in months
-age_mo_min = []; % For all mice leave empty, otherwise specify as number of months, e.g. = 8;
-age_mo_max = []; % For all mice leave empty
+% Age limits in months [min max]
+age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
+% age_limit_mo = [-inf inf]; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
+% age_limit_mo = [8 inf];
+
+% Dose limits in mg/kg [min max]
+dose_limit_mg_kg = [-inf inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
 
 % Time for analysis in units of hours surrounding injections, currently assuming integers below
 hour_pre = -1;
@@ -31,7 +36,7 @@ hour_pre = -1;
 hour_post = 72; 
 
 %% Based on above parameters, identify injections and video files
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype, age_mo_min, age_mo_max);
+[tbl_sub, tbl_inj] = CamusIdentifyInjections(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype, age_limit_mo, dose_limit_mg_kg);
 
 %% Load Camus frame timestamp info from csv files
 tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_post, hour_pre, camus_dir.data_parent);

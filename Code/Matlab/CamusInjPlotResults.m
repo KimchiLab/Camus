@@ -1,4 +1,5 @@
 %% PATHs: Go to script/code folder (vs temporarily add to path)
+cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
 camus_dir = CamusDir();
 
 %% Load merged data w/Velocities
@@ -109,6 +110,10 @@ plotset.mask_data = true(size(tbl_sub, 1), 1);
 % Example to mask by age, and only plot older mice
 % plotset.mask_data = tbl_sub.Age_moEst_ >= 8;
 % str_mask = 'OlderMice';
+
+% Example to mask by dose, and only plot specific dose
+% plotset.mask_data = tbl_sub.Dose_mg_kg_ == 0.5;
+% str_mask = 'Dose0.5';
 
 % sex = 'M';
 % plotset.mask_data = plotset.mask_data & strcmpi(tbl_sub.Sex, sex); % plot only female mice

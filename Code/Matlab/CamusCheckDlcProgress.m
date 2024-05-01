@@ -25,8 +25,8 @@ for i_sub = 1:numel(dir_sub)
     dir_sub_name = dir_sub(i_sub).name;
     parfor i_file = 1:numel(file_avi)
         % Check for csv file for each avi file
-        [~, filename] = fileparts(file_avi(i_file).name);
-        file_dlc = dir(fullfile(camus_dir.data_parent, dir_sub_name, [filename 'DLC_*.csv']));
+        [~, file_mat] = fileparts(file_avi(i_file).name);
+        file_dlc = dir(fullfile(camus_dir.data_parent, dir_sub_name, [file_mat 'DLC_*.csv']));
         mask_dlc(i_file) = numel(file_dlc) > 0;
 
         % %% Check frames in each avi file: VERY SLOW!!!
@@ -70,17 +70,49 @@ file_save = fullfile(camus_dir.data_parent, sprintf('TblCamusCheckDlc-%s', DateT
 save(file_save, "tbl_sub");
 fprintf('Saved as %s\n', file_save);
 
+%% Reload data if needed
+file_mat = 'TblCamusCheckDlc-20240501-104822.mat';
+load(fullfile(camus_dir.data_parent, file_mat));
+
 %% Files done vs remaining
 fprintf('%d/%d (%.3f)\n', sum(tbl_sub.NumCsv), sum(tbl_sub.NumAvi), sum(tbl_sub.NumCsv) / sum(tbl_sub.NumAvi));
 
-%% Look at frame number discrepancies
-% dlc_num_frame = nan(size(tbl_sub, 1), 1);
-% for i_row = 1:size(tbl_sub, 1)
-%     avi_num_frame = tbl_sub.AviNumFrame{i_row};
-%     dlc_num_frame(i_row) = tbl_sub.DlcNumFrame{i_row};
-%     idx_mismatch = find(avi_num_frame ~= dlc_num_frame);
-%     for i_mismatch = 1:numel(idx_mismatch)
-%         % fprintf('Avi=%d, Dlc=%d\n', avi_num_frame(idx_mismatch(i_mismatch)), dlc_num_frame(idx_mismatch(i_mismatch)));
-%     end
-% end
-% dlc_num_frame = vertcat(tbl_sub.DlcNumFrame{:});
+num_frame_expect = [
+    30 * 60 * 60; % 1 hour at 30fps
+    30 * 60 * 60 * 2 + 1; % 2 hr + 1 extra frame, early recordings
+    ];
+
+% Look at frame number discrepancies
+tbl_check = table;
+i_row_check = 0;
+warning('off', 'MATLAB:table:RowsAddedExistingVars')
+for i_row = 1:size(tbl_sub, 1)
+    avi_num_frame = tbl_sub.AviNumFrame{i_row};
+    avi_num_byte = tbl_sub.ByteAvi{i_row};
+    dlc_num_frame = tbl_sub.DlcNumFrame{i_row};
+    idx_mismatch = find(~ismember(dlc_num_frame, num_frame_expect) & tbl_sub.MaskDlc{i_row});
+    for i_mismatch = 1:numel(idx_mismatch)
+        % fprintf('FrameDlc=%12d, ByteAvi=%12d\n', dlc_num_frame(idx_mismatch(i_mismatch)), avi_num_byte(idx_mismatch(i_mismatch)));
+        i_row_check = i_row_check+1;
+        tbl_check{i_row_check, 'DlcFrame'} = dlc_num_frame(idx_mismatch(i_mismatch));
+        tbl_check{i_row_check, 'AviByte'} = avi_num_byte(idx_mismatch(i_mismatch));
+        tbl_check{i_row_check, 'FileAvi'} = tbl_sub.FileAvi{i_row}(idx_mismatch(i_mismatch));
+        tbl_check{i_row_check, 'MaskDlc'} = tbl_sub.MaskDlc{i_row}(idx_mismatch(i_mismatch));
+        tbl_check{i_row_check, 'SubName'} = tbl_sub.SubName(i_row);
+    end
+end
+dlc_num_frame = vertcat(tbl_sub.DlcNumFrame{:});
+warning('on', 'MATLAB:table:RowsAddedExistingVars')
+
+file_save = fullfile(camus_dir.data_parent, sprintf('TblCamusCheckDlcMismatch-%s', DateTimestamp()));
+writetable(tbl_check, file_save);
+fprintf('Saved as %s\n', file_save);
+
+%% Go through files
+for i_row = 1:size(tbl_check, 1)
+    [~, file_mask] = fileparts(tbl_check.FileAvi{i_row});
+    file_mask = fullfile(camus_dir.data_parent, tbl_check.SubName{i_row}, [file_mask 'DLC_resnet*.*']);
+    dir_temp = dir(file_mask);
+    fprintf('%d %s\n', numel(dir_temp), file_mask);
+    % 3452_20240115-103850_Cam11DLC_resnet50_CamusDec22shuffle3_900000
+end
