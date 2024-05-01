@@ -109,10 +109,15 @@ writetable(tbl_check, file_save);
 fprintf('Saved as %s\n', file_save);
 
 %% Go through files
+% for i_row = 2
+t_row = TimeCounter(size(tbl_check, 1));
 for i_row = 1:size(tbl_check, 1)
     [~, file_mask] = fileparts(tbl_check.FileAvi{i_row});
     file_mask = fullfile(camus_dir.data_parent, tbl_check.SubName{i_row}, [file_mask 'DLC_resnet*.*']);
     dir_temp = dir(file_mask);
-    fprintf('%d %s\n', numel(dir_temp), file_mask);
-    % 3452_20240115-103850_Cam11DLC_resnet50_CamusDec22shuffle3_900000
+    % fprintf('delete %s\n', file_mask);
+    if numel(dir_temp)
+        % delete(file_mask); %%% CAREFUL--DO NOT DO THIS LIGHTLY!!!
+    end
+    t_row = t_row.UpdateStep();
 end
