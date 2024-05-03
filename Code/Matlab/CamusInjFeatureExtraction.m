@@ -208,6 +208,12 @@ for i_row = 1:size(tbl_sub, 1)
     if numel(mask_rear) == numel(loc) + 1
         mask_rear = mask_rear(2:end);
     end
+    if numel(mask_water_spout) == numel(loc) + 1
+        mask_water_spout = mask_water_spout(2:end);
+    end
+    if numel(mask_nestlet_square_centermask_rear) == numel(loc) + 1
+        mask_nestlet_square_center = mask_nestlet_square_center(2:end);
+    end
     tbl_sub.velocity_binned{i_row} = splitapply(@nanmean, velocity, findgroups(loc));
     tbl_sub.rear_binned{i_row} = splitapply(@nanmean, mask_rear, findgroups(loc));
     tbl_sub.food_binned{i_row} = splitapply(@nanmean, mask_food, findgroups(loc));
