@@ -8,13 +8,13 @@ name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
-name_substance = {}; % For all leave empty
+% name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
-% name_substance = {'None'};
+name_substance = {'None'};
 % name_substance = {'Sal', 'Scop'};
 
-name_mouse = {}; % For all mice leave empty
-% name_mouse = {'3456'};
+% name_mouse = {}; % For all mice leave empty
+name_mouse = {'3452'};
 
 name_sex = {}; % For all mice leave empty
 
@@ -173,7 +173,9 @@ for i_row = 1:size(tbl_sub, 1)
         temp_add = numel(missing_bins);
         loc(end + (1:temp_add)) = missing_bins;
         velocity(end + (1:temp_add)) = NaN; 
+        mask_rear = double(mask_rear); % Only single & double support NaN, not logical or int types
         mask_rear(end + (1:temp_add)) = NaN; 
+        mask_food = double(mask_food); % Only single & double support NaN, not logical or int types
         mask_food(end + (1:temp_add)) = NaN; 
     end
     if numel(mask_food) == numel(loc) + 1
