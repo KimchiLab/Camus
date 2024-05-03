@@ -1,5 +1,5 @@
 % Returns a table of all injections (tbl_inj) and the subset that match the requested conditions (tbl_sub)
-function [tbl_sub, tbl_inj] = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype, age_mo_min, age_mo_max)
+function [tbl_sub, tbl_inj] = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype, age_limit_mo, dose_limit_mg_kg)
 
 %% Default values
 if ~exist('dir_spreadsheet', 'var')
@@ -12,11 +12,11 @@ end
 if ~exist('name_lightdark', 'var')
     name_lightdark = {'Dark'};
 end
-if ~exist('age_mo_min', 'var') || isempty(age_mo_min)
-    age_mo_min = -inf;
+if ~exist('age_limit_mo', 'var') || isempty(age_limit_mo)
+    age_limit_mo = [-inf inf];
 end
-if ~exist('age_mo_max', 'var') || isempty(age_mo_max)
-    age_mo_max = inf;
+if ~exist('dose_limit_mg_kg ', 'var') || isempty(dose_limit_mg_kg )
+    dose_limit_mg_kg  = [-inf inf];
 end
 
 %% Load injection data
@@ -51,8 +51,8 @@ end
 if exist('name_genotype', 'var') && numel(name_genotype)
     mask_include = mask_include & startsWith(tbl_inj.Genotype, name_genotype, 'IgnoreCase', true);
 end
-mask_include = mask_include & tbl_inj.Age_moEst_ >= age_mo_min;
-mask_include = mask_include & tbl_inj.Age_moEst_ <= age_mo_max;
+mask_include = mask_include & (age_limit_mo(1) <= tbl_inj.Age_moEst_ & tbl_inj.Age_moEst_ <= age_limit_mo(2));
+mask_include = mask_include & (dose_limit_mg_kg (1) <= tbl_inj.Dose_mg_kg_ & tbl_inj.Dose_mg_kg_ <= dose_limit_mg_kg (2));
 tbl_sub = tbl_inj(mask_include, :);
 
 %% Sort rows

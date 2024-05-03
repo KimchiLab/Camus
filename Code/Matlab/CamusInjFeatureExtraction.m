@@ -1,28 +1,34 @@
 %% PATHs: Go to script/code folder (vs temporarily add to path)
+cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
 camus_dir = CamusDir();
 
 %% Set Parameters for which Sessions to Analyze
 % name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark', 'Light'};
-% name_lightdark = {'Dark'};
-name_lightdark = {'Light'};
+ name_lightdark = {'Dark'};
+% name_lightdark = {'Light'};
 
-% name_substance = {}; % For all leave empty
+ name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
 % name_substance = {'None'};
-name_substance = {'Sal'};
+% name_substance = {'Sal'};
 
 name_mouse = {}; % For all mice leave empty
- name_mouse = {'K0145'};
+% name_mouse = {'K0145'};
+
 
 name_sex = {}; % For all mice leave empty
 
 name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
-% Age limits in months
-age_mo_min = []; % For all mice leave empty, otherwise specify as number of months, e.g. = 8;
-age_mo_max = []; % For all mice leave empty
+% Age limits in months [min max]
+age_limit_mo = [8 inf]; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
+% age_limit_mo = [-inf inf]; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
+% age_limit_mo = [8 inf];
+
+% Dose limits in mg/kg [min max]
+dose_limit_mg_kg = [0.5 inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
 
 % Time for analysis in units of hours surrounding injections, currently assuming integers below
 hour_pre = -1;
@@ -196,6 +202,11 @@ for i_row = 1:size(tbl_sub, 1)
        % mask_rear(end + (1:temp_add)) = NaN; 
         mask_food(end + (1:temp_add)) = false; 
         mask_water_spout(end + (1:temp_add)) = false;
+        mask_rear = double(mask_rear); % Only single & double support NaN, not logical or int types
+        mask_rear(end + (1:temp_add)) = NaN; 
+        mask_food = double(mask_food); % Only single & double support NaN, not logical or int types
+        mask_food(end + (1:temp_add)) = NaN; 
+
     end
     if numel(mask_food) == numel(loc) + 1
         mask_food = mask_food(2:end);
