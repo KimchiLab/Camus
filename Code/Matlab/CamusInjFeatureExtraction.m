@@ -3,9 +3,9 @@ cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory
 camus_dir = CamusDir();
 
 %% Set Parameters for which Sessions to Analyze
-name_lightdark = {}; % For all leave empty
+% name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark', 'Light'};
-% name_lightdark = {'Dark'};
+name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
 name_substance = {}; % For all leave empty
@@ -22,9 +22,9 @@ name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
 % Age limits in months [min max]
-age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
+% age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
 % age_limit_mo = [-inf inf]; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
-% age_limit_mo = [8 inf];
+age_limit_mo = [8 inf];
 
 % Dose limits in mg/kg [min max]
 dose_limit_mg_kg = [-inf inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
@@ -211,6 +211,8 @@ for i_row = 1:size(tbl_sub, 1)
     tbl_sub.velocity_binned{i_row} = splitapply(@nanmean, velocity, findgroups(loc));
     tbl_sub.rear_binned{i_row} = splitapply(@nanmean, mask_rear, findgroups(loc));
     tbl_sub.food_binned{i_row} = splitapply(@nanmean, mask_food, findgroups(loc));
+    tbl_sub.water_binned{i_row} = splitapply(@nanmean, mask_water_spout, findgroups(loc));
+    tbl_sub.nestlet_interact_binned{i_row} = splitapply(@nanmean, mask_nestlet_square_center, findgroups(loc));
 
     % % Plot binned data
     % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.velocity_binned{i_row})
