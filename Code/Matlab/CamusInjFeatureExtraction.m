@@ -143,11 +143,31 @@ for i_row = 1:size(tbl_sub, 1)
     mask_food = dist_head_hopper < 65 & dist_nosetip_hopper_x < 10;
 
     % Calculate distance of mouse to: water spout
+    % Calculate distance of mouse (head and nose tip) to: Water Spout
+    % Threshold is the mouse <x # of pixels from Water Spout
+    % Find Water Spout
+    str_part = {'WaterSpoutTip'};
+    [WaterSpoutTip_x, WaterSpoutTip_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    % Calculate distance
+    dist_head_water_spout = ( (MouseHead_x - WaterSpoutTip_x) .^ 2 + (MouseHead_y - WaterSpoutTip_y) .^ 2) .^ 0.5;
+    dist_nosetip_water_spout = ( (Nosetip_x - WaterSpoutTip_x) .^ 2 + (Nosetip_y - WaterSpoutTip_y) .^ 2) .^ 0.5;
+    mask_water_spout = dist_head_water_spout < 20 & dist_nosetip_water_spout < 10;
 
     % Nesting: When is nest made?
     % Nesting: is the mouse on/in the nest?
     % Nesting: is the mouse building the nest?
-    
+
+    % Nestlet Interaction
+    % Extract x and y coordinates for the NestletSquareCenter joint
+    str_part = {'NestletSquareCenter'};
+    [NestletSquareCenter_x, NestletSquareCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    % Calculate distance between the NestletSquareCenter and mouse head joints
+    dist_head_nestlet_square_center = ( (MouseHead_x - NestletSquareCenter_x) .^ 2 + (MouseHead_y - NestletSquareCenter_y) .^ 2) .^ 0.5;
+    % Calculate distance between the Nosetip and NestletSquareCenter in the x-direction
+    dist_nosetip_nestlet_square_center_x = Nosetip_x - NestletSquareCenter_x;
+    % Create a mask to identify frames where the mouse head is within 20 units of the NestletSquareCenter and the Nosetip is within 10 units of the NestletSquareCenter in the x-direction
+    mask_nestlet_square_center = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
+
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge
     % Or head in frame but lower body not: standing up in center
@@ -177,6 +197,10 @@ for i_row = 1:size(tbl_sub, 1)
         mask_rear(end + (1:temp_add)) = NaN; 
         mask_food = double(mask_food); % Only single & double support NaN, not logical or int types
         mask_food(end + (1:temp_add)) = NaN; 
+        mask_water_spout = double(mask_water_spout); % Only single & double support NaN, not logical or int types
+        mask_water_spout(end + (1:temp_add)) = NaN; 
+        mask_nestlet_square_center = double(mask_nestlet_square_center); % Only single & double support NaN, not logical or int types
+        mask_nestlet_square_center(end + (1:temp_add)) = NaN; 
     end
     if numel(mask_food) == numel(loc) + 1
         mask_food = mask_food(2:end);
