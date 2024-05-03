@@ -8,13 +8,13 @@ name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
-% name_substance = {}; % For all leave empty
+name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
-name_substance = {'None'};
+% name_substance = {'None'};
 % name_substance = {'Sal', 'Scop'};
 
-% name_mouse = {}; % For all mice leave empty
-name_mouse = {'3452'};
+name_mouse = {}; % For all mice leave empty
+% name_mouse = {'3452'};
 
 name_sex = {}; % For all mice leave empty
 
