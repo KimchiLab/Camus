@@ -1,55 +1,38 @@
-%% PATHs: Go to script/code folder (vs temporarily add to path)
-cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
-camus_dir = CamusDir();
+function [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub, hour_limit)
 
-%% Set Parameters for which Sessions to Analyze
-name_lightdark = {}; % For all leave empty
-% name_lightdark = {'Dark', 'Light'};
-% name_lightdark = {'Dark'};
-% name_lightdark = {'Light'};
-
-name_substance = {}; % For all leave empty
-% name_substance = {'Sal', 'Scop', 'LPS', 'None'};
-% name_substance = {'None'};
-% name_substance = {'Sal', 'Scop'};
-
-name_mouse = {}; % For all mice leave empty
-% name_mouse = {'3456'};
-
-name_sex = {}; % For all mice leave empty
-
-name_genotype = {}; % For all mice leave empty
-% name_genotype = {'WT'};
-
-% Age limits in months [min max]
-age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
-% age_limit_mo = [-inf inf]; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
-% age_limit_mo = [8 inf];
-
-% Dose limits in mg/kg [min max]
-dose_limit_mg_kg = [-inf inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
-
-% Time for analysis in units of hours surrounding injections, currently assuming integers below
-hour_pre = -1;
-% hour_post = 1;
-% hour_post = 24;
-hour_post = 72; 
-
-%% Based on above parameters, identify injections and video files
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype, age_limit_mo, dose_limit_mg_kg);
-
-%% Load Camus frame timestamp info from csv files
-tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_post, hour_pre, camus_dir.data_parent);
-tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub); % This can probably be done within the code below?
+%%% Need to limit to only requesting 1 file at a time?
+if size(tbl_sub, 1) ~= 1
+    fprintf('!!! Error: %s currently only supports 1 Camus merge session at a time\n', mfilename);
+    tbl_file = [];
+    tbl_dlc = [];
+    return;
+end
 
 %% Load DLC data for each row/injection
 % This code just merges DLC data without calculating any features
-t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
+% t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
     % Check if file already processed/saved?
     str_substance = tbl_sub.Substance{i_row};
     str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-    file_save = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_pre, hour_post);
+    file_merge_dlc = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
+    dir_summary = fullfile(camus_dir.data_parent, 'Summary');
+    fullfile_dlc = fullfile(dir_summary, file_merge_dlc);
+    if exist(fullfile_dlc, 'file')
+        load(fullfile_dlc, 'tbl_feature', 'tbl_file');
+        if numel(tbl_file.dts_frame{:}) == size(tbl_feature, 1) && isempty(tbl_feature)
+            return;
+        elseif numel(tbl_file.dts_frame{:}) ~= size(tbl_feature, 1) 
+            fprintf('!!! Mismatch frame timestamps (%d) and frame features (%d), skipping !!!\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
+        elseif isempty(tbl_feature)
+            fprintf('No feature data in %s\n', file_merge_feature);
+        end
+    end
+
+    % File not already processed, continue to process/merge
+    % Load Camus frame timestamp info from csv files
+    tbl_sub(i_row, :) = CamusIdentifyVideoFiles(tbl_sub(i_row, :), hour_limit(2), hour_limit(1), camus_dir.data_parent);
+    tbl_sub(i_row, :) = CamusIdentifyFrameTimestamps(tbl_sub(i_row, :)); % This can probably be done within the code below?
 
     dir_data_sub = fullfile(camus_dir.data_parent, tbl_sub.MouseID{i_row});
     cell_file_avi = tbl_sub.file_inj{i_row};
@@ -59,7 +42,7 @@ for i_row = 1:size(tbl_sub, 1)
     t_file = TimeCounter(numel(tbl_sub.file_csv{i_row}), 1, 'File');
     for i_file = 1:num_file_avi  % No major speedup with parfor, neither on first loop nor second, and on third cache-ing? dominates
         source_filename = fullfile(dir_data_sub, cell_file_avi{i_file});
-        [file_dir, file_name, file_ext] = fileparts(source_filename);
+        [file_dir, file_name] = fileparts(source_filename);
         file_dlc_csv = dir(sprintf('%sDLC*.csv', fullfile(file_dir, file_name)));
         % What to do if more than 1 type of DLC analysis: choose most recent, this occurs when DLC models have been updated, with a new name, and rerun
         if numel(file_dlc_csv) > 1
@@ -109,12 +92,10 @@ for i_row = 1:size(tbl_sub, 1)
     tbl_dlc = vertcat(cell_table{:}); % Out of memory with 64GB when doing multiple sessions simultaneously (>=36). Max would be 128 on current analysis machine: 4 x DDR DIMM sockets supporting up to 128 GB (32 GB single DIMM capacity) of system memory 
     clear cell_table;
     if numel(tbl_dlc)
-        file_save = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_pre, hour_post);
         dir_save = fullfile(camus_dir.data_parent, 'Summary');
-        fprintf('Saving as %s in %s...\n', file_save, dir_save);
+        fprintf('Saving as %s in %s...\n', file_merge_dlc, dir_save);
         tbl_file = tbl_sub(i_row, :);
-        save(fullfile(dir_save, file_save), 'tbl_file', 'hour_pre', 'hour_post', 'tbl_dlc', '-mat', '-v7.3');
-        clear tbl_dlc tbl_file;
+        save(fullfile(dir_save, file_merge_dlc), 'tbl_file', 'hour_limit', 'tbl_dlc', '-mat', '-v7.3');
     end
-    t_row = t_row.UpdateStep;
+%     t_row = t_row.UpdateStep;
 end

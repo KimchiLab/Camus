@@ -1,68 +1,35 @@
-%% PATHs: Go to script/code folder (vs temporarily add to path)
-cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
-camus_dir = CamusDir();
+function [tbl_file, tbl_feature] = CamusInjFeatureExtraction(camus_dir, tbl_sub, hour_limit)
 
-%% Set Parameters for which Sessions to Analyze
-% name_lightdark = {}; % For all leave empty
-% name_lightdark = {'Dark', 'Light'};
-name_lightdark = {'Dark'};
-% name_lightdark = {'Light'};
+% Default empty table return arguments
+tbl_file = table;
+tbl_feature = table;
+%%% Need to limit to only requesting 1 file at a time?
+if size(tbl_sub, 1) ~= 1
+    fprintf('!!! Error: %s currently only supports 1 Camus merge session at a time\n', mfilename);
+    return;
+end
 
-name_substance = {}; % For all leave empty
-% name_substance = {'Sal', 'Scop', 'LPS', 'None'};
-% name_substance = {'None'};
-% name_substance = {'Sal', 'Scop'};
-
-name_mouse = {}; % For all mice leave empty
-% name_mouse = {'3452'};
-
-name_sex = {}; % For all mice leave empty
-
-name_genotype = {}; % For all mice leave empty
-% name_genotype = {'WT'};
-
-% Age limits in months [min max]
-% age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
-% age_limit_mo = [-inf inf]; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
-age_limit_mo = [8 inf];
-
-% Dose limits in mg/kg [min max]
-dose_limit_mg_kg = [-inf inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
-
-% Time for analysis in units of hours surrounding injections, currently assuming integers below
-hour_pre = -1;
-% hour_post = 1;
-% hour_post = 24;
-hour_post = 72; 
-
-%% Based on above parameters, identify injections and video files
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
-
-%% Begin analysis of DLC data by merged session 
-% to extract usable features/data, e.g. velocity over frames/time
-t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
-    % Load relevant dlc merged data
-    dir_summary = fullfile(camus_dir.data_parent, 'Summary');
+    % Check if feature file already exists
     str_substance = tbl_sub.Substance{i_row};
     str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-    file_dlc = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_pre, hour_post);
-
-    fullfile_dlc = fullfile(dir_summary, file_dlc);
+    file_merge_feature = sprintf('CamusFeatureMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
+    dir_summary = fullfile(camus_dir.data_parent, 'Summary');
+    fullfile_dlc = fullfile(dir_summary, file_merge_feature);
     if exist(fullfile_dlc, 'file')
-        load(fullfile_dlc, 'tbl_dlc', 'tbl_file');
-        if numel(tbl_file.dts_frame{:}) ~= size(tbl_dlc, 1)
-            fprintf('!!! Mismatch frame timestamps (%d) and frame DLC eval (%d), skipping !!!\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
-            continue;
+        load(fullfile_dlc, 'tbl_feature', 'tbl_file');
+        if numel(tbl_file.dts_frame{:}) == size(tbl_feature, 1) && isempty(tbl_feature)
+            return;
+        elseif numel(tbl_file.dts_frame{:}) ~= size(tbl_feature, 1) 
+            fprintf('!!! Mismatch frame timestamps (%d) and frame features (%d), skipping !!!\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
+        elseif isempty(tbl_feature)
+            fprintf('No feature data in %s\n', file_merge_feature);
         end
-    else
-        continue;
     end
-    if isempty(tbl_dlc)
-        fprintf('No dlc data in %s\n', file_dlc);
-        continue;
-    end
-
+    
+    % Get relevant dlc merged data: if not present will be created internally
+    [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub(i_row, :), hour_limit);
+    
     % % How often are points found?
     % idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
     % p_thresh = 0.9;
@@ -70,21 +37,21 @@ for i_row = 1:size(tbl_sub, 1)
     %     fprintf('%.3f %s\n', mean(tbl_dlc{:, idx_p(i_col)} > p_thresh, 'omitmissing'), tbl_dlc.Properties.VariableNames{idx_p(i_col)});
     % end
     % fprintf('\n');
-
+    
     % check/save/remove constant vars
-
+    
     % Find mouse "center", just average all valid points and carry forward or interpolate when all NaN
     p_thresh = 0.9;
     str_part = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck', 'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
     [MouseCenter_x, MouseCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
-
+    
     % % Plot mouse position using dots
     % clf;
     % h_plot = plot(MouseCenter_x, MouseCenter_y, '.');
     % set(h_plot, 'MarkerSize', 1);
     % axis equal tight;
     % set(gca, "YDir", "reverse");
-
+    
     % % Plot position in cage using histogram
     % bin_step = 20;
     % bin_x = 0:bin_step:640;
@@ -100,13 +67,13 @@ for i_row = 1:size(tbl_sub, 1)
     % set(gca, "YDir", "reverse");
     % axis equal tight
     % colorbar;
-
+    
     % Movement/velocity
     dts_frame = tbl_file.dts_frame{1}(:); % There should only be 1 row in this table
     distance = (diff(MouseCenter_x).^2 + diff(MouseCenter_y).^2) .^ 0.5;  % in units of pixels
     velocity = distance ./ seconds(diff(dts_frame));  % in units of pixels / sec;
     % velocity = distance ./ seconds(diff(tbl_sub.dts_frame{i_row}));  % in units of pixels / sec
-
+    
     % % Plot velocity over time
     % plot(dts_frame(2:end), velocity);
     % axis tight;
@@ -127,7 +94,7 @@ for i_row = 1:size(tbl_sub, 1)
     %     set(h_patch, 'EdgeColor', 'none');
     %     h_patch.FaceAlpha = 0.3;
     % end
-
+    
     % Calculate distance of mouse (center? or nose and/or eyes?) to: hopper
     % Threshold is the mouse <x # of pixels from hopper
     % Find Hopper
@@ -141,7 +108,7 @@ for i_row = 1:size(tbl_sub, 1)
     dist_head_hopper = ( (MouseHead_x - FoodHopper_x) .^ 2 + (MouseHead_y - FoodHopper_y) .^ 2) .^ 0.5;
     dist_nosetip_hopper_x = Nosetip_x - FoodHopper_x;
     mask_food = dist_head_hopper < 65 & dist_nosetip_hopper_x < 10;
-
+    
     % Calculate distance of mouse to: water spout
     % Calculate distance of mouse (head and nose tip) to: Water Spout
     % Threshold is the mouse <x # of pixels from Water Spout
@@ -152,11 +119,11 @@ for i_row = 1:size(tbl_sub, 1)
     dist_head_water_spout = ( (MouseHead_x - WaterSpoutTip_x) .^ 2 + (MouseHead_y - WaterSpoutTip_y) .^ 2) .^ 0.5;
     dist_nosetip_water_spout = ( (Nosetip_x - WaterSpoutTip_x) .^ 2 + (Nosetip_y - WaterSpoutTip_y) .^ 2) .^ 0.5;
     mask_water_spout = dist_head_water_spout < 20 & dist_nosetip_water_spout < 10;
-
+    
     % Nesting: When is nest made?
     % Nesting: is the mouse on/in the nest?
     % Nesting: is the mouse building the nest?
-
+    
     % Nestlet Interaction
     % Extract x and y coordinates for the NestletSquareCenter joint
     str_part = {'NestletSquareCenter'};
@@ -167,7 +134,7 @@ for i_row = 1:size(tbl_sub, 1)
     dist_nosetip_nestlet_square_center_x = Nosetip_x - NestletSquareCenter_x;
     % Create a mask to identify frames where the mouse head is within 20 units of the NestletSquareCenter and the Nosetip is within 10 units of the NestletSquareCenter in the x-direction
     mask_nestlet_square_center = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
-
+    
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge
     % Or head in frame but lower body not: standing up in center
@@ -180,83 +147,16 @@ for i_row = 1:size(tbl_sub, 1)
     mask_rear = (isnan(MouseHead_x) & ~isnan(MouseBody_x)) | ...
                 (~isnan(MouseHead_x) & isnan(MouseBody_x)) | ...
                 mask_face;
-
+    
     % Grooming: When grooming?
-
-    % Convert to binned values (histogram) over time
-    dur_bin = minutes(1);
-    dur_edges = hours(0):dur_bin:hours(hour_post);
-    tbl_sub.dts_edges{i_row} = tbl_sub.dts_inj(i_row) + dur_edges;
-    loc = discretize(dts_frame(2:end), tbl_sub.dts_edges{i_row});
-    if numel(unique(loc(~isnan(loc)))) < numel(tbl_sub.dts_edges{i_row})-1
-        missing_bins = setdiff(1:numel(tbl_sub.dts_edges{i_row})-1, unique(loc(~isnan(loc))));
-        temp_add = numel(missing_bins);
-        loc(end + (1:temp_add)) = missing_bins;
-        velocity(end + (1:temp_add)) = NaN; 
-        mask_rear = double(mask_rear); % Only single & double support NaN, not logical or int types
-        mask_rear(end + (1:temp_add)) = NaN; 
-        mask_food = double(mask_food); % Only single & double support NaN, not logical or int types
-        mask_food(end + (1:temp_add)) = NaN; 
-        mask_water_spout = double(mask_water_spout); % Only single & double support NaN, not logical or int types
-        mask_water_spout(end + (1:temp_add)) = NaN; 
-        mask_nestlet_square_center = double(mask_nestlet_square_center); % Only single & double support NaN, not logical or int types
-        mask_nestlet_square_center(end + (1:temp_add)) = NaN; 
+    
+    % Save individual sessions, process one by one to extract features in next function
+    tbl_dlc = vertcat(cell_table{:}); % Out of memory with 64GB when doing multiple sessions simultaneously (>=36). Max would be 128 on current analysis machine: 4 x DDR DIMM sockets supporting up to 128 GB (32 GB single DIMM capacity) of system memory 
+    clear cell_table;
+    if numel(tbl_dlc)
+        dir_save = fullfile(camus_dir.data_parent, 'Summary');
+        fprintf('Saving as %s in %s...\n', file_merge_dlc, dir_save);
+        tbl_file = tbl_sub(i_row, :);
+        save(fullfile(dir_save, file_merge_dlc), 'tbl_file', 'hour_limit', 'tbl_dlc', '-mat', '-v7.3');
     end
-    if numel(mask_food) == numel(loc) + 1
-        mask_food = mask_food(2:end);
-    end
-    if numel(mask_rear) == numel(loc) + 1
-        mask_rear = mask_rear(2:end);
-    end
-    if numel(mask_water_spout) == numel(loc) + 1
-        mask_water_spout = mask_water_spout(2:end);
-    end
-    if numel(mask_nestlet_square_center) == numel(loc) + 1
-        mask_nestlet_square_center = mask_nestlet_square_center(2:end);
-    end
-    tbl_sub.velocity_binned{i_row} = splitapply(@nanmean, velocity, findgroups(loc));
-    tbl_sub.rear_binned{i_row} = splitapply(@nanmean, mask_rear, findgroups(loc));
-    tbl_sub.food_binned{i_row} = splitapply(@nanmean, mask_food, findgroups(loc));
-    tbl_sub.water_binned{i_row} = splitapply(@nanmean, mask_water_spout, findgroups(loc));
-    tbl_sub.nestlet_interact_binned{i_row} = splitapply(@nanmean, mask_nestlet_square_center, findgroups(loc));
-
-    % % Plot binned data
-    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.velocity_binned{i_row})
-    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.rear_binned{i_row})
-    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.food_binned{i_row})
-    % axis tight;
-
-    % Update timer
-    t_row = t_row.UpdateStep;
 end
-
-% %% Save combined data w/Vel
-file_save = sprintf('DbCamusInjPreprocessFeatures-%s.mat', DateTimestamp());
-dir_summary = fullfile(camus_dir.data_parent, 'Summary');
-tic;
-fprintf('Saving as %s in %s...\n', file_save, dir_summary);
-save(fullfile(dir_summary, file_save), '-mat', '-v7.3');
-fprintf('Done %.1f sec\n', toc);
-
-
-% %% Play "Movie" of frames
-% idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
-% p_thresh = 0.9;
-% clf;
-% width = 640;
-% height = 360;
-% hold on;
-% axis equal;
-% axis([0 width, 0 height]);
-% set(gca, 'YDir', 'reverse');
-% for i_frame = 1:30:size(tbl_dlc, 1)
-%     cla; 
-%     for i_col = 1:numel(idx_p)
-%         if tbl_dlc{i_frame, idx_p(i_col)} > p_thresh
-%             plot(tbl_dlc{i_frame, idx_p(i_col)-2}, tbl_dlc{i_frame, idx_p(i_col)-1}, '.k');
-%         end
-%     end
-%     title(i_frame);
-%     pause(0.001);
-% end
-
