@@ -14,7 +14,7 @@ for i_row = 1:size(tbl_sub, 1)
     % Check if feature file already exists
     str_substance = tbl_sub.Substance{i_row};
     str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-    file_merge_feature = sprintf('CamusFeatureMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
+    file_merge_feature = sprintf('CamusMergeFeature-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
     dir_summary = fullfile(camus_dir.data_parent, 'Summary');
     fullfile_dlc = fullfile(dir_summary, file_merge_feature);
     if exist(fullfile_dlc, 'file')

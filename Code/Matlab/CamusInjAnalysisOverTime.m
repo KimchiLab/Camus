@@ -8,9 +8,9 @@ name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
-% name_substance = {}; % For all leave empty
+name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
-name_substance = {'None'};
+% name_substance = {'None'};
 % name_substance = {'Sal', 'Scop'};
 
 name_mouse = {}; % For all mice leave empty
@@ -41,57 +41,30 @@ dur_bin = minutes(1); % Duration of bins for saving, can always be made longer l
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
 dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at injection time, even if collected earlier (for now)
 
-t_row = TimeCounter(size(tbl_sub, 1), 1, 'Camus Inj Row');
+t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
 for i_row = 1:size(tbl_sub, 1)
-    [tbl_file, tbl_feature] = CamusInjFeatureExtraction(camus_dir, tbl_sub(i_row, :), hour_limit);
-    if numel(tbl_feature)
-        % Convert to bin values (histogram) over time
-        tbl_sub.dts_edges{i_row} = tbl_sub.dts_inj(i_row) + dur_edges;
-        % discretize assigns each dts_frame timestamp to a position between bin edges
-        loc = discretize(tbl_feature.dts_frame, tbl_sub.dts_edges{i_row});
-    
-        % Is there any missing timestamp bins--i.e. if timestamps do not extend the full amount of the expected edges?
-        missing_bins = setdiff(1:numel(tbl_sub.dts_edges{i_row})-1, unique(loc(~isnan(loc))));
-        if numel(missing_bins)
-            temp_add = numel(missing_bins);
-            idx_add = numel(loc) + (1:temp_add);
-            loc(idx_add) = missing_bins;
-            col_class = varfun(@class,tbl_feature,'OutputFormat','cell');
-            warning('off', 'MATLAB:table:RowsAddedExistingVars');
-            mask_dt = strcmpi(col_class, 'datetime');
-            tbl_feature{idx_add, mask_dt} = NaT;
-            mask_double = strcmpi(col_class, 'double');
-            tbl_feature{idx_add, mask_double} = NaN; % Only single & double support NaN, not logical or int types
-            % Covnvert to double in order to include NaN
-            idx_logical = find(strcmpi(col_class, 'logical'));
-            for i_col = 1:numel(idx_logical)
-                temp_col_name = tbl_feature.Properties.VariableNames{idx_logical(i_col)};
-                tbl_feature.(temp_col_name) = double(tbl_feature.(temp_col_name));
-            end
-            tbl_feature{idx_add, mask_logical} = NaN; % Only single & double support NaN, not logical or int types
-            warning('on', 'MATLAB:table:RowsAddedExistingVars');
-        end
-    
-        % Calculate and assign bin features back to main table subset
-        temp_groups = findgroups(loc);
-        for i_col = 1:size(tbl_feature, 2)
-            bin_col_name = sprintf('bin_%s', tbl_feature.Properties.VariableNames{i_col});
-            tbl_sub.(bin_col_name){i_row} = splitapply(@(x)mean(x,'omitnan'), tbl_feature{:, i_col}, temp_groups);
-        end
-    
-        % % Plot bin data
-        % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.velocity_bin{i_row})
-        % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.rear_bin{i_row})
-        % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.food_bin{i_row})
-        % axis tight;
+    fprintf('%3d/%3d %s: %s\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, tbl_sub.Substance{i_row})
+    [tbl_bin, tbl_file] = CamusInjFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin);
+
+    % Redistribute to columns
+    for i_col = 1:size(tbl_bin, 2)
+        col_name = tbl_bin.Properties.VariableNames{i_col};
+        temp_data = tbl_bin{:, i_col};
+        tbl_sub.(col_name){i_row} = temp_data(:)'; % convert from col to row to match overall table structure
     end
+
+    % % Plot bin data
+    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.velocity_bin{i_row})
+    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.rear_bin{i_row})
+    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.food_bin{i_row})
+    % axis tight;
     
     % Update timer
     t_row = t_row.UpdateStep;
 end
 
-% %% Save combined data w/Vel
-file_save = sprintf('DbCamusInjbinFeatures-%s.mat', DateTimestamp());
+% %% Save combined binned data
+file_save = sprintf('CamusInjDbBinFeatures-%s.mat', DateTimestamp());
 dir_summary = fullfile(camus_dir.data_parent, 'Summary');
 tic;
 fprintf('Saving as %s in %s...\n', file_save, dir_summary);

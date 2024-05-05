@@ -15,7 +15,7 @@ for i_row = 1:size(tbl_sub, 1)
     % Check if file already processed/saved?
     str_substance = tbl_sub.Substance{i_row};
     str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-    file_merge_dlc = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
+    file_merge_dlc = sprintf('CamusMergeDlc-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
     dir_summary = fullfile(camus_dir.data_parent, 'Summary');
     fullfile_dlc = fullfile(dir_summary, file_merge_dlc);
     if exist(fullfile_dlc, 'file')
@@ -44,8 +44,8 @@ for i_row = 1:size(tbl_sub, 1)
     end
 
     cell_table = cell(num_file_avi, 1);
-    fprintf('\n%3d/%3d: Mouse %s (%d files)\n', i_row, size(tbl_file, 1), tbl_file.MouseID{:}, num_file_avi);
-    t_file = TimeCounter(numel(tbl_file.file_csv{:}), 1, 'File');
+    % fprintf('%s: %3d/%3d: Mouse %s (%d files)\n', mfilename, i_row, size(tbl_file, 1), tbl_file.MouseID{:}, num_file_avi);
+    t_file = TimeCounter(numel(tbl_file.file_csv{:}), 1, sprintf('%s', mfilename));
     for i_file = 1:num_file_avi  % No major speedup with parfor, neither on first loop nor second, and on third cache-ing? dominates
         source_filename = fullfile(dir_data_sub, cell_file_avi{i_file});
         [file_dir, file_name] = fileparts(source_filename);
