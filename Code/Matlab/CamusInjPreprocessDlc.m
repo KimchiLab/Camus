@@ -19,27 +19,33 @@ for i_row = 1:size(tbl_sub, 1)
     dir_summary = fullfile(camus_dir.data_parent, 'Summary');
     fullfile_dlc = fullfile(dir_summary, file_merge_dlc);
     if exist(fullfile_dlc, 'file')
-        load(fullfile_dlc, 'tbl_feature', 'tbl_file');
-        if numel(tbl_file.dts_frame{:}) == size(tbl_feature, 1) && isempty(tbl_feature)
+        load(fullfile_dlc, 'tbl_dlc', 'tbl_file');
+        if numel(tbl_file.dts_frame{:}) == size(tbl_dlc, 1) && ~isempty(tbl_dlc)
             return;
-        elseif numel(tbl_file.dts_frame{:}) ~= size(tbl_feature, 1) 
+        elseif numel(tbl_file.dts_frame{:}) ~= size(tbl_dlc, 1) 
             fprintf('!!! Mismatch frame timestamps (%d) and frame features (%d), skipping !!!\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
-        elseif isempty(tbl_feature)
-            fprintf('No feature data in %s\n', file_merge_feature);
+        elseif isempty(tbl_dlc)
+            fprintf('No feature data in %s\n', file_merge_dlc);
         end
     end
 
     % File not already processed, continue to process/merge
     % Load Camus frame timestamp info from csv files
-    tbl_sub(i_row, :) = CamusIdentifyVideoFiles(tbl_sub(i_row, :), hour_limit(2), hour_limit(1), camus_dir.data_parent);
-    tbl_sub(i_row, :) = CamusIdentifyFrameTimestamps(tbl_sub(i_row, :)); % This can probably be done within the code below?
+    tbl_file = CamusIdentifyVideoFiles(tbl_sub(i_row, :), hour_limit(2), hour_limit(1), camus_dir.data_parent);
+    tbl_file = CamusIdentifyFrameTimestamps(tbl_file); % This can probably be done within the code below?
 
-    dir_data_sub = fullfile(camus_dir.data_parent, tbl_sub.MouseID{i_row});
-    cell_file_avi = tbl_sub.file_inj{i_row};
+    dir_data_sub = fullfile(camus_dir.data_parent, tbl_file.MouseID{:});
+    cell_file_avi = tbl_file.file_inj{:};
     num_file_avi = numel(cell_file_avi);
+    if num_file_avi == 0
+        fprintf('!!! Error: No avi files found in order to merge/save %s\n', file_merge_dlc);
+        tbl_dlc = table;
+        return;
+    end
+
     cell_table = cell(num_file_avi, 1);
-    fprintf('\n%3d/%3d: Mouse %s (%d files)\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, num_file_avi);
-    t_file = TimeCounter(numel(tbl_sub.file_csv{i_row}), 1, 'File');
+    fprintf('\n%3d/%3d: Mouse %s (%d files)\n', i_row, size(tbl_file, 1), tbl_file.MouseID{:}, num_file_avi);
+    t_file = TimeCounter(numel(tbl_file.file_csv{:}), 1, 'File');
     for i_file = 1:num_file_avi  % No major speedup with parfor, neither on first loop nor second, and on third cache-ing? dominates
         source_filename = fullfile(dir_data_sub, cell_file_avi{i_file});
         [file_dir, file_name] = fileparts(source_filename);
@@ -59,10 +65,10 @@ for i_row = 1:size(tbl_sub, 1)
         cell_table{i_file}.File = repmat(i_file, num_frame_dlc, 1);
         cell_table{i_file} = cell_table{i_file}(:, ['File', cell_table{i_file}.Properties.VariableNames(~strcmp(cell_table{i_file}.Properties.VariableNames, 'File'))]);
         % Resolve any mismatches here
-        mask_frame_file_csv = tbl_sub.idx_vid_for_frame{i_row} == i_file;
+        mask_frame_file_csv = tbl_file.idx_vid_for_frame{:} == i_file;
         num_frame_csv = sum(mask_frame_file_csv);
         if num_frame_csv ~= num_frame_dlc
-            fprintf('!!! Frame Mismatch: %s (Row %d, File %d): %d Camus, %d DLC\n', tbl_sub.file_inj{i_row}{i_file}, i_row, i_file, num_frame_csv, num_frame_dlc);
+            fprintf('!!! Frame Mismatch: %s (Row %d, File %d): %d Camus, %d DLC\n', tbl_file.file_inj{:}{i_file}, i_row, i_file, num_frame_csv, num_frame_dlc);
             % Resolve by dropping extra timestamps?
             % DLC sometimes can not read some movie files -> recoding files helps -> but still misses some frames?
             % If could figure out which ones, then drop just them
@@ -75,7 +81,7 @@ for i_row = 1:size(tbl_sub, 1)
                 idx_remove = idx_remove(2:end);
                 col_adjust = {'dts_frame', 'idx_frame_in_vid', 'idx_vid_for_frame'};
                 for i_adjust = 1:numel(col_adjust)
-                    tbl_sub.(col_adjust{i_adjust}){i_row}(idx_frame_file(idx_remove)) = [];
+                    tbl_file.(col_adjust{i_adjust}){i_row}(idx_frame_file(idx_remove)) = [];
                 end
             else
                 num_diff = abs(num_frame_csv - num_frame_dlc);
@@ -94,8 +100,7 @@ for i_row = 1:size(tbl_sub, 1)
     if numel(tbl_dlc)
         dir_save = fullfile(camus_dir.data_parent, 'Summary');
         fprintf('Saving as %s in %s...\n', file_merge_dlc, dir_save);
-        tbl_file = tbl_sub(i_row, :);
-        save(fullfile(dir_save, file_merge_dlc), 'tbl_file', 'hour_limit', 'tbl_dlc', '-mat', '-v7.3');
+        save(fullfile(dir_save, file_merge_dlc), 'tbl_file', 'tbl_dlc', 'hour_limit', '-mat', '-v7.3');
     end
 %     t_row = t_row.UpdateStep;
 end

@@ -20,6 +20,7 @@ if ~exist('dose_limit_mg_kg ', 'var') || isempty(dose_limit_mg_kg )
 end
 
 %% Load injection data
+warning('off', 'MATLAB:table:ModifiedAndSavedVarnames');
 % file_spreadsheet = 'MouseColony.xlsx';
 file_spreadsheet = 'CamusInjections.xlsx';
 opts = detectImportOptions(fullfile(dir_spreadsheet, file_spreadsheet), 'Sheet', 'Injections');
@@ -31,6 +32,7 @@ opts = setvaropts(opts, 'Time', 'InputFormat', 'HH:mm');
 tbl_inj = readtable(fullfile(dir_spreadsheet, file_spreadsheet), opts, 'Sheet', 'Injections');
 tbl_inj.dts_inj = tbl_inj.DateInj + timeofday(tbl_inj.Time);
 tbl_inj.dts_inj.Format = 'yyyy/MM/dd HH:mm';
+warning('on', 'MATLAB:table:ModifiedAndSavedVarnames');
 
 %% Find relevant injections
 mask_include = true(size(tbl_inj, 1), 1);

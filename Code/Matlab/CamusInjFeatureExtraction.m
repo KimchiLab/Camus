@@ -3,6 +3,7 @@ function [tbl_file, tbl_feature] = CamusInjFeatureExtraction(camus_dir, tbl_sub,
 % Default empty table return arguments
 tbl_file = table;
 tbl_feature = table;
+
 %%% Need to limit to only requesting 1 file at a time?
 if size(tbl_sub, 1) ~= 1
     fprintf('!!! Error: %s currently only supports 1 Camus merge session at a time\n', mfilename);
@@ -17,18 +18,21 @@ for i_row = 1:size(tbl_sub, 1)
     dir_summary = fullfile(camus_dir.data_parent, 'Summary');
     fullfile_dlc = fullfile(dir_summary, file_merge_feature);
     if exist(fullfile_dlc, 'file')
-        load(fullfile_dlc, 'tbl_feature', 'tbl_file');
-        if numel(tbl_file.dts_frame{:}) == size(tbl_feature, 1) && isempty(tbl_feature)
-            return;
-        elseif numel(tbl_file.dts_frame{:}) ~= size(tbl_feature, 1) 
-            fprintf('!!! Mismatch frame timestamps (%d) and frame features (%d), skipping !!!\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
-        elseif isempty(tbl_feature)
+        load(fullfile_dlc, 'tbl_file', 'tbl_feature');
+        if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_feature', 'var') || isempty(tbl_feature)
             fprintf('No feature data in %s\n', file_merge_feature);
+            % %%% Check that all current features are present
+        else
+            return;
         end
     end
     
     % Get relevant dlc merged data: if not present will be created internally
     [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub(i_row, :), hour_limit);
+    if isempty(tbl_dlc)
+        fprintf('!!! Error: Dlc data missing prior to merge/save %s\n', file_merge_feature);
+        return;
+    end
     
     % % How often are points found?
     % idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
@@ -39,12 +43,13 @@ for i_row = 1:size(tbl_sub, 1)
     % fprintf('\n');
     
     % check/save/remove constant vars
+    tbl_feature.dts_frame = tbl_file.dts_frame{:};
     
     % Find mouse "center", just average all valid points and carry forward or interpolate when all NaN
     p_thresh = 0.9;
     str_part = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck', 'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
-    [MouseCenter_x, MouseCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
-    
+    [tbl_feature.MouseCenter_x, tbl_feature.MouseCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+
     % % Plot mouse position using dots
     % clf;
     % h_plot = plot(MouseCenter_x, MouseCenter_y, '.');
@@ -69,9 +74,8 @@ for i_row = 1:size(tbl_sub, 1)
     % colorbar;
     
     % Movement/velocity
-    dts_frame = tbl_file.dts_frame{1}(:); % There should only be 1 row in this table
-    distance = (diff(MouseCenter_x).^2 + diff(MouseCenter_y).^2) .^ 0.5;  % in units of pixels
-    velocity = distance ./ seconds(diff(dts_frame));  % in units of pixels / sec;
+    distance = (diff(tbl_feature.MouseCenter_x).^2 + diff(tbl_feature.MouseCenter_y).^2) .^ 0.5;  % in units of pixels
+    tbl_feature.Velocity = [NaN; distance ./ seconds(diff(tbl_feature.dts_frame))];  % in units of pixels / sec;
     % velocity = distance ./ seconds(diff(tbl_sub.dts_frame{i_row}));  % in units of pixels / sec
     
     % % Plot velocity over time
@@ -107,7 +111,7 @@ for i_row = 1:size(tbl_sub, 1)
     % Calculate feeding based on distance
     dist_head_hopper = ( (MouseHead_x - FoodHopper_x) .^ 2 + (MouseHead_y - FoodHopper_y) .^ 2) .^ 0.5;
     dist_nosetip_hopper_x = Nosetip_x - FoodHopper_x;
-    mask_food = dist_head_hopper < 65 & dist_nosetip_hopper_x < 10;
+    tbl_feature.Feeding = dist_head_hopper < 65 & dist_nosetip_hopper_x < 10;
     
     % Calculate distance of mouse to: water spout
     % Calculate distance of mouse (head and nose tip) to: Water Spout
@@ -118,7 +122,7 @@ for i_row = 1:size(tbl_sub, 1)
     % Calculate distance
     dist_head_water_spout = ( (MouseHead_x - WaterSpoutTip_x) .^ 2 + (MouseHead_y - WaterSpoutTip_y) .^ 2) .^ 0.5;
     dist_nosetip_water_spout = ( (Nosetip_x - WaterSpoutTip_x) .^ 2 + (Nosetip_y - WaterSpoutTip_y) .^ 2) .^ 0.5;
-    mask_water_spout = dist_head_water_spout < 20 & dist_nosetip_water_spout < 10;
+    tbl_feature.Drinking = dist_head_water_spout < 20 & dist_nosetip_water_spout < 10;
     
     % Nesting: When is nest made?
     % Nesting: is the mouse on/in the nest?
@@ -133,7 +137,7 @@ for i_row = 1:size(tbl_sub, 1)
     % Calculate distance between the Nosetip and NestletSquareCenter in the x-direction
     dist_nosetip_nestlet_square_center_x = Nosetip_x - NestletSquareCenter_x;
     % Create a mask to identify frames where the mouse head is within 20 units of the NestletSquareCenter and the Nosetip is within 10 units of the NestletSquareCenter in the x-direction
-    mask_nestlet_square_center = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
+    tbl_feature.TouchingNestlet = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
     
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge
@@ -144,19 +148,17 @@ for i_row = 1:size(tbl_sub, 1)
     [MouseFace_x, MouseFacey_y, num_valid_face_parts] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
     mask_face = num_valid_face_parts >= numel(str_part) - 1;
     % Mask Rear
-    mask_rear = (isnan(MouseHead_x) & ~isnan(MouseBody_x)) | ...
-                (~isnan(MouseHead_x) & isnan(MouseBody_x)) | ...
-                mask_face;
+    tbl_feature.Rearing = (isnan(MouseHead_x) & ~isnan(MouseBody_x)) | ...
+                           (~isnan(MouseHead_x) & isnan(MouseBody_x)) | ...
+                           mask_face;
     
     % Grooming: When grooming?
     
     % Save individual sessions, process one by one to extract features in next function
-    tbl_dlc = vertcat(cell_table{:}); % Out of memory with 64GB when doing multiple sessions simultaneously (>=36). Max would be 128 on current analysis machine: 4 x DDR DIMM sockets supporting up to 128 GB (32 GB single DIMM capacity) of system memory 
-    clear cell_table;
-    if numel(tbl_dlc)
+    if numel(tbl_feature)
         dir_save = fullfile(camus_dir.data_parent, 'Summary');
-        fprintf('Saving as %s in %s...\n', file_merge_dlc, dir_save);
+        fprintf('Saving as %s in %s...\n', file_merge_feature, dir_save);
         tbl_file = tbl_sub(i_row, :);
-        save(fullfile(dir_save, file_merge_dlc), 'tbl_file', 'hour_limit', 'tbl_dlc', '-mat', '-v7.3');
+        save(fullfile(dir_save, file_merge_feature), 'tbl_file', 'tbl_feature', 'hour_limit', '-mat', '-v7.3');
     end
 end
