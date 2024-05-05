@@ -1,5 +1,10 @@
 function [tbl_file, tbl_feature] = CamusInjFeatureExtraction(camus_dir, tbl_sub, hour_limit)
 
+% !!! Keep updated list of current features here. 
+% If they are not found in the  previous feature file, the features will need to be (re)calculated
+current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', 'Feeding', 'Drinking', 'TouchingNestlet', 'Rearing'};
+flag_load_prev = true; % Set this to false when features are edited, even/esp if feature names don't change
+
 % Default empty table return arguments
 tbl_file = table;
 tbl_feature = table;
@@ -17,11 +22,13 @@ for i_row = 1:size(tbl_sub, 1)
     file_merge_feature = sprintf('CamusMergeFeature-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
     dir_summary = fullfile(camus_dir.data_parent, 'Summary');
     fullfile_dlc = fullfile(dir_summary, file_merge_feature);
-    if exist(fullfile_dlc, 'file')
+    if flag_load_prev && exist(fullfile_dlc, 'file')
         load(fullfile_dlc, 'tbl_file', 'tbl_feature');
         if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_feature', 'var') || isempty(tbl_feature)
             fprintf('No feature data in %s\n', file_merge_feature);
             % %%% Check that all current features are present
+        elseif any(0 == ismember(current_features, tbl_feature.Properties.VariableNames))
+            fprintf('Not all features present in %s, recalculating\n', file_merge_feature);
         else
             return;
         end
