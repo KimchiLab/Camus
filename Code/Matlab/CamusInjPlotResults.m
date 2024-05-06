@@ -2,22 +2,20 @@
 cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
 camus_dir = CamusDir();
 
-%% Load merged data w/Velocities
-dir_summary = fullfile(camus_dir.data_parent, 'Summary');
-
-% filename_load = 'DbCamusInjPreprocessVel-20240206-182419.mat'; % First Light sessions
-% filename_load = 'DbCamusInjPreprocessFeatures-20240329-123630.mat'; % WT Dark sessions for Puneet Opal prelim data: First 24 hours
-filename_load = 'DbCamusInjPreprocessFeatures-20240329-142545.mat'; % WT Dark sessions for Puneet Opal prelim data: First 72 hours
-% file_load = dir(fullfile(dir_summary, 'DbCamusInjPreprocessFeatures-*.mat'));
-% filename_load = file_load(end).name; % Last preprocessed data
-
-tic;
-fprintf('Loading %s from %s ...\n', filename_load, dir_summary);
-load(fullfile(dir_summary, filename_load));
-fprintf('Done %.1f sec\n', toc);
+%% Choose appropriate merged database file
+file_log = 'CamusInjDbBinFeaturesLog.csv';
+fullfile_log = fullfile(camus_dir.summary, file_log);
+if exist(fullfile_log, 'file')
+    opts = detectImportOptions(fullfile_log);
+    opts.VariableTypes = repmat({'char'}, 1, size(opts.VariableTypes, 2));
+    tbl_log = readtable(fullfile_log, opts);
+end
+filename_load = tbl_log.Filename{end};
+fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
+load(fullfile(camus_dir.summary, filename_load));
 
 %% Restrict table to valid data: remove empty/invalid rows
-mask_valid = cellfun(@numel, tbl_sub.dts_edges) > 0;
+mask_valid = cellfun(@numel, tbl_sub.bin_dts_frame) > 0;
 tbl_sub = tbl_sub(mask_valid, :);
 
 %% Prep/reformat data
@@ -29,34 +27,42 @@ dur_bin_new = minutes(10); % To rebin
 % dur_bin_new = hours(2); % To rebin
 % dur_bin_new = hours(3); % To rebin
 
-% Calculate mean datetimestamp edges
-dts_edges = tbl_sub.dts_edges;
-dts_edges = vertcat(dts_edges{:});
-dts_edges.Format = 'h:mm a';
-mean_dts_edges = mean(dts_edges, 1, 'omitnan');
-mean_dts_edges = mean_dts_edges - mean_dts_edges(1);
-mean_dts_edges = mean_dts_edges + mean(timeofday(dts_edges(:, 1)), 'omitnan');
+% % Calculate mean datetimestamp edge
+dts_bin_center = tbl_sub.bin_dts_frame;
+dts_bin_center = vertcat(dts_bin_center{:});
+dts_bin_center.Format = 'h:mm a';
+mean_dts_start = mean(timeofday(dts_bin_center(:, 1)), 'omitnan');
+% mean_dts_center = mean(dts_bin_center, 1, 'omitnan');
+% mean_dts_center = mean_dts_center - mean_dts_center(1);
+% mean_dts_center = mean_dts_center + mean(timeofday(dts_bin_center(:, 1)), 'omitnan');
 
 % Extract data into matrix form
-% name_data = 'Velocity';
-% name_data = 'Rear';
-name_data = 'Food';
-temp_data = tbl_sub.(sprintf('%s_binned', lower(name_data)));
-temp_data = [temp_data{:}]';
+name_data = 'Velocity';
+% name_data = 'Rearing';
+% name_data = 'Feeding';
+temp_data = tbl_sub.(sprintf('bin_%s', name_data));
+% temp_data = [temp_data{:}]';
+temp_data = vertcat(temp_data{:});
 
-% Convert to new edges
-dur_edges_new = hours(0):dur_bin_new:hours(hour_post);
-dts_edges_new = mean_dts_edges(1) + dur_edges_new;
-loc_new = discretize(mean_dts_edges(2:end), dts_edges_new);
-if numel(unique(loc_new(~isnan(loc_new)))) < numel(dts_edges_new)-1
-    missing_bins = setdiff(1:numel(dts_edges_new)-1, unique(loc_new(~isnan(loc_new))));
+% Define old bin centers
+dur_bin_old = dur_bin;
+dur_center_old = hours(0) + dur_bin/2:dur_bin_old:hours(hour_limit(2));
+mean_dts_center = dur_center_old + mean_dts_start;
+
+% Convert to new edge
+dur_edge_new = hours(0):dur_bin_new:hours(hour_limit(2));
+dts_edge_new = mean_dts_start + dur_edge_new;
+% loc_new = discretize(dur_center_old, dts_edge_new);
+loc_new = discretize(dur_center_old, dur_edge_new);
+if numel(unique(loc_new(~isnan(loc_new)))) < numel(dur_edge_new)-1
+    missing_bins = setdiff(1:numel(dur_edge_new)-1, unique(loc_new(~isnan(loc_new))));
     temp_add = numel(missing_bins);
     loc_new(end + (1:temp_add)) = missing_bins;
     temp_data(:, end + (1:temp_add)) = NaN; 
 end
 
 % Come up with consensus x coordinates
-x_coords = dts_edges_new(2:end);
+x_coords = dts_edge_new(2:end);
 % x_coords.Format = 'HH:mm';
 x_coords = (x_coords - x_coords(1)) + median(diff(x_coords))/2;
 
@@ -79,7 +85,7 @@ plotset = struct();
 plotset.flag_legend = true;
 % plotset.label_y_peth = 'Velocity (pixels/sec)';
 plotset.label_y_peth = sprintf('%s (au)', name_data);
-plotset.x_lim = [hours(0) hours(hour_post)];
+plotset.x_lim = [hours(0) hours(hour_limit(2))];
 
 % Define plotting groups: The plots will be split by the various values in this field
 plotset.groups = '';
@@ -135,7 +141,8 @@ plotset.line_width = 0.5;
 
 %% Plot (grouped) data
 clf;
-boundaries = [0.7 0.9 0.75 0.9];
+% boundaries = [0.7 0.9 0.75 0.9];
+boundaries = [0.1 0.9 0.1 0.9];
 margins = [0.05 0.05 0.05];
 frac_raster_vert = 0.4;
 [grid_raster, grid_peth] = AxesPeth(1, 1, boundaries, margins, frac_raster_vert);
@@ -169,11 +176,11 @@ end
 
 % Plot dark gray patches where lights are off
 hours_lightsoff = [9 21];
-mask_lightsoff = [0; hours_lightsoff(1) <= mod(hours(mean_dts_edges(:)), 24) & mod(hours(mean_dts_edges(:)), 24) < hours_lightsoff(2)];
-dt_on = mean_dts_edges(diff(mask_lightsoff) == 1) - mean_dts_edges(1);
-dt_off = mean_dts_edges(diff(mask_lightsoff) == -1) - mean_dts_edges(1);
+mask_lightsoff = [0; hours_lightsoff(1) <= mod(hours(mean_dts_center(:)), 24) & mod(hours(mean_dts_center(:)), 24) < hours_lightsoff(2)];
+dt_on = mean_dts_center(diff(mask_lightsoff) == 1) - mean_dts_center(1);
+dt_off = mean_dts_center(diff(mask_lightsoff) == -1) - mean_dts_center(1);
 if numel(dt_off) < numel(dt_on)
-    dt_off(end+1) = mean_dts_edges(end) - mean_dts_edges(1);
+    dt_off(end+1) = mean_dts_center(end) - mean_dts_center(1);
 end
 y_lim = YLimFromDataGCA(grid_peth);
 y_lim(1) = 0;

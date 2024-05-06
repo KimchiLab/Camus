@@ -17,8 +17,7 @@ for i_row = 1:size(tbl_sub, 1)
     str_substance = tbl_sub.Substance{i_row};
     str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
     file_merge_bin = sprintf('CamusMergeBin-%s-%s-%s-From%d-To%d-DurMin%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2), minutes(dur_bin));
-    dir_summary = fullfile(camus_dir.data_parent, 'Summary');
-    fullfile_merge = fullfile(dir_summary, file_merge_bin);
+    fullfile_merge = fullfile(camus_dir.summary, file_merge_bin);
     if exist(fullfile_merge, 'file')
         load(fullfile_merge, 'tbl_file', 'tbl_bin');
         if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_bin', 'var') || isempty(tbl_bin)
@@ -86,10 +85,10 @@ end
 
 % % %% Save combined binned data
 % file_save = sprintf('DbCamusInjBinFeatures-%s.mat', DateTimestamp());
-% dir_summary = fullfile(camus_dir.data_parent, 'Summary');
+% camus_dir.summary = fullfile(camus_dir.data_parent, 'Summary');
 % tic;
-% fprintf('Saving as %s in %s...\n', file_save, dir_summary);
-% save(fullfile(dir_summary, file_save), 'tbl_sub', '-mat', '-v7.3');
+% fprintf('Saving as %s in %s...\n', file_save, camus_dir.summary);
+% save(fullfile(camus_dir.summary, file_save), 'tbl_sub', '-mat', '-v7.3');
 % fprintf('Done %.1f sec\n', toc);
 
 

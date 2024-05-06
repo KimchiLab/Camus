@@ -10,11 +10,11 @@ name_lightdark = {}; % For all leave empty
 
 name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
-% name_substance = {'None'};
+% name_substance = {'None', 'Sal'};
 % name_substance = {'Sal', 'Scop'};
 
 name_mouse = {}; % For all mice leave empty
-% name_mouse = {'3452'};
+% name_mouse = {'3450', '3452'};
 
 name_sex = {}; % For all mice leave empty
 
@@ -27,7 +27,7 @@ age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise spe
 % age_limit_mo = [8 inf];
 
 % Dose limits in mg/kg [min max]
-dose_limit_mg_kg = [-inf inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
+dose_limit_mg_kg = [0 inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
 
 % Time for analysis in units of hours surrounding injections, currently assuming integers below
 hour_limit = [-1 72];
@@ -63,13 +63,46 @@ for i_row = 1:size(tbl_sub, 1)
     t_row = t_row.UpdateStep;
 end
 
-% %% Save combined binned data
+%% Save combined binned data
 file_save = sprintf('CamusInjDbBinFeatures-%s.mat', DateTimestamp());
-dir_summary = fullfile(camus_dir.data_parent, 'Summary');
 tic;
-fprintf('Saving as %s in %s...\n', file_save, dir_summary);
-save(fullfile(dir_summary, file_save), 'tbl_sub', '-mat', '-v7.3');
+fprintf('Saving as %s in %s...\n', file_save, camus_dir.summary);
+save(fullfile(camus_dir.summary, file_save), 'tbl_sub', 'dur_bin', 'hour_limit', '-mat', '-v7.3');
 fprintf('Done %.1f sec\n', toc);
+
+%% Log each saved file to a database/spreadsheet
+file_log = 'CamusInjDbBinFeaturesLog.csv';
+fullfile_log = fullfile(camus_dir.summary, file_log);
+if exist(fullfile_log, 'file')
+    opts = detectImportOptions(fullfile_log);
+    opts.VariableTypes = repmat({'char'}, 1, size(opts.VariableTypes, 2));
+    tbl_log = readtable(fullfile_log, opts);
+else
+    tbl_log = table;
+end
+i_row = size(tbl_log, 1) + 1;
+tbl_log.Filename{i_row} = file_save;
+tbl_log.LightDark{i_row} = FormatCellString(name_lightdark);
+tbl_log.Substance{i_row} = FormatCellString(name_substance);
+tbl_log.Mice{i_row} = FormatCellString(name_mouse);
+tbl_log.Sex{i_row} = FormatCellString(name_sex);
+tbl_log.Genotype{i_row} = FormatCellString(name_genotype);
+if numel(age_limit_mo)
+    tbl_log.AgeMonthMin{i_row} = age_limit_mo(1);
+    tbl_log.AgeMonthMax{i_row} = age_limit_mo(2);
+end
+if numel(dose_limit_mg_kg)
+    tbl_log.DoseMin{i_row} = dose_limit_mg_kg(1);
+    tbl_log.DoseMax{i_row} = dose_limit_mg_kg(2);
+end
+if numel(hour_limit)
+    tbl_log.PeriInjHourMin{i_row} = hour_limit(1);
+    tbl_log.PeriInjHourMax{i_row} = hour_limit(2);
+end
+tbl_log.DurBinMin{i_row} = minutes(dur_bin);
+
+writetable(tbl_log, fullfile_log);
+fprintf('Updated log %s in %s...\n', file_log, camus_dir.summary);
 
 
 % %% Play "Movie" of frames

@@ -20,8 +20,7 @@ for i_row = 1:size(tbl_sub, 1)
     str_substance = tbl_sub.Substance{i_row};
     str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
     file_merge_feature = sprintf('CamusMergeFeature-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
-    dir_summary = fullfile(camus_dir.data_parent, 'Summary');
-    fullfile_dlc = fullfile(dir_summary, file_merge_feature);
+    fullfile_dlc = fullfile(camus_dir.summary, file_merge_feature);
     if flag_load_prev && exist(fullfile_dlc, 'file')
         load(fullfile_dlc, 'tbl_file', 'tbl_feature');
         if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_feature', 'var') || isempty(tbl_feature)
