@@ -2,7 +2,7 @@
 cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
 camus_dir = CamusDir();
 
-%% Choose appropriate merged database file
+%% Load appropriate merged database file
 file_log = 'CamusInjDbBinFeaturesLog.csv';
 fullfile_log = fullfile(camus_dir.summary, file_log);
 if exist(fullfile_log, 'file')
@@ -10,7 +10,11 @@ if exist(fullfile_log, 'file')
     opts.VariableTypes = repmat({'char'}, 1, size(opts.VariableTypes, 2));
     tbl_log = readtable(fullfile_log, opts);
 end
-filename_load = tbl_log.Filename{end};
+
+% Choose which file to load
+% filename_load = ''; % Specify file
+filename_load = tbl_log.Filename{end}; % Loads last merged file
+
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
 
