@@ -54,7 +54,7 @@ Place any extra parts in the yellow bin outside 13-310 labeled â€œcamera partsâ€
 
 ## Securing the Camera to the Ceiling
 1. Tape the Side of the cable to the side wing of the camera holder from below **This prevents any rough movement from disconnecting the camera,and stabilizes the connection**
-![Image of tape stablization](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/small%20tape%20thingy%20to%20stabalize%20pt2.jpeg)
+![Image of tape stablization](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/WhatsApp%20Image%202024-05-07%20at%2012.53.19%20PM.jpeg)
 ![Image of tape stabilizer](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/small%20tape%20thingy%20to%20stabalize.jpeg)
 1. Put the camera holder in the center of the cage.
 ![Image of camera in cage](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num%201.png)
