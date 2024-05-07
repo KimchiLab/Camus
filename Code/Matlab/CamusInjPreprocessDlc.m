@@ -1,4 +1,4 @@
-function [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub, hour_limit)
+function [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub, hour_limit, flag_load_prior)
 
 %%% Need to limit to only requesting 1 file at a time?
 if size(tbl_sub, 1) ~= 1
@@ -12,22 +12,24 @@ end
 % This code just merges DLC data without calculating any features
 % t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
-    % Check if file already processed/saved?
-    str_substance = tbl_sub.Substance{i_row};
-    str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-    file_merge_dlc = sprintf('CamusMergeDlc-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
-    fullfile_dlc = fullfile(camus_dir.summary, file_merge_dlc);
-    if exist(fullfile_dlc, 'file')
-        load(fullfile_dlc, 'tbl_dlc', 'tbl_file');
-        if numel(tbl_file.dts_frame{:}) == size(tbl_dlc, 1) && ~isempty(tbl_dlc)
-            return;
-        elseif numel(tbl_file.dts_frame{:}) ~= size(tbl_dlc, 1) 
-            fprintf('!!! Mismatch frame timestamps (%d) and frame features (%d), skipping !!!\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
-        elseif isempty(tbl_dlc)
-            fprintf('No feature data in %s\n', file_merge_dlc);
+    if flag_load_prior
+        % Check if file already processed/saved?
+        str_substance = tbl_sub.Substance{i_row};
+        str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
+        file_merge_dlc = sprintf('CamusMergeDlc-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
+        fullfile_dlc = fullfile(camus_dir.summary, file_merge_dlc);
+        if exist(fullfile_dlc, 'file')
+            load(fullfile_dlc, 'tbl_dlc', 'tbl_file');
+            if numel(tbl_file.dts_frame{:}) == size(tbl_dlc, 1) && ~isempty(tbl_dlc)
+                return;
+            elseif numel(tbl_file.dts_frame{:}) ~= size(tbl_dlc, 1) 
+                fprintf('!!! Mismatch frame timestamps (%d) and frame features (%d), skipping !!!\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
+            elseif isempty(tbl_dlc)
+                fprintf('No feature data in %s\n', file_merge_dlc);
+            end
         end
     end
-
+    
     % File not already processed, continue to process/merge
     % Load Camus frame timestamp info from csv files
     tbl_file = CamusIdentifyVideoFiles(tbl_sub(i_row, :), hour_limit(2), hour_limit(1), camus_dir.data_parent);

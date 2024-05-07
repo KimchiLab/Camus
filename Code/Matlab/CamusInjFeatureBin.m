@@ -1,4 +1,4 @@
-function [tbl_bin, tbl_file] = CamusInjFeatureBin(camus_dir, tbl_sub, hour_limit, dur_bin)
+function [tbl_bin, tbl_file] = CamusInjFeatureBin(camus_dir, tbl_sub, hour_limit, dur_bin, flag_load_prior)
 
 %%% Need to limit to only requesting 1 file at a time?
 if size(tbl_sub, 1) ~= 1
@@ -14,21 +14,23 @@ tbl_file = table;
 % t_row = TimeCounter(size(tbl_sub, 1), 1, 'Camus Inj Row');
 for i_row = 1:size(tbl_sub, 1)
     % Check if feature file already exists
-    str_substance = tbl_sub.Substance{i_row};
-    str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-    file_merge_bin = sprintf('CamusMergeBin-%s-%s-%s-From%d-To%d-DurMin%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2), minutes(dur_bin));
-    fullfile_merge = fullfile(camus_dir.summary, file_merge_bin);
-    if exist(fullfile_merge, 'file')
-        load(fullfile_merge, 'tbl_file', 'tbl_bin');
-        if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_bin', 'var') || isempty(tbl_bin)
-            fprintf('No binned data in %s\n', file_merge_feature);
-            % %%% Check that all current features are present
-        else
-            return;
+    if flag_load_prior
+        str_substance = tbl_sub.Substance{i_row};
+        str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
+        file_merge_bin = sprintf('CamusMergeBin-%s-%s-%s-From%d-To%d-DurMin%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2), minutes(dur_bin));
+        fullfile_merge = fullfile(camus_dir.summary, file_merge_bin);
+        if exist(fullfile_merge, 'file')
+            load(fullfile_merge, 'tbl_file', 'tbl_bin');
+            if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_bin', 'var') || isempty(tbl_bin)
+                fprintf('No binned data in %s\n', file_merge_feature);
+                % %%% Check that all current features are present
+            else
+                return;
+            end
         end
     end
 
-    [tbl_file, tbl_feature] = CamusInjFeatureExtraction(camus_dir, tbl_sub(i_row, :), hour_limit);
+    [tbl_file, tbl_feature] = CamusInjFeatureExtraction(camus_dir, tbl_sub(i_row, :), hour_limit, flag_load_prior);
     if numel(tbl_feature)
         % Convert to bin values (histogram) over time
         tbl_sub.dts_edges{i_row} = tbl_sub.dts_inj(i_row) + dur_edges;

@@ -1,4 +1,4 @@
-function [tbl_file, tbl_feature] = CamusInjFeatureExtraction(camus_dir, tbl_sub, hour_limit)
+function [tbl_file, tbl_feature] = CamusInjFeatureExtraction(camus_dir, tbl_sub, hour_limit, flag_load_prior)
 
 % !!! Keep updated list of current features here. 
 % If they are not found in the  previous feature file, the features will need to be (re)calculated
@@ -16,25 +16,27 @@ if size(tbl_sub, 1) ~= 1
 end
 
 for i_row = 1:size(tbl_sub, 1)
-    % Check if feature file already exists
-    str_substance = tbl_sub.Substance{i_row};
-    str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-    file_merge_feature = sprintf('CamusMergeFeature-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
-    fullfile_dlc = fullfile(camus_dir.summary, file_merge_feature);
-    if flag_load_prev && exist(fullfile_dlc, 'file')
-        load(fullfile_dlc, 'tbl_file', 'tbl_feature');
-        if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_feature', 'var') || isempty(tbl_feature)
-            fprintf('No feature data in %s\n', file_merge_feature);
-            % %%% Check that all current features are present
-        elseif any(0 == ismember(current_features, tbl_feature.Properties.VariableNames))
-            fprintf('Not all features present in %s, recalculating\n', file_merge_feature);
-        else
-            return;
+    if flag_load_prior 
+        % Check if feature file already exists
+        str_substance = tbl_sub.Substance{i_row};
+        str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
+        file_merge_feature = sprintf('CamusMergeFeature-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
+        fullfile_dlc = fullfile(camus_dir.summary, file_merge_feature);
+        if flag_load_prev && exist(fullfile_dlc, 'file')
+            load(fullfile_dlc, 'tbl_file', 'tbl_feature');
+            if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_feature', 'var') || isempty(tbl_feature)
+                fprintf('No feature data in %s\n', file_merge_feature);
+                % %%% Check that all current features are present
+            elseif any(0 == ismember(current_features, tbl_feature.Properties.VariableNames))
+                fprintf('Not all features present in %s, recalculating\n', file_merge_feature);
+            else
+                return;
+            end
         end
     end
     
     % Get relevant dlc merged data: if not present will be created internally
-    [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub(i_row, :), hour_limit);
+    [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub(i_row, :), hour_limit, flag_load_prior);
     if isempty(tbl_dlc)
         fprintf('!!! Error: Dlc data missing prior to merge/save %s\n', file_merge_feature);
         return;
