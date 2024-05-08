@@ -57,7 +57,7 @@ for i_row = 1:size(tbl_sub, 1)
             fprintf('Found %d files for %s, using newest %s\n', numel(file_dlc_csv), file_name, file_dlc_csv(idx(1)).name);
             file_dlc_csv = file_dlc_csv(idx(1));
         elseif numel(file_dlc_csv) < 1
-            fprintf('Found %d files for %s, skipping\n', numel(file_dlc_csv), file_name);
+            fprintf('Found %d DLC files for %s, skipping\n', numel(file_dlc_csv), file_name);
             continue;
         end
         cell_table{i_file} = DlcLoadCsv(fullfile(file_dir, file_dlc_csv.name));
@@ -76,7 +76,8 @@ for i_row = 1:size(tbl_sub, 1)
             % Otherwise would have to do so with some uncertainty
             if num_frame_csv > num_frame_dlc
                 num_diff = abs(num_frame_csv - num_frame_dlc);
-                fprintf('DLC missed frames. Reanalyze with DLC, perhaps after recoding movie file, but removing frames for now\n');
+                fprintf('!!! DLC missed frames. Reanalyze with DLC, perhaps after recoding movie file, but removing frames for now\n');
+                % keyboard;
                 idx_frame_file = find(mask_frame_file_csv);
                 idx_remove = round(linspace(1, num_frame_csv, num_diff+1));
                 idx_remove = idx_remove(2:end);
@@ -86,7 +87,7 @@ for i_row = 1:size(tbl_sub, 1)
                 end
             else
                 num_diff = abs(num_frame_csv - num_frame_dlc);
-                fprintf('DLC has extra frames?! Removing extra frames for now\n');
+                fprintf('!!! DLC has extra frames?! Removing extra frames for now\n');
                 idx_remove = round(linspace(1, num_frame_dlc, num_diff+1));
                 idx_remove = idx_remove(2:end);
                 cell_table{i_file}(idx_remove, :) = [];
