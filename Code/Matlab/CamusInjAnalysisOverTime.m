@@ -35,6 +35,10 @@ hour_limit = [-1 72];
 % Define duration for binning
 dur_bin = minutes(1); % Duration of bins for saving, can always be made longer later for plotting
 
+% Load previously processed files if they exist?
+flag_load_prior = true;
+
+
 %% Based on above parameters, identify injections and video files
 [tbl_sub, tbl_inj] = CamusIdentifyInjections(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
 
@@ -44,7 +48,7 @@ dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at injection time, ev
 t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
 for i_row = 1:size(tbl_sub, 1)
     fprintf('%3d/%3d %s: %s\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, tbl_sub.Substance{i_row})
-    [tbl_bin, tbl_file] = CamusInjFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin);
+    [tbl_bin, tbl_file] = CamusInjFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
 
     % Redistribute to columns
     for i_col = 1:size(tbl_bin, 2)

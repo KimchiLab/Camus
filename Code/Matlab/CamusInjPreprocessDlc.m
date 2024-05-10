@@ -1,4 +1,4 @@
-function [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub, hour_limit)
+function [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub, hour_limit, flag_load_prior)
 
 %%% Need to limit to only requesting 1 file at a time?
 if size(tbl_sub, 1) ~= 1
@@ -12,22 +12,24 @@ end
 % This code just merges DLC data without calculating any features
 % t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
-    % Check if file already processed/saved?
-    str_substance = tbl_sub.Substance{i_row};
-    str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-    file_merge_dlc = sprintf('CamusMergeDlc-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
-    fullfile_dlc = fullfile(camus_dir.summary, file_merge_dlc);
-    if exist(fullfile_dlc, 'file')
-        load(fullfile_dlc, 'tbl_dlc', 'tbl_file');
-        if numel(tbl_file.dts_frame{:}) == size(tbl_dlc, 1) && ~isempty(tbl_dlc)
-            return;
-        elseif numel(tbl_file.dts_frame{:}) ~= size(tbl_dlc, 1) 
-            fprintf('!!! Mismatch frame timestamps (%d) and frame features (%d), skipping !!!\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
-        elseif isempty(tbl_dlc)
-            fprintf('No feature data in %s\n', file_merge_dlc);
+    if flag_load_prior
+        % Check if file already processed/saved?
+        str_substance = tbl_sub.Substance{i_row};
+        str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
+        file_merge_dlc = sprintf('CamusMergeDlc-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
+        fullfile_dlc = fullfile(camus_dir.summary, file_merge_dlc);
+        if exist(fullfile_dlc, 'file')
+            load(fullfile_dlc, 'tbl_dlc', 'tbl_file');
+            if numel(tbl_file.dts_frame{:}) == size(tbl_dlc, 1) && ~isempty(tbl_dlc)
+                return;
+            elseif numel(tbl_file.dts_frame{:}) ~= size(tbl_dlc, 1) 
+                fprintf('!!! Mismatch frame timestamps (%d) and frame features (%d), skipping !!!\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
+            elseif isempty(tbl_dlc)
+                fprintf('No feature data in %s\n', file_merge_dlc);
+            end
         end
     end
-
+    
     % File not already processed, continue to process/merge
     % Load Camus frame timestamp info from csv files
     tbl_file = CamusIdentifyVideoFiles(tbl_sub(i_row, :), hour_limit(2), hour_limit(1), camus_dir.data_parent);
@@ -55,7 +57,7 @@ for i_row = 1:size(tbl_sub, 1)
             fprintf('Found %d files for %s, using newest %s\n', numel(file_dlc_csv), file_name, file_dlc_csv(idx(1)).name);
             file_dlc_csv = file_dlc_csv(idx(1));
         elseif numel(file_dlc_csv) < 1
-            fprintf('Found %d files for %s, skipping\n', numel(file_dlc_csv), file_name);
+            fprintf('Found %d DLC files for %s, skipping\n', numel(file_dlc_csv), file_name);
             continue;
         end
         cell_table{i_file} = DlcLoadCsv(fullfile(file_dir, file_dlc_csv.name));
@@ -74,7 +76,8 @@ for i_row = 1:size(tbl_sub, 1)
             % Otherwise would have to do so with some uncertainty
             if num_frame_csv > num_frame_dlc
                 num_diff = abs(num_frame_csv - num_frame_dlc);
-                fprintf('DLC missed frames. Reanalyze with DLC, perhaps after recoding movie file, but removing frames for now\n');
+                fprintf('!!! DLC missed frames. Reanalyze with DLC, perhaps after recoding movie file, but removing frames for now\n');
+                % keyboard;
                 idx_frame_file = find(mask_frame_file_csv);
                 idx_remove = round(linspace(1, num_frame_csv, num_diff+1));
                 idx_remove = idx_remove(2:end);
@@ -84,7 +87,7 @@ for i_row = 1:size(tbl_sub, 1)
                 end
             else
                 num_diff = abs(num_frame_csv - num_frame_dlc);
-                fprintf('DLC has extra frames?! Removing extra frames for now\n');
+                fprintf('!!! DLC has extra frames?! Removing extra frames for now\n');
                 idx_remove = round(linspace(1, num_frame_dlc, num_diff+1));
                 idx_remove = idx_remove(2:end);
                 cell_table{i_file}(idx_remove, :) = [];
