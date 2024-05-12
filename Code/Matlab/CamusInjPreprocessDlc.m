@@ -23,7 +23,7 @@ for i_row = 1:size(tbl_sub, 1)
             if numel(tbl_file.dts_frame{:}) == size(tbl_dlc, 1) && ~isempty(tbl_dlc)
                 return;
             elseif numel(tbl_file.dts_frame{:}) ~= size(tbl_dlc, 1) 
-                fprintf('!!! Mismatch # timestamps (%d) and # dlc frames (%d), will try to reload\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
+                fprintf('!!! Mismatch merge # timestamps (%d) and # dlc frames (%d), will resave %s\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1), file_merge_dlc);
             elseif isempty(tbl_dlc)
                 fprintf('No feature data in %s\n', file_merge_dlc);
             end
