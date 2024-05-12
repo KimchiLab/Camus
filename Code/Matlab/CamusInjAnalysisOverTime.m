@@ -69,6 +69,7 @@ for i_row = 1:size(tbl_sub, 1)
 end
 
 %% Save combined binned data
+fprintf('Data found for %d of %d selected sessions\n', numel(cellfun(@numel, tbl_sub.bin_dts_frame)), size(tbl_sub, 1));
 file_save = sprintf('CamusInjDbBinFeatures-%s.mat', DateTimestamp());
 tic;
 fprintf('Saving as %s in %s...\n', file_save, camus_dir.summary);
