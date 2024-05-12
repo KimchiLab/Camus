@@ -40,10 +40,12 @@ mean_dts_start = mean(timeofday(dts_bin_center(:, 1)), 'omitnan');
 % mean_dts_center = mean_dts_center - mean_dts_center(1);
 % mean_dts_center = mean_dts_center + mean(timeofday(dts_bin_center(:, 1)), 'omitnan');
 
-% Extract data into matrix form
+% Identify data type to plot
 name_data = 'Velocity';
 % name_data = 'Rearing';
 % name_data = 'Feeding';
+
+% Extract data into matrix form
 temp_data = tbl_sub.(sprintf('bin_%s', name_data));
 % temp_data = [temp_data{:}]';
 temp_data = vertcat(temp_data{:});
@@ -92,8 +94,8 @@ plotset.label_y_peth = sprintf('%s (au)', name_data);
 plotset.x_lim = [hours(0) hours(hour_limit(2))];
 
 % Define plotting groups: The plots will be split by the various values in this field
-plotset.groups = '';
-plotset.colors = {ColorPicker('darkblue')};
+% plotset.groups = '';
+% plotset.colors = {ColorPicker('darkblue')};
 % plotset.groups = tbl_sub.Substance;
 % plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
 % plotset.colors = {ColorPicker('medgray'); ColorPicker('red')};
@@ -103,6 +105,8 @@ plotset.colors = {ColorPicker('darkblue')};
 % plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
 % plotset.groups = tbl_sub.Age_moEst_ >= 8; % Separate out mice by age
 % plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
+plotset.groups = tbl_sub.LightDark;
+plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
 
 % % Define joint plotting groups
 % plotset.groups = tbl_sub(:, {'Genotype', 'Sex'});
@@ -116,6 +120,10 @@ plotset.mask_data = true(size(tbl_sub, 1), 1);
 % str_mask = 'Scop';
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'Sal');
 % str_mask = 'Sal';
+% plotset.mask_data = startsWith(tbl_sub.LightDark, 'Dark');
+% str_mask = 'Dark';
+plotset.mask_data = startsWith(tbl_sub.LightDark, 'Light');
+str_mask = 'Light';
 
 % Example to mask by age, and only plot older mice
 % plotset.mask_data = tbl_sub.Age_moEst_ >= 8;

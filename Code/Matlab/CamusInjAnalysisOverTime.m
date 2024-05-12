@@ -12,6 +12,7 @@ name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
 % name_substance = {'None', 'Sal'};
 % name_substance = {'Sal', 'Scop'};
+% name_substance = {'None'};
 
 name_mouse = {}; % For all mice leave empty
 % name_mouse = {'3450', '3452'};
@@ -47,7 +48,7 @@ dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at injection time, ev
 
 t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
 for i_row = 1:size(tbl_sub, 1)
-    fprintf('%3d/%3d %s: %s\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, tbl_sub.Substance{i_row})
+    fprintf('%3d/%3d: %s: %s: %s\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, tbl_sub.Substance{i_row}, tbl_sub.DateInj(i_row))
     [tbl_bin, tbl_file] = CamusInjFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
 
     % Redistribute to columns
@@ -85,6 +86,7 @@ else
     tbl_log = table;
 end
 i_row = size(tbl_log, 1) + 1;
+warning('off', 'MATLAB:table:RowsAddedExistingVars');
 tbl_log.Filename{i_row} = file_save;
 tbl_log.LightDark{i_row} = FormatCellString(name_lightdark);
 tbl_log.Substance{i_row} = FormatCellString(name_substance);
@@ -104,6 +106,7 @@ if numel(hour_limit)
     tbl_log.PeriInjHourMax{i_row} = hour_limit(2);
 end
 tbl_log.DurBinMin{i_row} = minutes(dur_bin);
+warning('on', 'MATLAB:table:RowsAddedExistingVars');
 
 writetable(tbl_log, fullfile_log);
 fprintf('Updated log %s in %s...\n', file_log, camus_dir.summary);
