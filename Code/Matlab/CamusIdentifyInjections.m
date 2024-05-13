@@ -7,10 +7,21 @@ if ~exist('dir_spreadsheet', 'var')
     dir_spreadsheet = camus_dir.spreadsheet;
 end
 if ~exist('name_substance', 'var')
-    name_substance = {'Sal', 'Scop', 'LPS'};
+    name_substance = {};
+    % name_substance = {'Sal', 'Scop', 'LPS'};
 end
 if ~exist('name_lightdark', 'var')
-    name_lightdark = {'Dark'};
+    name_lightdark = {};
+    % name_lightdark = {'Dark'};
+end
+if ~exist('name_mouse', 'var')
+    name_mouse = {};
+end
+if ~exist('name_sex', 'var')
+    name_sex = {};
+end
+if ~exist('name_genotype', 'var')
+    name_genotype = {};
 end
 if ~exist('age_limit_mo', 'var') || isempty(age_limit_mo)
     age_limit_mo = [-inf inf];

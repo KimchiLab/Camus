@@ -21,6 +21,15 @@ load(fullfile(camus_dir.summary, filename_load));
 % Restrict table to valid data: remove empty/invalid rows
 mask_valid = cellfun(@numel, tbl_sub.bin_dts_frame) > 0;
 tbl_sub = tbl_sub(mask_valid, :);
+
+% Add Age categories
+tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
+[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 5, 8, 24]);
+for i_cat = 1:numel(cat_count)
+    tbl_sub.AgeCat(cat_temp == i_cat) = {sprintf('%d-%dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
+end
+
+% Save copy of original table
 tbl_orig = tbl_sub;
 
 %% Crop to certain sessions without having to reload
