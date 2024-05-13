@@ -87,6 +87,9 @@ end
 if ~CheckValidStructField(plotset, 'c_lim')
     plotset.c_lim = [];
 end
+if ~CheckValidStructField(plotset, 'c_lim_percentile')
+    plotset.c_lim_percentile = 1;
+end
 if ~CheckValidStructField(plotset, 'line_width_sep')
     plotset.line_width_sep = 2;
 end
@@ -480,13 +483,16 @@ end
 % ColormapParula;
 % ColormapCoolWarm;
 %     caxis([-5 5]);
+if numel(plotset.c_lim_percentile) == 1 && 0 <= plotset.c_lim_percentile && plotset.c_lim_percentile < 100
+    plotset.c_lim = [prctile(data(:), plotset.c_lim_percentile), prctile(data(:), 100 - plotset.c_lim_percentile)];
+end
 if isempty(plotset.c_lim)
     plotset.c_lim = [prctile(data(:), 1), prctile(data(:), 99)];
 end
-if numel(grid_raster)
-    caxis(grid_raster, plotset.c_lim);
-end
 
+if numel(grid_raster)
+    clim(grid_raster, plotset.c_lim);
+end
 % Line at time 0
 % if x_coords(1) < 0 && 0 < x_coords(end)
 %     h = line([0 0], [0.5 size(data,1)+0.5]);
