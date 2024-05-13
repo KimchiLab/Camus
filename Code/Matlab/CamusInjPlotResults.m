@@ -21,6 +21,15 @@ load(fullfile(camus_dir.summary, filename_load));
 % Restrict table to valid data: remove empty/invalid rows
 mask_valid = cellfun(@numel, tbl_sub.bin_dts_frame) > 0;
 tbl_sub = tbl_sub(mask_valid, :);
+tbl_orig = tbl_sub;
+
+%% Crop to certain sessions without having to reload
+tbl_sub = tbl_orig;
+mask_keep = true(size(tbl_sub, 1), 1);
+% mask_keep = mask_keep & startsWith(tbl_sub.LightDark, 'Light');
+mask_keep = mask_keep & startsWith(tbl_sub.LightDark, 'Dark');
+mask_keep = mask_keep & startsWith(tbl_sub.Substance, 'LPS');
+tbl_sub = tbl_sub(mask_keep, :);
 
 %% Define various groups & plot settings
 % Define basic plot settings
@@ -40,9 +49,11 @@ plotset = struct();
 % plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
 % plotset.groups = tbl_sub.LightDark;
 % plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
+plotset.groups = tbl_sub.Dose_mg_kg_;
+plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
 
 % % Define joint plotting groups based on more than one table column
-plotset.groups = tbl_sub(:, {'LightDark', 'Substance'});
+% plotset.groups = tbl_sub(:, {'LightDark', 'Substance'});
 % plotset.colors = {ColorPicker('darkblue'); ColorPicker('red'); ColorPicker('blue'); ColorPicker('orange')};
 % plotset.groups = tbl_sub(:, {'LightDark', 'Sex'});
 % plotset.colors = {ColorPicker('darkblue'); ColorPicker('red'); ColorPicker('blue'); ColorPicker('orange')};
@@ -59,8 +70,8 @@ plotset.mask_data = true(size(tbl_sub, 1), 1);
 % str_mask = 'Sal';
 % plotset.mask_data = startsWith(tbl_sub.LightDark, 'Dark');
 % str_mask = 'Dark';
-plotset.mask_data = startsWith(tbl_sub.LightDark, 'Light');
-str_mask = 'Light';
+% plotset.mask_data = startsWith(tbl_sub.LightDark, 'Light');
+% str_mask = 'Light';
 
 % Example to mask by age, and only plot older mice
 % plotset.mask_data = tbl_sub.Age_moEst_ >= 8;
@@ -155,7 +166,8 @@ col_bin_data = col_bin_data(~contains(col_bin_data, 'bin_dts_frame'));
 for i_col_bin_data = 1:numel(col_bin_data)
     % Extract data into matrix form
     col_data = col_bin_data{i_col_bin_data};
-    plotset.label_y_peth = sprintf('%s (au)', col_data(numel('bin_')+1:end));
+    name_data = col_data(numel('bin_')+1:end);
+    plotset.label_y_peth = sprintf('%s (au)', name_data);
     temp_data = tbl_sub.(col_data);
     temp_data = vertcat(temp_data{:});
     
@@ -174,6 +186,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
     if exist('str_mask', 'var') && numel(str_mask)
         str_title = sprintf('%s: %s', str_title, str_mask);
     end
+    str_title = sprintf('%s: %s', str_title, name_data);
     title(grid_raster, str_title);
     
     % X Axis: Ticks & label
