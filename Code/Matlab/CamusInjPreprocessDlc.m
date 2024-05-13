@@ -96,9 +96,11 @@ for i_row = 1:size(tbl_sub, 1)
             % If could figure out which ones, then drop just them
             % Otherwise would have to do so with some uncertainty
             if num_frame_csv > num_frame_dlc
+                fprintf('!!! DLC missed frames, removing adjusted frame info for now.\n');
+                if num_frame_dlc == 0
+                    fprintf('No DLC frames, likely file not closed correctly, try resaving (e.g. with VLC), and then reanalyzing with DLC.\n');
+                end
                 num_diff = abs(num_frame_csv - num_frame_dlc);
-                fprintf('!!! DLC missed frames. Reanalyze with DLC, perhaps after recoding movie file, but removing frames for now\n');
-                % keyboard;
                 idx_frame_file = find(mask_frame_file_csv);
                 idx_remove = round(linspace(1, num_frame_csv, num_diff+1));
                 idx_remove = idx_remove(2:end);
@@ -107,8 +109,8 @@ for i_row = 1:size(tbl_sub, 1)
                     tbl_file.(col_adjust{i_adjust}){i_row}(idx_frame_file(idx_remove)) = [];
                 end
             else
-                num_diff = abs(num_frame_csv - num_frame_dlc);
                 fprintf('!!! DLC has extra frames?! Removing extra frames for now\n');
+                num_diff = abs(num_frame_csv - num_frame_dlc);
                 idx_remove = round(linspace(1, num_frame_dlc, num_diff+1));
                 idx_remove = idx_remove(2:end);
                 cell_table{i_file}(idx_remove, :) = [];
