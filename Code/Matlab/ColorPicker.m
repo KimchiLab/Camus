@@ -92,16 +92,6 @@ switch(lower(string))
         color = [140 100 175];
     case {'tonycomp'}
         color = [112 173 71];
-    case {'brewerblue'}
-        color = [55,126,184];
-    case {'brewergreen'}
-        color = [77,175,74];
-    case {'brewerpurple'}
-        color = [152,78,163];
-    case {'brewerred'}
-        color = [228,26,28];
-    case {'brewerorange'}
-        color = [255,127,0];
     case {'brewerbluelight'}
         color = [166,206,227];
     case {'brewerbluedark'}
@@ -122,6 +112,20 @@ switch(lower(string))
         color = [202,178,214];
     case {'brewerpurpledark'}
         color = [106,61,154];
+    case {'brewerbrownlight'}
+        color = [255,255,153];
+    case {'brewerbrowndark'}
+        color = [177,89,40];
+    case {'brewerblue'}
+        color = [55,126,184];
+    case {'brewergreen'}
+        color = [77,175,74];
+    case {'brewerpurple'}
+        color = [152,78,163];
+    case {'brewerred'}
+        color = [228,26,28];
+    case {'brewerorange'}
+        color = [255,127,0];
     otherwise
         color = [1 1 1];
 end

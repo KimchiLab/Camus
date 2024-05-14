@@ -87,6 +87,9 @@ end
 if ~CheckValidStructField(plotset, 'c_lim')
     plotset.c_lim = [];
 end
+if ~CheckValidStructField(plotset, 'c_lim_percentile')
+    plotset.c_lim_percentile = 1;
+end
 if ~CheckValidStructField(plotset, 'line_width_sep')
     plotset.line_width_sep = 2;
 end
@@ -103,7 +106,6 @@ if ~CheckValidStructField(plotset, 'frac_raster_vert')
     plotset.frac_raster_vert = 0.5;
 end
 
-
 % Crop data if a mask is given
 if CheckValidStructField(plotset, 'mask_data')
     data = data(plotset.mask_data, :);
@@ -112,6 +114,9 @@ if CheckValidStructField(plotset, 'mask_data')
 end
 [num_trials, num_bins] = size(data);
 
+if ~CheckValidStructField(plotset, 'colormap')
+    plotset.colormap = colormap('parula');
+end
 if ~CheckValidStructField(plotset, 'colors')
     plotset.colors = {
         ColorPicker('red');
@@ -185,6 +190,9 @@ if ~isfield(plotset, 'plot_raster')
     plotset.plot_raster = true;
 end
 
+% Track mid data limits
+plotset.mid_data_max = -inf;
+plotset.mid_data_min = inf;
 
 %% figure settings
 % clf;
@@ -331,7 +339,14 @@ for i_group = 1:num_groups
             %             plotset.group_str{i_group, :} = sprintf('%s', group_names{i_group});
             plotset.group_str{i_group} = sprintf('%s', group_names{i_group});
         elseif istable(group_names)
-            plotset.group_str{i_group, :} = sprintf('%s ', group_names{i_group, :}{:});
+            temp_name = group_names{i_group, :};
+            if isnumeric(temp_name)
+                plotset.group_str{i_group, :} = sprintf('%s ', StringFromVariousDataTypes(group_names{i_group, :}));
+            elseif iscell(temp_name)
+                plotset.group_str{i_group, :} = sprintf('%s ', group_names{i_group, :}{:});
+            else
+                plotset.group_str{i_group, :} = sprintf('%s ', group_names{i_group, :}{:});
+            end                
         elseif islogical(group_names(1))
             plotset.group_str{i_group, :} = sprintf('%s ', group_names(i_group, :));
         else
@@ -358,6 +373,7 @@ for i_group = 1:num_groups
         end
     end
 
+    % RASTER PLOT
     if ~plotset.plot_raster
         set(grid_raster, 'Visible', 'off');
     else
@@ -419,19 +435,23 @@ for i_group = 1:num_groups
         end
 
         if CheckValidStructField(plotset, 'central') && strcmp(plotset.central, 'median')
+            % Currently does not return mid_data info
             h_temp = PlotMedIQRAxis(grid_peth, temp_data(:, mask_x), color, x_coords(mask_x));
         else
             if CheckValidStructField(plotset, 'plot_var') && plotset.plot_var
-                h_temp = PlotMeanErrAxis(grid_peth, temp_data(:, mask_x), color, x_coords(mask_x));
+                [h_temp, h_patch, mid_data, err_data] = PlotMeanErrAxis(grid_peth, temp_data(:, mask_x), color, x_coords(mask_x));
                 set(h_temp, 'LineWidth', plotset.line_width);
             else
-                h_temp = plot(grid_peth, x_coords(mask_x), nanmean(temp_data(:, mask_x), 1));
+                mid_data = mean(temp_data(:, mask_x), 1, 'omitnan');
+                h_temp = plot(grid_peth, x_coords(mask_x), mid_data);
                 set(h_temp, 'Color', color);
                 set(h_temp, 'LineWidth', plotset.line_width);
                 if plotset.opacity < 1
                     h_temp.Color(4) = plotset.opacity;
                 end
             end
+            plotset.mid_data_max = max([plotset.mid_data_max; mid_data(:)]);
+            plotset.mid_data_min = min([plotset.mid_data_min; mid_data(:)]);
         end
         %%% What is implication of this for empty, will skip/crop essentially
         if isempty(h_temp)
@@ -476,22 +496,27 @@ else
     plotset.h_legend = [];
 end
 
-% Adjust colormap in parent function
+% Adjust colormap (can also do in parent function)
 % ColormapParula;
 % ColormapCoolWarm;
 %     caxis([-5 5]);
+if numel(plotset.c_lim_percentile) == 1 && 0 <= plotset.c_lim_percentile && plotset.c_lim_percentile < 100
+    plotset.c_lim = [prctile(data(:), plotset.c_lim_percentile), prctile(data(:), 100 - plotset.c_lim_percentile)];
+end
 if isempty(plotset.c_lim)
     plotset.c_lim = [prctile(data(:), 1), prctile(data(:), 99)];
 end
-if numel(grid_raster)
-    caxis(grid_raster, plotset.c_lim);
-end
+colormap(grid_raster, plotset.colormap);
 
+if numel(grid_raster)
+    clim(grid_raster, plotset.c_lim);
+end
 % Line at time 0
 % if x_coords(1) < 0 && 0 < x_coords(end)
 %     h = line([0 0], [0.5 size(data,1)+0.5]);
 %     set(h, 'Color', ColorPicker('gray'));
 % end
+
 
 % Overall peth figure settings
 % if plotset.y_lim_type(1) == 'p'
@@ -505,6 +530,9 @@ if ~isempty(grid_peth)
     ylabel(grid_peth, plotset.label_y_peth);
 end
 set(grid_raster, 'YTickLabel', y_tick_labels);
+
+% Restrict view to mid_data? address in parent function if desired
+1;
 
 % Adjust fonts
 set([grid_raster, grid_peth], 'FontSize', plotset.font_size);

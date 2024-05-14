@@ -3,8 +3,8 @@ function [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub, hour_li
 %%% Need to limit to only requesting 1 file at a time?
 if size(tbl_sub, 1) ~= 1
     fprintf('!!! Error: %s currently only supports 1 Camus merge session at a time\n', mfilename);
-    tbl_file = [];
-    tbl_dlc = [];
+    tbl_file = table;
+    tbl_dlc = table;
     return;
 end
 
@@ -23,7 +23,7 @@ for i_row = 1:size(tbl_sub, 1)
             if numel(tbl_file.dts_frame{:}) == size(tbl_dlc, 1) && ~isempty(tbl_dlc)
                 return;
             elseif numel(tbl_file.dts_frame{:}) ~= size(tbl_dlc, 1) 
-                fprintf('!!! Mismatch frame timestamps (%d) and frame features (%d), skipping !!!\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1));
+                fprintf('!!! Mismatch merge # timestamps (%d) and # dlc frames (%d), will resave %s\n', numel(tbl_file.dts_frame{:}), size(tbl_dlc, 1), file_merge_dlc);
             elseif isempty(tbl_dlc)
                 fprintf('No feature data in %s\n', file_merge_dlc);
             end
@@ -34,13 +34,34 @@ for i_row = 1:size(tbl_sub, 1)
     % Load Camus frame timestamp info from csv files
     tbl_file = CamusIdentifyVideoFiles(tbl_sub(i_row, :), hour_limit(2), hour_limit(1), camus_dir.data_parent);
     tbl_file = CamusIdentifyFrameTimestamps(tbl_file); % This can probably be done within the code below?
+    tbl_dlc = table;
 
     dir_data_sub = fullfile(camus_dir.data_parent, tbl_file.MouseID{:});
     cell_file_avi = tbl_file.file_inj{:};
     num_file_avi = numel(cell_file_avi);
     if num_file_avi == 0
         fprintf('!!! Error: No avi files found in order to merge/save %s\n', file_merge_dlc);
-        tbl_dlc = table;
+        return;
+    end
+
+    % Make sure there are DLC files for each avi file prior to trying to load any
+    found_dlc_for_avi = false(num_file_avi, 1);
+    for i_file = 1:num_file_avi  % No major speedup with parfor, neither on first loop nor second, and on third cache-ing? dominates
+        source_filename = fullfile(dir_data_sub, cell_file_avi{i_file});
+        [file_dir, file_name] = fileparts(source_filename);
+        file_dlc_csv = dir(sprintf('%sDLC*.csv', fullfile(file_dir, file_name)));
+        % What to do if more than 1 type of DLC analysis: choose most recent, this occurs when DLC models have been updated, with a new name, and rerun
+        if numel(file_dlc_csv)
+            found_dlc_for_avi(i_file) = true;
+        end
+    end
+    % If any DLC files missing, return early with empty table
+    if sum(found_dlc_for_avi == false) > 0
+        idx_missing = find(found_dlc_for_avi == false);
+        fprintf('!!! %d DLC files missing for %s\n', numel(idx_missing), file_merge_dlc);
+        for i_missing = 1:numel(idx_missing)
+            fprintf('%2d of %2d avi files missing matched DLC: %s\n', i_missing, numel(idx_missing), cell_file_avi{idx_missing(i_missing)});
+        end
         return;
     end
 
@@ -75,9 +96,11 @@ for i_row = 1:size(tbl_sub, 1)
             % If could figure out which ones, then drop just them
             % Otherwise would have to do so with some uncertainty
             if num_frame_csv > num_frame_dlc
+                fprintf('!!! DLC missed frames, removing adjusted frame info for now.\n');
+                if num_frame_dlc == 0
+                    fprintf('No DLC frames, likely file not closed correctly, try resaving (e.g. with VLC), and then reanalyzing with DLC.\n');
+                end
                 num_diff = abs(num_frame_csv - num_frame_dlc);
-                fprintf('!!! DLC missed frames. Reanalyze with DLC, perhaps after recoding movie file, but removing frames for now\n');
-                % keyboard;
                 idx_frame_file = find(mask_frame_file_csv);
                 idx_remove = round(linspace(1, num_frame_csv, num_diff+1));
                 idx_remove = idx_remove(2:end);
@@ -86,8 +109,8 @@ for i_row = 1:size(tbl_sub, 1)
                     tbl_file.(col_adjust{i_adjust}){i_row}(idx_frame_file(idx_remove)) = [];
                 end
             else
-                num_diff = abs(num_frame_csv - num_frame_dlc);
                 fprintf('!!! DLC has extra frames?! Removing extra frames for now\n');
+                num_diff = abs(num_frame_csv - num_frame_dlc);
                 idx_remove = round(linspace(1, num_frame_dlc, num_diff+1));
                 idx_remove = idx_remove(2:end);
                 cell_table{i_file}(idx_remove, :) = [];
@@ -96,10 +119,16 @@ for i_row = 1:size(tbl_sub, 1)
         t_file = t_file.UpdateStep;
     end
     
-    % Save individual sessions, process one by one to extract features in next function
+    % Save complete session to extract features in next function
     tbl_dlc = vertcat(cell_table{:}); % Out of memory with 64GB when doing multiple sessions simultaneously (>=36). Max would be 128 on current analysis machine: 4 x DDR DIMM sockets supporting up to 128 GB (32 GB single DIMM capacity) of system memory 
     clear cell_table;
     if numel(tbl_dlc)
+        % Check quickly if enough  frames were found
+        num_frame_dlc = size(tbl_dlc, 1);
+        num_frame_dts = numel(tbl_file.dts_frame{i_row});
+        if num_frame_dlc ~= num_frame_dts
+            fprintf('!!! Frame Mismatch after %s: %d Camus, %d DLC: %s\n!!! Perhaps DLC incomplete?\n', mfilename, num_frame_dts, num_frame_dlc, file_merge_dlc);
+        end
         dir_save = fullfile(camus_dir.data_parent, 'Summary');
         fprintf('Saving as %s in %s...\n', file_merge_dlc, dir_save);
         save(fullfile(dir_save, file_merge_dlc), 'tbl_file', 'tbl_dlc', 'hour_limit', '-mat', '-v7.3');
