@@ -1,53 +1,34 @@
-%% PATHs: Go to script/code folder (vs temporarily add to path)
-cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
-camus_dir = CamusDir();
-
-%% Load appropriate merged database file
-file_log = 'CamusInjDbBinFeaturesLog.csv';
-fullfile_log = fullfile(camus_dir.summary, file_log);
-if exist(fullfile_log, 'file')
-    opts = detectImportOptions(fullfile_log);
-    opts.VariableTypes = repmat({'char'}, 1, size(opts.VariableTypes, 2));
-    tbl_log = readtable(fullfile_log, opts);
-end
-
-% Choose which file to load
-% filename_load = tbl_log.Filename{end}; % Loads last merged file
-filename_load = 'CamusInjDbBinFeatures-20240513-065124.mat'; % Specify file
-
-fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
-load(fullfile(camus_dir.summary, filename_load));
-
-% Restrict table to valid data: remove empty/invalid rows
-mask_valid = cellfun(@numel, tbl_sub.bin_dts_frame) > 0;
-tbl_sub = tbl_sub(mask_valid, :);
-
-% Add Age categories
-tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
-[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 5, 8, 24]);
-for i_cat = 1:numel(cat_count)
-    tbl_sub.AgeCat(cat_temp == i_cat) = {sprintf('%d-%dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
-end
-
-% Save copy of original table
-tbl_orig = tbl_sub;
-
-%% Crop to certain sessions without having to reload
-tbl_sub = tbl_orig;
-mask_keep = true(size(tbl_sub, 1), 1);
-% mask_keep = mask_keep & startsWith(tbl_sub.LightDark, 'Light');
-mask_keep = mask_keep & startsWith(tbl_sub.LightDark, 'Dark');
-mask_keep = mask_keep & startsWith(tbl_sub.Substance, 'LPS');
-tbl_sub = tbl_sub(mask_keep, :);
-
-
-
+function h_fig = CamusInjPlotResults(tbl_sub, col_group, hour_limit, dur_bin, str_title, col_bin_data, colors)
 
 %% Define various groups & plot settings
 % Define basic plot settings
 plotset = struct();
 
 % Define plotting groups: The plots will be split by the various values in this field
+plotset.groups = tbl_sub(:, col_group);
+
+if ~exist('str_title', 'var')
+    str_title = '';
+end
+if ~exist('colors', 'var')
+    colors = {
+        ColorPicker('brewerreddark')
+        ColorPicker('brewerpurpledark')
+        ColorPicker('brewerbluedark')
+        ColorPicker('brewergreendark')
+        ColorPicker('brewerorangedark')
+        ColorPicker('brewerbrowndark')
+        ColorPicker('brewerredlight')
+        ColorPicker('brewerpurplelight')
+        ColorPicker('brewerbluelight')
+        ColorPicker('brewergreenlight')
+        ColorPicker('brewerorangelight')
+        ColorPicker('brewerbrownlight')
+    };
+end
+plotset.colors = colors;
+plotset.colormap = ColormapViridis();
+
 % plotset.groups = '';
 % plotset.colors = {ColorPicker('darkblue')};
 % plotset.groups = tbl_sub.Substance;
@@ -61,8 +42,7 @@ plotset = struct();
 % plotset.colors = {ColorPicker('red'); ColorPicker('blue')};
 % plotset.groups = tbl_sub.LightDark;
 % plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
-plotset.groups = tbl_sub.Dose_mg_kg_;
-plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
+% plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('medgray'); ColorPicker('red')};
 
 % % Define joint plotting groups based on more than one table column
 % plotset.groups = tbl_sub(:, {'LightDark', 'Substance'});
@@ -73,7 +53,7 @@ plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('med
 % plotset.colors = {ColorPicker('darkblue'); ColorPicker('blue'); ColorPicker('red'); ColorPicker('orange')};
 
 % Define mask of what to plot: Only values meeting the criteria will be plotted,
-plotset.mask_data = true(size(tbl_sub, 1), 1);
+% plotset.mask_data = true(size(tbl_sub, 1), 1);
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'LPS');
 % str_mask = 'LPS';
 % plotset.mask_data = startsWith(tbl_sub.Substance, 'Scop');
@@ -171,10 +151,13 @@ x_coords = dts_edge_new(2:end);
 x_coords = (x_coords - x_coords(1)) + median(diff(x_coords))/2;
 
 %% Plot (grouped) data
-mask_bin_data = startsWith(tbl_sub.Properties.VariableNames, 'bin_');
-col_bin_data = tbl_sub.Properties.VariableNames(mask_bin_data);
-col_bin_data = col_bin_data(~contains(col_bin_data, 'bin_dts_frame'));
+if ~exist('col_bin_data', 'var')
+    mask_bin_data = startsWith(tbl_sub.Properties.VariableNames, 'bin_');
+    col_bin_data = tbl_sub.Properties.VariableNames(mask_bin_data);
+    col_bin_data = col_bin_data(~contains(col_bin_data, 'bin_dts_frame'));
+end
 
+clear h_fig;
 for i_col_bin_data = 1:numel(col_bin_data)
     % Extract data into matrix form
     col_data = col_bin_data{i_col_bin_data};
@@ -190,16 +173,21 @@ for i_col_bin_data = 1:numel(col_bin_data)
     end
     
     % Plot data
-    figure('Windowstyle', 'docked');
+    h_fig(i_col_bin_data) = figure('Windowstyle', 'docked');
     [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
     
     % Plot Title
-    str_title = filename_load;
-    if exist('str_mask', 'var') && numel(str_mask)
-        str_title = sprintf('%s: %s', str_title, str_mask);
+    % str_title = str_title;
+    % if exist('str_mask', 'var') && numel(str_mask)
+    %     str_title = sprintf('%s: %s', str_title, str_mask);
+    % end
+    if numel(str_title)
+        temp_title = sprintf('%s: ', str_title);
+    else
+        temp_title = '';
     end
-    str_title = sprintf('%s: %s', str_title, name_data);
-    title(grid_raster, str_title);
+    temp_title = sprintf('%sData: %s', temp_title, name_data);
+    title(grid_raster, temp_title);
     
     % X Axis: Ticks & label
     xlabel(grid_peth, 'Time since injection (h:mm)') 
@@ -214,8 +202,9 @@ for i_col_bin_data = 1:numel(col_bin_data)
     grid_raster.XTickLabel = '';
     
     % Y axis adjustment
-    grid_peth.YLim = [-inf inf];
-    
+    % grid_peth.YLim = [-inf inf];
+    grid_peth.YLim = [plotset.mid_data_min, plotset.mid_data_max];
+
     % Plot dark gray patches where lights are off
     hours_lightsoff = [9 21];
     mask_lightsoff = [0; hours_lightsoff(1) <= mod(hours(mean_dts_center(:)), 24) & mod(hours(mean_dts_center(:)), 24) < hours_lightsoff(2)];
@@ -242,5 +231,9 @@ for i_col_bin_data = 1:numel(col_bin_data)
     grid_peth.Children = ch(idx_sort);
 
     % Save figure?
-
+    camus_dir = CamusDir();
+    filename_fig = sprintf('%s_%s', ...
+        matlab.lang.makeValidName(str_title), ...
+        matlab.lang.makeValidName(sprintf('Data: %s', name_data)));
+    ExportPNG(fullfile(camus_dir.analysis, filename_fig));
 end

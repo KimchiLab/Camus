@@ -2,7 +2,7 @@ function [tbl_file, tbl_feature] = CamusInjFeatureExtraction(camus_dir, tbl_sub,
 
 % !!! Keep updated list of current features here. 
 % If they are not found in the  previous feature file, the features will need to be (re)calculated
-current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', 'Feeding', 'Drinking', 'TouchingNestlet', 'Rearing'};
+current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', 'Rearing', 'Feeding', 'Drinking', 'TouchNestlet', 'TouchNest'};
 flag_load_prev = true; % Set this to false when features are edited, even/esp if feature names don't change
 
 % Default empty table return arguments
@@ -135,7 +135,16 @@ for i_row = 1:size(tbl_sub, 1)
     % Nesting: When is nest made?
     % Nesting: is the mouse on/in the nest?
     % Nesting: is the mouse building the nest?
-    
+    % Define the nest points
+    nest_points = {'NestN', 'NestNE', 'NestE', 'NestSE', 'NestS', 'NestSW', 'NestW', 'NestNW'};
+    [Nest_x, Nest_y] = DlcJointPoint(tbl_dlc, nest_points, p_thresh);
+    % Calculate the distance between the mouse head and the nest points
+    dist_head_nest = sqrt((MouseHead_x - Nest_x).^2 + (MouseHead_y - Nest_y).^2);
+    % Calculate the x-distance between the nosetip and the nest points
+    dist_nosetip_nest_x = Nosetip_x - Nest_x;
+    % Calculate the 'Nest Interaction' feature
+    tbl_feature.TouchNest = (dist_head_nest < 65) & (dist_nosetip_nest_x < 10);
+
     % Nestlet Interaction
     % Extract x and y coordinates for the NestletSquareCenter joint
     str_part = {'NestletSquareCenter'};
@@ -145,7 +154,7 @@ for i_row = 1:size(tbl_sub, 1)
     % Calculate distance between the Nosetip and NestletSquareCenter in the x-direction
     dist_nosetip_nestlet_square_center_x = Nosetip_x - NestletSquareCenter_x;
     % Create a mask to identify frames where the mouse head is within 20 units of the NestletSquareCenter and the Nosetip is within 10 units of the NestletSquareCenter in the x-direction
-    tbl_feature.TouchingNestlet = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
+    tbl_feature.TouchNestlet = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
     
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge
@@ -156,8 +165,8 @@ for i_row = 1:size(tbl_sub, 1)
     [MouseFace_x, MouseFacey_y, num_valid_face_parts] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
     mask_face = num_valid_face_parts >= numel(str_part) - 1;
     % Mask Rear
-    tbl_feature.Rearing = (isnan(MouseHead_x) & ~isnan(MouseBody_x)) | ...
-                           (~isnan(MouseHead_x) & isnan(MouseBody_x)) | ...
+    tbl_feature.Rearing = (isnan(MouseFace_x) & ~isnan(MouseBody_x)) | ...
+                           (~isnan(MouseFacey_y) & isnan(MouseBody_y)) | ...
                            mask_face;
     
     % Grooming: When grooming?

@@ -64,8 +64,10 @@ x_valid = x_valid(:)';
 val_alpha = 0.2;
 if num_rows <= 1
     h_patch = NaN;
+    err_data = nan(size(data));
 elseif exist('plotset', 'var') && isfield(plotset, 'flag_var') && plotset.flag_var == false
     h_patch = NaN;
+    err_data = nan(size(data));
 else
     if exist('plotset', 'var') && isfield(plotset, 'midtype') && strcmp(plotset.midtype, 'median')
         per_25 = prctile(data, 25);
@@ -79,7 +81,7 @@ else
         % 	set(h_patch, 'EdgeColor', 'none'); % Face Alpha turns off rasters axis?
         
     else
-        std_data = nanstd(data);
+        std_data = std(data, 'omitnan');
         err_data = std_data ./ (num_data .^ 0.5);
         err_data =  err_data(mask);
         
