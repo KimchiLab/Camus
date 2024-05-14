@@ -12,8 +12,8 @@ if exist(fullfile_log, 'file')
 end
 
 % Choose which file to load
-% filename_load = ''; % Specify file
-filename_load = tbl_log.Filename{end}; % Loads last merged file
+% filename_load = tbl_log.Filename{end}; % Loads last merged file
+filename_load = 'CamusInjDbBinFeatures-20240513-065124.mat'; % Specify file
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -39,6 +39,9 @@ mask_keep = true(size(tbl_sub, 1), 1);
 mask_keep = mask_keep & startsWith(tbl_sub.LightDark, 'Dark');
 mask_keep = mask_keep & startsWith(tbl_sub.Substance, 'LPS');
 tbl_sub = tbl_sub(mask_keep, :);
+
+
+
 
 %% Define various groups & plot settings
 % Define basic plot settings
