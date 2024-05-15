@@ -35,7 +35,9 @@ tbl_db = tbl_sub;
 %% Load and Parse planned analyses
 file_plan_xls = 'PlannedCamusAnalyses.xlsx';
 tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
-tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
+if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
+    tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
+end
 
 % Define what columns should be analyzed/plotted
 col_bin_data = {'bin_Velocity'};
