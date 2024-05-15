@@ -29,6 +29,9 @@ for i_cat = 1:numel(cat_count)
     tbl_sub.AgeBin(cat_temp == i_cat) = {sprintf('%d-%dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
 end
 
+% Convert doses to text
+tbl_sub.DoseText = mat2cell(StringFromVariousDataTypes(tbl_sub.Dose_mg_kg_), ones(size(tbl_sub, 1), 1), 3);
+
 % Save copy of original table
 tbl_db = tbl_sub;
 
