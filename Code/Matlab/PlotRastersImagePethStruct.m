@@ -506,11 +506,11 @@ end
 if isempty(plotset.c_lim)
     plotset.c_lim = [prctile(data(:), 1), prctile(data(:), 99)];
 end
-colormap(grid_raster, plotset.colormap);
-
 if numel(grid_raster)
     clim(grid_raster, plotset.c_lim);
 end
+colormap(grid_raster, plotset.colormap);
+
 % Line at time 0
 % if x_coords(1) < 0 && 0 < x_coords(end)
 %     h = line([0 0], [0.5 size(data,1)+0.5]);
@@ -581,12 +581,14 @@ if plotset.flag_legend
         end
     end
     % adjust text if left/West aligned
-    objhl_text = findobj(plotset.h_legend_icons, 'type', 'Text');
-    for i_obj = 1:numel(objhl_text)
-        temp_x = objhl_text(i_obj).Position(1) - dist_adjust;
-        objhl_text(i_obj).Position(1) = temp_x;
+    if contains(plotset.legend_loc, 'West')
+        objhl_text = findobj(plotset.h_legend_icons, 'type', 'Text');
+        for i_obj = 1:numel(objhl_text)
+            temp_x = objhl_text(i_obj).Position(1) - dist_adjust;
+            objhl_text(i_obj).Position(1) = temp_x;
+        end
     end
-
+    
     if sum(strcmp(properties(plotset.h_legend), 'AutoUpdate'))
         plotset.h_legend.AutoUpdate = 'off'; % Legends would otherwise auto update in R2017a and newer
     end

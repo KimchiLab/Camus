@@ -35,6 +35,9 @@ tbl_db = tbl_sub;
 %% Load and Parse planned analyses
 file_plan_xls = 'PlannedCamusAnalyses.xlsx';
 tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
+if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
+    tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
+end
 
 % Define what columns should be analyzed/plotted
 col_bin_data = {'bin_Velocity'};
@@ -93,7 +96,7 @@ for i_plan = 1:size(tbl_plan, 1)
     fprintf('Field Analyze: %s\n', field_group{:});
 
     % Plot/Analyze restricted sessions
-    str_title = sprintf('Restrict:%s, Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
+    str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
     h_fig = CamusInjPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, str_title, col_bin_data);
     close(h_fig); % so as not to get too many figures when going through so many planned analyses
 end

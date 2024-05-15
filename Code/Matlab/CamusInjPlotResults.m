@@ -85,6 +85,7 @@ plotset.colormap = ColormapViridis();
 
 % General/Other plot settings
 plotset.flag_legend = true;
+plotset.legend_loc = 'NorthEast';
 plotset.x_lim = [hours(0) hours(hour_limit(2))];
 % plotset.plot_var = false;
 plotset.plot_var = true;
@@ -92,8 +93,8 @@ plotset.font_size = 8;
 plotset.text_raster_fontsize = 8;
 plotset.line_width = 0.5;
 % plotset.boundaries = [0.7 0.9 0.75 0.9];
-plotset.boundaries = [0.1 0.9 0.1 0.9];
-plotset.margins = [0.05 0.05 0.05];
+plotset.boundaries = [0.12 0.98 0.06 0.95];
+plotset.margins = [0.02 0.02 0.02];
 plotset.frac_raster_vert = 0.4;
 plotset.c_lim_percentile = 5; % Percentile for color limits
 % plotset.plot_individual = true;
@@ -182,13 +183,15 @@ for i_col_bin_data = 1:numel(col_bin_data)
     %     str_title = sprintf('%s: %s', str_title, str_mask);
     % end
     if numel(str_title)
-        temp_title = sprintf('%s: ', str_title);
+        temp_title = sprintf('%s; ', str_title);
     else
         temp_title = '';
     end
-    temp_title = sprintf('%sData: %s', temp_title, name_data);
-    title(grid_raster, temp_title);
-    
+    temp_title = sprintf('%sData:%s', temp_title, name_data);
+    h_title = title(grid_raster, temp_title);
+    set(h_title, 'FontSize', plotset.font_size * 1.5);
+    plotset.h_legend.FontSize = plotset.font_size;
+
     % X Axis: Ticks & label
     xlabel(grid_peth, 'Time since injection (h:mm)') 
     grid_peth.XAxis.TickLabelFormat = 'hh:mm';
