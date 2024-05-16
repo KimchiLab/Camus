@@ -1,4 +1,4 @@
-function h_fig = CamusInjPlotResults(tbl_sub, col_group, hour_limit, dur_bin, str_title, col_bin_data, colors)
+function h_fig = CamusInjPlotResults(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors)
 
 %% Define various groups & plot settings
 % Define basic plot settings
@@ -91,9 +91,10 @@ plotset.x_lim = [hours(0) hours(hour_limit(2))];
 plotset.plot_var = true;
 plotset.font_size = 8;
 plotset.text_raster_fontsize = 8;
-plotset.line_width = 0.5;
+% plotset.line_width = 0.5;
+plotset.line_width = 1;
 % plotset.boundaries = [0.7 0.9 0.75 0.9];
-plotset.boundaries = [0.12 0.98 0.06 0.95];
+plotset.boundaries = [0.13 0.98, 0.06 0.95];
 plotset.margins = [0.02 0.02 0.02];
 plotset.frac_raster_vert = 0.4;
 plotset.c_lim_percentile = 5; % Percentile for color limits
@@ -102,13 +103,15 @@ plotset.c_lim_percentile = 5; % Percentile for color limits
 
 
 %% Prep/reformat data
-% Reformat bins if needed
-% dur_bin_new = minutes(1); % To rebin
-dur_bin_new = minutes(10); % To rebin
-% dur_bin_new = minutes(30); % To rebin
-% dur_bin_new = hours(1); % To rebin
-% dur_bin_new = hours(2); % To rebin
-% dur_bin_new = hours(4); % To rebin
+if ~exist('dur_bin_new', 'var')
+    % Reformat bins if needed
+    % dur_bin_new = minutes(1); % To rebin
+    dur_bin_new = minutes(10); % To rebin
+    % dur_bin_new = minutes(30); % To rebin
+    % dur_bin_new = hours(1); % To rebin
+    % dur_bin_new = hours(2); % To rebin
+    % dur_bin_new = hours(4); % To rebin
+end
 
 % % Calculate mean datetimestamp edge
 dts_bin_center = tbl_sub.bin_dts_frame;
@@ -130,8 +133,7 @@ mean_dts_start.Format = 'hh:mm:ss';
 % mean_dts_center = mean_dts_center + mean(timeofday(dts_bin_center(:, 1)), 'omitnan');
 
 % Define old bin centers
-dur_bin_old = dur_bin;
-dur_center_old = hours(0) + dur_bin/2:dur_bin_old:hours(hour_limit(2));
+dur_center_old = hours(0) + dur_bin_old/2:dur_bin_old:hours(hour_limit(2));
 mean_dts_center = dur_center_old + mean_dts_start;
 
 % Convert to new edge
@@ -233,10 +235,16 @@ for i_col_bin_data = 1:numel(col_bin_data)
     [~, idx_sort] = sort(ch_type);
     grid_peth.Children = ch(idx_sort);
 
+    % Convert str_title to filename
+    temp_filename = str_title;
+    temp_filename = regexprep(temp_filename, '[ :=;,]', '_'); % makeValidName has 63 char limit
+    temp_filename = regexprep(temp_filename, '.', ''); % makeValidName has 63 char limit
+
     % Save figure?
     camus_dir = CamusDir();
-    filename_fig = sprintf('%s_%s', ...
-        matlab.lang.makeValidName(str_title), ...
-        matlab.lang.makeValidName(sprintf('Data: %s', name_data)));
+    filename_fig = sprintf('%s__%s__Bin%s', ...
+        temp_filename, ...
+        matlab.lang.makeValidName(sprintf('Data: %s', name_data)), ...
+        strrep(sprintf('%s', dur_bin_new), ' ', ''));
     ExportPNG(fullfile(camus_dir.analysis, filename_fig));
 end

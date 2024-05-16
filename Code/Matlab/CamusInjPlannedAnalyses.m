@@ -29,6 +29,9 @@ for i_cat = 1:numel(cat_count)
     tbl_sub.AgeBin(cat_temp == i_cat) = {sprintf('%d-%dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
 end
 
+% Convert doses to text
+tbl_sub.DoseText = mat2cell(StringFromVariousDataTypes(tbl_sub.Dose_mg_kg_), ones(size(tbl_sub, 1), 1), 3);
+
 % Save copy of original table
 tbl_db = tbl_sub;
 
@@ -41,6 +44,18 @@ end
 
 % Define what columns should be analyzed/plotted
 col_bin_data = {'bin_Velocity'};
+
+%% Define bin duration of interest
+% Reformat bins if needed
+% dur_bin_new = dur_bin;
+% dur_bin_new = minutes(1); % To rebin
+dur_bin_new = minutes(10); % To rebin
+% dur_bin_new = minutes(30); % To rebin
+% dur_bin_new = hours(1); % To rebin
+% dur_bin_new = hours(2); % To rebin
+% dur_bin_new = hours(4); % To rebin
+% dur_bin_new = hours(6); % To rebin
+
 
 %% Go through each planned analysis
 for i_plan = 1:size(tbl_plan, 1)
@@ -97,7 +112,7 @@ for i_plan = 1:size(tbl_plan, 1)
 
     % Plot/Analyze restricted sessions
     str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
-    h_fig = CamusInjPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, str_title, col_bin_data);
+    h_fig = CamusInjPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data);
     close(h_fig); % so as not to get too many figures when going through so many planned analyses
 end
 fprintf('\n');
