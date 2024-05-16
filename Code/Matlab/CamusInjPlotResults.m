@@ -12,18 +12,16 @@ if ~exist('str_title', 'var')
 end
 if ~exist('colors', 'var')
     colors = {
-        ColorPicker('brewerreddark')
-        ColorPicker('brewerpurpledark')
-        ColorPicker('brewerbluedark')
-        ColorPicker('brewergreendark')
-        ColorPicker('brewerorangedark')
-        ColorPicker('brewerbrowndark')
-        ColorPicker('brewerredlight')
-        ColorPicker('brewerpurplelight')
-        ColorPicker('brewerbluelight')
-        ColorPicker('brewergreenlight')
-        ColorPicker('brewerorangelight')
-        ColorPicker('brewerbrownlight')
+        ColorPicker('tab10red')
+        ColorPicker('tab10purple')
+        ColorPicker('tab10blue')
+        ColorPicker('tab10green')
+        ColorPicker('tab10orange')
+        ColorPicker('tab10brown')
+        ColorPicker('tab10pink')
+        ColorPicker('tab10gray')
+        ColorPicker('tab10cyan')
+        ColorPicker('tab10yellow')
     };
 end
 plotset.colors = colors;
@@ -238,7 +236,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
     % Convert str_title to filename
     temp_filename = str_title;
     temp_filename = regexprep(temp_filename, '[ :=;,]', '_'); % makeValidName has 63 char limit
-    temp_filename = regexprep(temp_filename, '.', ''); % makeValidName has 63 char limit
+    temp_filename = regexprep(temp_filename, '\.', ''); % makeValidName has 63 char limit
 
     % Save figure?
     camus_dir = CamusDir();

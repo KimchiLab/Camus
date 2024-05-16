@@ -576,6 +576,7 @@ if plotset.flag_legend
                 temp_x(1) = temp_x(2) - dist_adjust;
             end
             objhl_line(i_obj).XData = temp_x;
+            objhl_line(i_obj).LineWidth = 2 * plotset.line_width;
         elseif 1 == numel(temp_x)
             % may need to adjust single lines/marker positions? later
         end

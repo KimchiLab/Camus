@@ -126,6 +126,26 @@ switch(lower(string))
         color = [228,26,28];
     case {'brewerorange'}
         color = [255,127,0];
+    case {'tab10blue'}
+        color = [31, 119, 180];
+    case {'tab10orange'}
+        color = [255, 127, 14];
+    case {'tab10green'}
+        color = [44, 160, 44];
+    case {'tab10red'}
+        color = [214, 39, 40];
+    case {'tab10purple'}
+        color = [148, 103, 189];
+    case {'tab10brown'}
+        color = [140, 86, 75];
+    case {'tab10pink'}
+        color = [227, 119, 194];
+    case {'tab10gray'}
+        color = [127, 127, 127];
+    case {'tab10yellow'}
+        color = [188, 189, 34];
+    case {'tab10cyan'}
+        color = [23, 190, 207];
     otherwise
         color = [1 1 1];
 end
