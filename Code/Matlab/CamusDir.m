@@ -13,4 +13,5 @@ camus_dir.data_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurolog
 camus_dir.spreadsheet = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects';
 camus_dir.summary = fullfile(camus_dir.data_parent, 'Summary');
 camus_dir.analysis = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Analysis';
+camus_dir.fig = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Analysis\Fig';
 
