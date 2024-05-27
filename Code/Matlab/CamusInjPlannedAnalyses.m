@@ -13,7 +13,7 @@ end
 
 % Choose which file to load
 % filename_load = tbl_log.Filename{end}; % Loads last merged file
-filename_load = 'CamusInjDbBinFeatures-20240523-113228.mat'; % Specify file
+filename_load = 'CamusInjDbBinFeatures-20240527-002110.mat'; % Specify file
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
