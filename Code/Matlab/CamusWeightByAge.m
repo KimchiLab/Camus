@@ -1,13 +1,13 @@
 %% Get table
 camus_dir = CamusDir();
-[~, tbl_inj] = CamusIdentifyInjections(camus_dir.spreadsheet);
+[~, tbl_session] = CamusIdentifySessions(camus_dir.spreadsheet);
 
 %% Plot weights
 % plotset = struct;
-% [vals, plotset] = PlotTableGroupDataStruct(tbl_inj, field_val, field_major, field_minor, plotset);
-% mask = strcmpi(tbl_inj.Sex, 'F');
+% [vals, plotset] = PlotTableGroupDataStruct(tbl_session, field_val, field_major, field_minor, plotset);
+% mask = strcmpi(tbl_session.Sex, 'F');
 
-groups = tbl_inj(:, {'Sex', 'Genotype'});
+groups = tbl_session(:, {'Sex', 'Genotype'});
 [name_groups, ~, hash_groups] = unique(groups, 'rows');
 
 clf;
@@ -19,8 +19,8 @@ clear h_*;
 
 for i_group = 1:max(hash_groups)
     mask = hash_groups == i_group;
-    x = tbl_inj.Age_moEst_(mask);
-    y = tbl_inj.Wt_g_(mask);
+    x = tbl_session.Age_moEst_(mask);
+    y = tbl_session.Wt_g_(mask);
     h_plot(i_group) = plot(x, y, '.');
     set(h_plot(i_group), 'Color', colors{i_group}, 'MarkerSize', 20);
 %     Fs = 10;

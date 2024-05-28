@@ -8,7 +8,7 @@ if size(tbl_sub, 1) ~= 1
     return;
 end
 
-%% Load DLC data for each row/injection
+%% Load DLC data for each row/session
 % This code just merges DLC data without calculating any features
 % t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
@@ -37,7 +37,7 @@ for i_row = 1:size(tbl_sub, 1)
     tbl_dlc = table;
 
     dir_data_sub = fullfile(camus_dir.data_parent, tbl_file.MouseID{:});
-    cell_file_avi = tbl_file.file_inj{:};
+    cell_file_avi = tbl_file.file_session{:};
     num_file_avi = numel(cell_file_avi);
     if num_file_avi == 0
         fprintf('!!! Error: No avi files found in order to merge/save %s\n', file_merge_dlc);
@@ -90,7 +90,7 @@ for i_row = 1:size(tbl_sub, 1)
         mask_frame_file_csv = tbl_file.idx_vid_for_frame{:} == i_file;
         num_frame_csv = sum(mask_frame_file_csv);
         if num_frame_csv ~= num_frame_dlc
-            fprintf('!!! Frame Mismatch: %s (Row %d, File %d): %d Camus, %d DLC\n', tbl_file.file_inj{:}{i_file}, i_row, i_file, num_frame_csv, num_frame_dlc);
+            fprintf('!!! Frame Mismatch: %s (Row %d, File %d): %d Camus, %d DLC\n', tbl_file.file_session{:}{i_file}, i_row, i_file, num_frame_csv, num_frame_dlc);
             % Resolve by dropping extra timestamps?
             % DLC sometimes can not read some movie files -> recoding files helps -> but still misses some frames?
             % If could figure out which ones, then drop just them

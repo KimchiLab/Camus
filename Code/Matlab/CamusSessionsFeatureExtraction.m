@@ -1,8 +1,8 @@
-function [tbl_file, tbl_feature] = CamusInjFeatureExtraction(camus_dir, tbl_sub, hour_limit, flag_load_prior)
+function [tbl_file, tbl_feature] = CamusSessionsFeatureExtraction(camus_dir, tbl_sub, hour_limit, flag_load_prior)
 
 % !!! Keep updated list of current features here. 
 % If they are not found in the  previous feature file, the features will need to be (re)calculated
-current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', 'Rearing', 'Feeding', 'Drinking', 'TouchNestlet', 'TouchNest'};
+current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', 'Rearing', 'Feeding', 'Drinking', 'NestletPresent', 'TouchNestlet', 'NestPresent', 'TouchNest'};
 flag_load_prev = true; % Set this to false when features are edited, even/esp if feature names don't change
 
 % Default empty table return arguments
@@ -132,12 +132,30 @@ for i_row = 1:size(tbl_sub, 1)
     dist_nosetip_water_spout = ( (Nosetip_x - WaterSpoutTip_x) .^ 2 + (Nosetip_y - WaterSpoutTip_y) .^ 2) .^ 0.5;
     tbl_feature.Drinking = dist_head_water_spout < 20 & dist_nosetip_water_spout < 10;
     
+    % Nestlet Presence
+    % Extract x and y coordinates for the NestletSquareCenter joint
+    str_part = {'NestletSquareCenter'};
+    [NestletSquareCenter_x, NestletSquareCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    % Create a mask to identify frames where the nestlest is present
+    tbl_feature.NestletPresent = ~isnan(NestletSquareCenter_x);
+
+    % Nestlet Interaction
+    % Calculate distance between the NestletSquareCenter and mouse head joints
+    dist_head_nestlet_square_center = ( (MouseHead_x - NestletSquareCenter_x) .^ 2 + (MouseHead_y - NestletSquareCenter_y) .^ 2) .^ 0.5;
+    % Calculate distance between the Nosetip and NestletSquareCenter in the x-direction
+    dist_nosetip_nestlet_square_center_x = Nosetip_x - NestletSquareCenter_x;
+    % Create a mask to identify frames where the mouse head is within 20 units of the NestletSquareCenter and the Nosetip is within 10 units of the NestletSquareCenter in the x-direction
+    tbl_feature.TouchNestlet = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
+
     % Nesting: When is nest made?
-    % Nesting: is the mouse on/in the nest?
-    % Nesting: is the mouse building the nest?
     % Define the nest points
     nest_points = {'NestN', 'NestNE', 'NestE', 'NestSE', 'NestS', 'NestSW', 'NestW', 'NestNW'};
     [Nest_x, Nest_y] = DlcJointPoint(tbl_dlc, nest_points, p_thresh);
+    % Create a mask to identify frames where the nestlest is present
+    tbl_feature.NestPresent = ~isnan(Nest_x);
+
+    % Nesting: is the mouse on/in the nest?
+    % Nesting: is the mouse building the nest?
     % Calculate the distance between the mouse head and the nest points
     dist_head_nest = sqrt((MouseHead_x - Nest_x).^2 + (MouseHead_y - Nest_y).^2);
     % Calculate the x-distance between the nosetip and the nest points
@@ -145,17 +163,6 @@ for i_row = 1:size(tbl_sub, 1)
     % Calculate the 'Nest Interaction' feature
     tbl_feature.TouchNest = (dist_head_nest < 65) & (dist_nosetip_nest_x < 10);
 
-    % Nestlet Interaction
-    % Extract x and y coordinates for the NestletSquareCenter joint
-    str_part = {'NestletSquareCenter'};
-    [NestletSquareCenter_x, NestletSquareCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
-    % Calculate distance between the NestletSquareCenter and mouse head joints
-    dist_head_nestlet_square_center = ( (MouseHead_x - NestletSquareCenter_x) .^ 2 + (MouseHead_y - NestletSquareCenter_y) .^ 2) .^ 0.5;
-    % Calculate distance between the Nosetip and NestletSquareCenter in the x-direction
-    dist_nosetip_nestlet_square_center_x = Nosetip_x - NestletSquareCenter_x;
-    % Create a mask to identify frames where the mouse head is within 20 units of the NestletSquareCenter and the Nosetip is within 10 units of the NestletSquareCenter in the x-direction
-    tbl_feature.TouchNestlet = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
-    
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge
     % Or head in frame but lower body not: standing up in center

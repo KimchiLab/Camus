@@ -12,10 +12,10 @@ file_colony = 'MouseColony.xlsx';
 % opts = setvaropts(opts, 'DateInj', 'InputFormat', 'yyyy/MM/dd');
 % opts = setvartype(opts, "Time", "datetime");
 % opts = setvaropts(opts, 'Time', 'InputFormat', 'HH:mm');
-% tbl_inj = readtable(fullfile(dir_colony, file_colony), opts, 'Sheet', 'Injections');
+% tbl_session = readtable(fullfile(dir_colony, file_colony), opts, 'Sheet', 'Injections');
 tbl_camus = readtable(fullfile(dir_colony, file_colony), 'Sheet', 'Camus Weight Checks');
-% tbl_inj.dts_inj = tbl_inj.DateInj + timeofday(tbl_inj.Time);
-% tbl_inj.dts_inj.Format = 'yyyy/MM/dd HH:mm';
+% tbl_session.dts_session = tbl_session.DateInj + timeofday(tbl_session.Time);
+% tbl_session.dts_session.Format = 'yyyy/MM/dd HH:mm';
 
 %% Plot weights
 col_weight = startsWith(tbl_camus.Properties.VariableNames, 'Weight_g_');
