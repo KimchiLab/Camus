@@ -15,9 +15,9 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 1. Pair of USB cable connection covers (top & bottom) ![Image of USB cable connection cover](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/Usb.jpeg)
 
 ## Other parts/materials
-1. Camera: 120 degree ELP Webcam (remove LED board & LED board cables)
+1. Camera: 120 degree ELP Webcam (remove LED board & LED board cables) ![camera picture](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/camera%20for%20github.jpeg)
 1. 2 Flat Spinel LED Panels: Wider and brighter than the panels that come with the camera ![Image of LED Panels](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/led%20connected%20(1).jpeg)
-1. Heat shrink tubing: 1/16" & 1/8": cut two 1cm pieces of each diameter
+1. Heat shrink tubing: 1/16" & 1/8": cut two 1cm pieces of each diameter ![Image of tubing](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/heat%20shrink%20tubing.jpeg)
 
 #### Cables
 1. USB to JST cable (thin/3.5mm): connects camera to USB extension, comes with camera  
@@ -48,7 +48,6 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 1. Place the camera into the holder. Tuck the wiring underneath it, and make sure the USB connecter  through the opening in the center out the back. ![Image of camera being set up](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/pt%202.jpeg)
 1. Place the photosensor cap over each Led panel photosensor. Use the cyanoacrylate to glue the cap to the board, otherwise the mice will eventually remove them (even if fit was originally tight). ![Image of photosensor caps on led plates](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/blockers%20placed%20onto%20led%20plates%20with%20superglue%20-%20Copy.png)
 1. Use 8 “2-56 3/16" screws” to screw in the two LED Panels, making sure the photosensor is pointed outwards (laterally), away from the center.
-1. Cover the 2 innermost (most medial) LEDs on each panel with black electrical tape
 1. Put the square holder with the lens hole on top of the camera ![Image of camera almost finished](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/pt%204.jpeg)
 1. Use 4 “2-56 1in+1/8" screws” to screw in the camera square holder cap to the housing ![Image of screwed in camera](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/pt%205.jpeg)
 
