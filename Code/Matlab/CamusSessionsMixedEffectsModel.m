@@ -3,7 +3,7 @@ cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory
 camus_dir = CamusDir();
 
 %% Load appropriate merged database file
-file_log = 'CamusInjDbBinFeaturesLog.csv';
+file_log = 'CamusSessionsDbBinFeaturesLog.csv';
 fullfile_log = fullfile(camus_dir.summary, file_log);
 if exist(fullfile_log, 'file')
     opts = detectImportOptions(fullfile_log);
@@ -13,7 +13,7 @@ end
 
 % Choose which file to load
 % filename_load = tbl_log.Filename{end}; % Loads last merged file
-filename_load = 'CamusInjDbBinFeatures-20240527-002110.mat'; % Specify file
+filename_load = 'CamusSessionsDbBinFeatures-20240528-105223.mat'; % Specify file
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -82,6 +82,7 @@ end
 tbl_tall = table;
 i_row_new = 0;
 col_copy = {'MouseID', 'Age_moEst_', 'Sex', 'Genotype', 'Substance', 'Dose_mg_kg_', 'LightDark'};
+warning('off', 'MATLAB:table:RowsAddedExistingVars')
 for i_row = 1:size(data, 1)
     for i_col = 1:size(data, 2)
         i_row_new = i_row_new + 1;
@@ -95,6 +96,7 @@ for i_row = 1:size(data, 1)
         end
     end
 end
+warning('on', 'MATLAB:table:RowsAddedExistingVars')
 tbl_tall.MouseID = categorical(tbl_tall.MouseID);
 tbl_tall.Sex = categorical(tbl_tall.Sex);
 tbl_tall.Genotype = categorical(tbl_tall.Genotype);

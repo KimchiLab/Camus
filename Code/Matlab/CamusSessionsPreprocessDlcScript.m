@@ -29,20 +29,20 @@ age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise spe
 % Dose limits in mg/kg [min max]
 dose_limit_mg_kg = [-inf inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
 
-% Time for analysis in units of hours surrounding injections, currently assuming integers below
+% Time for analysis in units of hours surrounding sessions, currently assuming integers below
 hour_pre = -1;
 % hour_post = 1;
 % hour_post = 24;
 hour_post = 72; 
 
-%% Based on above parameters, identify injections and video files
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype, age_limit_mo, dose_limit_mg_kg);
+%% Based on above parameters, identify sessions and video files
+[tbl_sub, tbl_session] = CamusIdentifyInjections(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype, age_limit_mo, dose_limit_mg_kg);
 
 %% Load Camus frame timestamp info from csv files
 tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_post, hour_pre, camus_dir.data_parent);
 tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub); % This can probably be done within the code below?
 
-%% Load DLC data for each row/injection
+%% Load DLC data for each row/session
 % This code just merges DLC data without calculating any features
 t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
@@ -52,7 +52,7 @@ for i_row = 1:size(tbl_sub, 1)
     file_save = sprintf('CamusDlcMerge_%s_%s_%s_From%d_To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_pre, hour_post);
 
     dir_data_sub = fullfile(camus_dir.data_parent, tbl_sub.MouseID{i_row});
-    cell_file_avi = tbl_sub.file_inj{i_row};
+    cell_file_avi = tbl_sub.file_session{i_row};
     num_file_avi = numel(cell_file_avi);
     cell_table = cell(num_file_avi, 1);
     fprintf('\n%3d/%3d: Mouse %s (%d files)\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, num_file_avi);
@@ -79,7 +79,7 @@ for i_row = 1:size(tbl_sub, 1)
         mask_frame_file_csv = tbl_sub.idx_vid_for_frame{i_row} == i_file;
         num_frame_csv = sum(mask_frame_file_csv);
         if num_frame_csv ~= num_frame_dlc
-            fprintf('!!! Frame Mismatch: %s (Row %d, File %d): %d Camus, %d DLC\n', tbl_sub.file_inj{i_row}{i_file}, i_row, i_file, num_frame_csv, num_frame_dlc);
+            fprintf('!!! Frame Mismatch: %s (Row %d, File %d): %d Camus, %d DLC\n', tbl_sub.file_session{i_row}{i_file}, i_row, i_file, num_frame_csv, num_frame_dlc);
             % Resolve by dropping extra timestamps?
             % DLC sometimes can not read some movie files -> recoding files helps -> but still misses some frames?
             % If could figure out which ones, then drop just them

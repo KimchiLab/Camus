@@ -1,9 +1,9 @@
-%% Identify injection and video data
+%% Identify session and video data
 name_lightdark = 'Dark';
 name_substance = {'None'};
 camus_dir = CamusDir();
 dir_spreadsheet = camus_dir.spreadsheet;
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark, name_mouse);
+[tbl_sub, tbl_session] = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark, name_mouse);
 hour_post = 1; hour_pre = -1;
 tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre);
 [~, idx_sort] = sort(tbl_sub.Substance); % Alphabetical by Substance name
@@ -23,7 +23,7 @@ end
 dir_server_parent = camus_dir.data_parent;
 for i_row = 1:size(tbl_sub, 1)
     dir_server_sub = fullfile(dir_server_parent, tbl_sub.MouseID{i_row});
-    cell_file_avi = tbl_sub.file_inj{i_row};
+    cell_file_avi = tbl_sub.file_session{i_row};
     num_file_avi = numel(cell_file_avi);
     cell_table = cell(num_file_avi, 1);
     fprintf('\n%3d/%3d: Mouse %s (%d files)\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, num_file_avi);
@@ -45,34 +45,34 @@ for i_row = 1:size(tbl_sub, 1)
     end
 end
 
-%% Find relevant files for each injection: Only for single mouse currently
+%% Find relevant files for each session: Only for single mouse currently
 [mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
 for i_mouse = 1:max(hash_mouseid)
-    % Now process datetimes of each injection for this mouse
-    idx_inj_mouse = find(hash_mouseid == i_mouse);
-    dir_vid = cell(numel(idx_inj_mouse), 1);
-    file_vid = cell(numel(idx_inj_mouse), 1);
-    name_inj = cell(numel(idx_inj_mouse), 1);
-    dts_frame_inj = cell(numel(idx_inj_mouse), 1);
-    for i_inj = 1:numel(idx_inj_mouse)
-        idx_inj = idx_inj_mouse(i_inj);
-        dir_vid{i_inj} = tbl_sub.dir_vid{idx_inj};
-        file_vid{i_inj} = tbl_sub.file_inj{idx_inj};
-        name_inj{i_inj} = tbl_sub.Substance{idx_inj};
-        % Redefine time according to injection timing
-        dts_frame_inj{i_inj} = tbl_sub.dts_frame{idx_inj} - tbl_sub.dts_inj(idx_inj);
+    % Now process datetimes of each session for this mouse
+    idx_session_mouse = find(hash_mouseid == i_mouse);
+    dir_vid = cell(numel(idx_session_mouse), 1);
+    file_vid = cell(numel(idx_session_mouse), 1);
+    name_session = cell(numel(idx_session_mouse), 1);
+    dts_frame_session = cell(numel(idx_session_mouse), 1);
+    for i_session = 1:numel(idx_session_mouse)
+        idx_session = idx_session_mouse(i_session);
+        dir_vid{i_session} = tbl_sub.dir_vid{idx_session};
+        file_vid{i_session} = tbl_sub.file_session{idx_session};
+        name_session{i_session} = tbl_sub.Substance{idx_session};
+        % Redefine time according to session timing
+        dts_frame_session{i_session} = tbl_sub.dts_frame{idx_session} - tbl_sub.dts_session(idx_session);
     end
 end
 
 %% Identify relevant frames
-% Synchronize based on injection time
+% Synchronize based on session time
 ts_start_overall = seconds(0);
 ts_end_overall = hours(hour_post);
-ts_step = seconds(10); % problem with 3450, seconds 10, around 1959? 5:26:10-20, i_inj=3; seconds 20, 3562 / 19:46:40, i_inj=1
+ts_step = seconds(10); % problem with 3450, seconds 10, around 1959? 5:26:10-20, i_session=3; seconds 20, 3562 / 19:46:40, i_session=1
 ts_all = ts_start_overall:ts_step:ts_end_overall;
-idx_frames = cell(numel(dts_frame_inj), 1);
-for i_inj = 1:numel(dts_frame_inj)
-    idx_frames{i_inj} = interp1(dts_frame_inj{i_inj}, 1:numel(dts_frame_inj{i_inj}), ts_all, 'nearest');
+idx_frames = cell(numel(dts_frame_session), 1);
+for i_session = 1:numel(dts_frame_session)
+    idx_frames{i_session} = interp1(dts_frame_session{i_session}, 1:numel(dts_frame_session{i_session}), ts_all, 'nearest');
 end
 
 %% Prep to load one at a time and keep index. All movies at once takes too long
@@ -80,12 +80,12 @@ cell_vid = cell(numel(file_vid), 1);
 idx_vid_loaded = nan(size(cell_vid));
 widths = nan(size(cell_vid));
 heights = nan(size(cell_vid));
-tic_inj = tic;
-for i_inj = 1:numel(file_vid)
-    idx_vid_loaded(i_inj) = 1;
-    cell_vid{i_inj} = VideoReader(fullfile(dir_vid{i_inj}, file_vid{i_inj}{idx_vid_loaded(i_inj)}));
-    widths(i_inj) = cell_vid{i_inj}.Width;
-    heights(i_inj) = cell_vid{i_inj}.Height;
+tic_session = tic;
+for i_session = 1:numel(file_vid)
+    idx_vid_loaded(i_session) = 1;
+    cell_vid{i_session} = VideoReader(fullfile(dir_vid{i_session}, file_vid{i_session}{idx_vid_loaded(i_session)}));
+    widths(i_session) = cell_vid{i_session}.Width;
+    heights(i_session) = cell_vid{i_session}.Height;
 end
 
 %% Prep image grid for output
@@ -104,7 +104,7 @@ grid_axes = AxesGrid(num_row, num_col, boundaries, margins)'; % Transpose to go 
 clear h_img h_text;
 for i_file = 1:numel(file_vid)
     h_img(i_file) = image(grid_axes(i_file), zeros(heights(i_file), widths(i_file), 3));
-    % h_text(i_file) = text(grid_axes(i_file), 5, 15, sprintf('%s %s', mouseid{i_mouse}, name_inj{i_file}));
+    % h_text(i_file) = text(grid_axes(i_file), 5, 15, sprintf('%s %s', mouseid{i_mouse}, name_session{i_file}));
 end
 set(h_text, 'Color', [1 0 0]);
 set(h_text, 'FontSize', 16);
@@ -153,35 +153,35 @@ for i_ts = 1:numel(ts_all)
         % mouseid{i_mouse}, hours(ts_start_movie(idx_current_movie)), hours(ts_end_movie(idx_current_movie)))));
         % open(vid_write);
     end
-    for i_inj = 1:numel(file_vid)
-        if ~isnan(idx_frames{i_inj}(i_ts))
+    for i_session = 1:numel(file_vid)
+        if ~isnan(idx_frames{i_session}(i_ts))
             % Check what movie the frame belongs to
-            idx_frame_overall = idx_frames{i_inj}(i_ts);
-            idx_vid_for_frame = tbl_sub.idx_vid_for_frame{i_inj}(idx_frame_overall);
-            if idx_vid_for_frame ~= idx_vid_loaded(i_inj)
-                fprintf('Changing video for ts %d, inj %d: ', i_ts, i_inj);
-                idx_vid_loaded(i_inj) = idx_vid_for_frame;
+            idx_frame_overall = idx_frames{i_session}(i_ts);
+            idx_vid_for_frame = tbl_sub.idx_vid_for_frame{i_session}(idx_frame_overall);
+            if idx_vid_for_frame ~= idx_vid_loaded(i_session)
+                fprintf('Changing video for ts %d, session %d: ', i_ts, i_session);
+                idx_vid_loaded(i_session) = idx_vid_for_frame;
 
                 % Delete just current cell_vid objects
-                delete(cell_vid{i_inj});
-                cell_vid{i_inj} = [];
+                delete(cell_vid{i_session});
+                cell_vid{i_session} = [];
                 temp_cell_vid = cell_vid;
                 clear cell_vid; % based on matlab online doc code for VideoReader
                 cell_vid = cell(numel(file_vid), 1);
-                for j_inj = [1:i_inj-1, i_inj+1:numel(temp_cell_vid)]
-                    cell_vid(j_inj) = temp_cell_vid(j_inj);
+                for j_session = [1:i_session-1, i_session+1:numel(temp_cell_vid)]
+                    cell_vid(j_session) = temp_cell_vid(j_session);
                 end
                 clear temp_cell_vid;
                 fprintf('Old vid obj deleted... ');
-                cell_vid{i_inj} = VideoReader(fullfile(dir_vid{i_inj}, file_vid{i_inj}{idx_vid_loaded(i_inj)}));
+                cell_vid{i_session} = VideoReader(fullfile(dir_vid{i_session}, file_vid{i_session}{idx_vid_loaded(i_session)}));
                 fprintf('New vid obj opened\n');
 
                 % % Clear all cell_vid objects
                 % clear cell_vid;
                 % fprintf('Old vid obj deleted... ');
                 % cell_vid = cell(numel(file_vid), 1);
-                % for j_inj = 1:numel(file_vid)
-                %     cell_vid{j_inj} = VideoReader(fullfile(dir_vid{j_inj}, file_vid{j_inj}{idx_vid_loaded(j_inj)}));
+                % for j_session = 1:numel(file_vid)
+                %     cell_vid{j_session} = VideoReader(fullfile(dir_vid{j_session}, file_vid{j_session}{idx_vid_loaded(j_session)}));
                 % end
                 % fprintf('New vid obj opened\n');
 
@@ -193,21 +193,21 @@ for i_ts = 1:numel(ts_all)
             end
 
             try % Failing in R2022b on certain files much of the way in, something building up and needs to be cleared?
-                frame = read(cell_vid{i_inj}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall));
+                frame = read(cell_vid{i_session}, tbl_sub.idx_frame_in_vid{i_session}(idx_frame_overall));
             catch
-                for j_inj = 1:numel(file_vid)
-                    delete(cell_vid{j_inj});
+                for j_session = 1:numel(file_vid)
+                    delete(cell_vid{j_session});
                 end
                 % Clear all cell_vid objects
                 clear cell_vid;
                 fprintf('Try/Catch: Old vid obj deleted... ');
                 cell_vid = cell(numel(file_vid), 1);
-                for j_inj = 1:numel(file_vid)
-                    cell_vid{j_inj} = VideoReader(fullfile(dir_vid{j_inj}, file_vid{j_inj}{idx_vid_loaded(j_inj)}));
+                for j_session = 1:numel(file_vid)
+                    cell_vid{j_session} = VideoReader(fullfile(dir_vid{j_session}, file_vid{j_session}{idx_vid_loaded(j_session)}));
                 end
                 fprintf('Try/Catch: New vid obj opened\n');
                 try
-                    frame = read(cell_vid{i_inj}, tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall));
+                    frame = read(cell_vid{i_session}, tbl_sub.idx_frame_in_vid{i_session}(idx_frame_overall));
                 catch
                     % 3450_20231011-070555_Cam00.avi, NumFrames: 176587,
                     % but can't get 176579:?! No more frames available to read from file.
@@ -219,14 +219,14 @@ for i_ts = 1:numel(ts_all)
             if exist('h_pt', 'var')
                 delete(h_pt);
             end
-            h_img(i_inj).CData = frame;
-            % h_text(i_inj).String = sprintf('%s (%s) %s %s', ...
+            h_img(i_session).CData = frame;
+            % h_text(i_session).String = sprintf('%s (%s) %s %s', ...
             %     string(ts_all(i_ts), 'hh:mm:ss'), ...
-            %     string(tbl_sub.dts_frame{i_inj}(idx_frame_overall), 'h:mm a'), ...
-            %     mouseid{i_mouse}, name_inj{i_inj});
+            %     string(tbl_sub.dts_frame{i_session}(idx_frame_overall), 'h:mm a'), ...
+            %     mouseid{i_mouse}, name_session{i_session});
 
             % Overlay DLC data
-            idx_temp = tbl_sub.idx_frame_in_vid{i_inj}(idx_frame_overall);
+            idx_temp = tbl_sub.idx_frame_in_vid{i_session}(idx_frame_overall);
             hold on;
             for i_pt = 1:size(dlc_p, 2)
                 if dlc_p(idx_temp, i_pt) > 0.6

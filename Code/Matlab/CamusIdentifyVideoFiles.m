@@ -16,7 +16,7 @@ if ~exist('dir_spreadsheet', 'var')
 end
 
 
-%% Load injection data
+%% Load session data
 if ~exist('tbl_sub', 'var')
     name_lightdark = 'Dark';
     name_substance = {'Sal', 'Scop', 'LPS'};
@@ -24,7 +24,7 @@ if ~exist('tbl_sub', 'var')
     tbl_sub = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark);
 end
 
-%% Find relevant files for each injection
+%% Find relevant files for each session
 % Do by mouse to save some of the processing
 [mouseid, ~, hash_mouseid] = unique(tbl_sub.MouseID);
 for i_mouse = 1:max(hash_mouseid)
@@ -48,18 +48,18 @@ for i_mouse = 1:max(hash_mouseid)
     cell_dts = [vertcat(tokens{:, 2}), vertcat(tokens{:, 3})];
     file_dts = datetime(cell_dts, 'InputFormat', 'yyyyMMddHHmmss');
     
-    % Now process datetimes of each injection for this mouse
-    idx_inj_mouse = find(hash_mouseid == i_mouse);
-    for i_inj = 1:numel(idx_inj_mouse)
-        idx_inj = idx_inj_mouse(i_inj);
-        dts_inj = tbl_sub.dts_inj(idx_inj);
-        % TIme range around each injection
-        min_dts = dts_inj + hours(hour_pre);
-        max_dts = dts_inj + hours(hour_post);
+    % Now process datetimes of each session for this mouse
+    idx_session_mouse = find(hash_mouseid == i_mouse);
+    for i_session = 1:numel(idx_session_mouse)
+        idx_session = idx_session_mouse(i_session);
+        dts_session = tbl_sub.dts_session(idx_session);
+        % TIme range around each session
+        min_dts = dts_session + hours(hour_pre);
+        max_dts = dts_session + hours(hour_post);
         mask_dts_files = min_dts <= file_dts & file_dts <= max_dts;
         % Save appropriate file data
-        tbl_sub.file_inj{idx_inj} = filename_server_avi(mask_dts_files);
-        tbl_sub.file_csv{idx_inj} = strrep(tbl_sub.file_inj{idx_inj}, 'avi', 'csv');
-        tbl_sub.dir_vid{idx_inj} = dir_server_sub;
+        tbl_sub.file_session{idx_session} = filename_server_avi(mask_dts_files);
+        tbl_sub.file_csv{idx_session} = strrep(tbl_sub.file_session{idx_session}, 'avi', 'csv');
+        tbl_sub.dir_vid{idx_session} = dir_server_sub;
     end
 end

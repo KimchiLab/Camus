@@ -202,7 +202,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
     title(grid_raster, str_title);
     
     % X Axis: Ticks & label
-    xlabel(grid_peth, 'Time since injection (h:mm)') 
+    xlabel(grid_peth, 'Time of session (h:mm)') 
     grid_peth.XAxis.TickLabelFormat = 'hh:mm';
     set(grid_raster, 'TickDir','out');
     try
