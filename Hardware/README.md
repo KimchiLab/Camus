@@ -15,9 +15,9 @@ Place any extra parts in the yellow bin outside 13-310 labeled â€œcamera partsâ€
 1. Pair of USB cable connection covers (top & bottom) ![Image of USB cable connection cover](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/Usb.jpeg)
 
 ## Other parts/materials
-1. Camera: 120 degree ELP Webcam (remove LED board & LED board cables)
+1. Camera: 120 degree ELP Webcam (remove LED board & LED board cables) ![camera picture](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/camera%20for%20github.jpeg)
 1. 2 Flat Spinel LED Panels: Wider and brighter than the panels that come with the camera ![Image of LED Panels](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/led%20connected%20(1).jpeg)
-1. Heat shrink tubing: 1/16" & 1/8": cut two 1cm pieces of each diameter
+1. Heat shrink tubing: 1/16" & 1/8": cut two 1cm pieces of each diameter ![Image of tubing](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/heat%20shrink%20tubing.jpeg)
 
 #### Cables
 1. USB to JST cable (thin/3.5mm): connects camera to USB extension, comes with camera  
