@@ -9,6 +9,12 @@ flag_load_prev = true; % Set this to false when features are edited, even/esp if
 tbl_file = table;
 tbl_feature = table;
 
+% If called with no input arguments, then just return the current_features
+if nargin == 0
+    tbl_feature = array2table(zeros(0,numel(current_features)), 'VariableNames', current_features);
+    return;
+end
+
 %%% Need to limit to only requesting 1 file at a time?
 if size(tbl_sub, 1) ~= 1
     fprintf('!!! Error: %s currently only supports 1 Camus merge session at a time\n', mfilename);
@@ -16,11 +22,11 @@ if size(tbl_sub, 1) ~= 1
 end
 
 for i_row = 1:size(tbl_sub, 1)
+    str_substance = tbl_sub.Substance{i_row};
+    str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
+    file_merge_feature = sprintf('CamusMergeFeature-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateSession(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
     if flag_load_prior 
         % Check if feature file already exists
-        str_substance = tbl_sub.Substance{i_row};
-        str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-        file_merge_feature = sprintf('CamusMergeFeature-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
         fullfile_dlc = fullfile(camus_dir.summary, file_merge_feature);
         if flag_load_prev && exist(fullfile_dlc, 'file')
             load(fullfile_dlc, 'tbl_file', 'tbl_feature');
@@ -36,7 +42,7 @@ for i_row = 1:size(tbl_sub, 1)
     end
     
     % Get relevant dlc merged data: if not present will be created internally
-    [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub(i_row, :), hour_limit, flag_load_prior);
+    [tbl_file, tbl_dlc] = CamusSessionsPreprocessDlc(camus_dir, tbl_sub(i_row, :), hour_limit, flag_load_prior);
     if isempty(tbl_dlc)
         fprintf('!!! Error: Dlc data missing prior to merge/save %s\n', file_merge_feature);
         return;
