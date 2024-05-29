@@ -22,11 +22,11 @@ if size(tbl_sub, 1) ~= 1
 end
 
 for i_row = 1:size(tbl_sub, 1)
+    str_substance = tbl_sub.Substance{i_row};
+    str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
+    file_merge_feature = sprintf('CamusMergeFeature-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateSession(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
     if flag_load_prior 
         % Check if feature file already exists
-        str_substance = tbl_sub.Substance{i_row};
-        str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-        file_merge_feature = sprintf('CamusMergeFeature-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateSession(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
         fullfile_dlc = fullfile(camus_dir.summary, file_merge_feature);
         if flag_load_prev && exist(fullfile_dlc, 'file')
             load(fullfile_dlc, 'tbl_file', 'tbl_feature');
