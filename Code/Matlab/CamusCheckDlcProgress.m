@@ -71,7 +71,7 @@ save(file_save, "tbl_sub");
 fprintf('Saved as %s\n', file_save);
 
 %% Reload data if needed
-file_mat = 'TblCamusCheckDlc-20240501-104822.mat';
+file_mat = 'TblCamusCheckDlc-20240528-124133.mat';
 load(fullfile(camus_dir.data_parent, file_mat));
 
 %% Files done vs remaining
@@ -104,9 +104,9 @@ end
 dlc_num_frame = vertcat(tbl_sub.DlcNumFrame{:});
 warning('on', 'MATLAB:table:RowsAddedExistingVars')
 
-file_save = fullfile(camus_dir.data_parent, sprintf('TblCamusCheckDlcMismatch-%s', DateTimestamp()));
-writetable(tbl_check, file_save);
-fprintf('Saved as %s\n', file_save);
+file_save = sprintf('TblCamusCheckDlcMismatch-%s', DateTimestamp());
+writetable(tbl_check, fullfile(camus_dir.data_parent, file_save));
+fprintf('Saved as %s in %s\n', file_save, camus_dir.data_parent);
 
 %% Go through files
 % for i_row = 2
@@ -117,6 +117,7 @@ for i_row = 1:size(tbl_check, 1)
     dir_temp = dir(file_mask);
     % fprintf('delete %s\n', file_mask);
     if numel(dir_temp)
+        % Delete DLC data for flagged files?
         % delete(file_mask); %%% CAREFUL--DO NOT DO THIS LIGHTLY!!!
     end
     t_row = t_row.UpdateStep();
