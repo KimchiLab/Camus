@@ -1,9 +1,8 @@
-%% Got to script/code folder (vs temporarily add to path)
-path_script = matlab.desktop.editor.getActiveFilename;
-dir_script = fileparts(path_script);
-cd(dir_script);
+%% PATHs: Go to script/code folder (vs temporarily add to path)
+cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
+camus_dir = CamusDir();
 
-%% Load Wegiht check data
+%% Load Weight check data
 dir_colony = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects';  % Only backups of the colony file live here
 file_colony = 'MouseColony.xlsx';
 % opts = detectImportOptions(fullfile(dir_colony, file_colony), 'Sheet', 'Injections');
