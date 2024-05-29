@@ -16,6 +16,8 @@ tbl_camus = readtable(fullfile(dir_colony, file_colony), 'Sheet', 'Camus Weight 
 % tbl_session.dts_session = tbl_session.DateInj + timeofday(tbl_session.Time);
 % tbl_session.dts_session.Format = 'yyyy/MM/dd HH:mm';
 
+tbl_camus = tbl_camus(strcmpi(tbl_camus.DataCompleted, 'Yes'), :);
+
 %% Plot weights
 col_weight = startsWith(tbl_camus.Properties.VariableNames, 'Weight_g_');
 % plot(tbl_camus{:, col_weight}');
@@ -29,12 +31,19 @@ plotset.flag_legend = true;
 plotset.plot_raster = false;
 plotset.plot_individual = true;
 plotset.frac_raster_vert = 0;
-plotset.colors = {'red'; 'purple'; 'darkgreen'; 'darkblue'};
+% plotset.colors = {'red'; 'purple'; 'darkgreen'; 'darkblue'};
+plotset.colors = {ColorPicker('tab10red'); ColorPicker('tab10orange'); ColorPicker('tab10blue'); ColorPicker('tab10cyan')};
+plotset.plot_var = true;
+plotset.flag_legend_n = true;
 
 clf;
 % PlotRastersImagePethStruct(temp_data);
 [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
 axis(grid_peth, 'tight');
+xlabel('Days');
+ylabel('Weight (g)');
+set(gca, 'XTick', 0:numel(col_weight));
+set(gca, 'FontSize', 12);
 
 %% Stack weights to go from wide to tall table
 tbl_tall = stack(tbl_camus, tbl_camus.Properties.VariableNames(col_weight), "NewDataVariableName", "Weight");
