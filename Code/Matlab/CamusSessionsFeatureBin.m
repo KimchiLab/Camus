@@ -23,14 +23,19 @@ for i_row = 1:size(tbl_sub, 1)
             load(fullfile_merge, 'tbl_file', 'tbl_bin');
             if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_bin', 'var') || isempty(tbl_bin)
                 fprintf('No binned data in %s\n', file_merge_feature);
-                % %%% Check that all current features are present
             else
-                return;
+                % %%% Check that all planned current features are present
+                [~, tbl_feature] = CamusSessionsFeatureExtraction();
+                name_planned_feature = strcat('bin_', tbl_feature.Properties.VariableNames);
+                field_discrepant = setxor(tbl_bin.Properties.VariableNames, name_planned_feature);
+                if isempty(field_discrepant)
+                    return;
+                end
             end
         end
     end
 
-    [tbl_file, tbl_feature] = CamusSessionFeatureExtraction(camus_dir, tbl_sub(i_row, :), hour_limit, flag_load_prior);
+    [tbl_file, tbl_feature] = CamusSessionsFeatureExtraction(camus_dir, tbl_sub(i_row, :), hour_limit, flag_load_prior);
     if numel(tbl_feature)
         % Convert to bin values (histogram) over time
         tbl_sub.dts_edges{i_row} = tbl_sub.dts_session(i_row) + dur_edges;

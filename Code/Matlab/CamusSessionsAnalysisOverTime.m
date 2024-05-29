@@ -38,7 +38,7 @@ dur_bin = minutes(1); % Duration of bins for saving, can always be made longer l
 
 % Load previously processed files if they exist?
 flag_load_prior = true;
-
+% flag_load_prior = false;
 
 %% Based on above parameters, identify sessions and video files
 [tbl_sub, tbl_session] = CamusIdentifySessions(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
@@ -51,19 +51,13 @@ for i_row = 1:size(tbl_sub, 1)
     fprintf('%3d/%3d: %s: %s: %s\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, tbl_sub.Substance{i_row}, tbl_sub.DateSession(i_row))
     [tbl_bin, tbl_file] = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
 
-    % Redistribute to columns
+    % Redistribute features from binned table to parent table columns
     for i_col = 1:size(tbl_bin, 2)
         col_name = tbl_bin.Properties.VariableNames{i_col};
         temp_data = tbl_bin{:, i_col};
         tbl_sub.(col_name){i_row} = temp_data(:)'; % convert from col to row to match overall table structure
     end
 
-    % % Plot bin data
-    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.velocity_bin{i_row})
-    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.rear_bin{i_row})
-    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.food_bin{i_row})
-    % axis tight;
-    
     % Update timer
     t_row = t_row.UpdateStep;
 end
