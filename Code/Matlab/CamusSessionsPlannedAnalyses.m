@@ -13,7 +13,7 @@ end
 
 % Choose which file to load
 % filename_load = tbl_log.Filename{end}; % Loads last merged file
-filename_load = 'CamusSessionsDbBinFeatures-20240528-105223.mat'; % Specify file
+filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -56,11 +56,12 @@ tbl_db = tbl_sub;
 file_plan_xls = 'PlannedCamusAnalyses.xlsx';
 tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
 if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
-    tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
+    % tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
 end
 
 % Define what columns should be analyzed/plotted
-col_bin_data = {'bin_Velocity', 'bin_TouchNestlet', 'bin_TouchNest'};
+col_bin_data = {'bin_Velocity'};
+% col_bin_data = {'bin_Velocity', 'bin_TouchNestlet', 'bin_TouchNest'};
 
 %% Define bin duration of interest
 % Reformat bins if needed
