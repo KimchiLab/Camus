@@ -28,8 +28,7 @@ end
 dir_parent = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 sub_dir = dir(dir_parent);
 
-% num_date_start = 20240514; num_cam = 4; % Should be K0057
-num_date_start = 20240514; num_cam = 5; % Should be K0062
+num_date_start = 20240508; num_cam = 5; % Should be 3450
 
 t_dir = TimeCounter(numel(sub_dir));
 for i_sub = 1:numel(sub_dir)
@@ -44,17 +43,17 @@ for i_sub = 1:numel(sub_dir)
 end
 
 
-% %% Move/Copy files to prob folder: but make sure not to move correct data
-% id_old = '3488';
-% 
-% dir_old = fullfile(dir_parent, id_old);
-% dir_prob = fullfile(dir_parent, id_old, 'Prob');
-% if ~exist(dir_prob, 'dir')
-%     [success, message, messageid] = mkdir(dir_prob);
-% end
-% 
-% num_date_end = 20240513;
-% 
+%% Move/Copy files to prob folder: but make sure not to move correct data
+id_old = 'K0050';
+
+dir_old = fullfile(dir_parent, id_old);
+dir_prob = fullfile(dir_parent, id_old, 'Prob');
+if ~exist(dir_prob, 'dir')
+    [success, message, messageid] = mkdir(dir_prob);
+end
+
+num_date_end = 20240513;
+
 % dir_files = dir(dir_old);
 % filenames = {dir_files.name};
 % t_date = TimeCoutner(num_date_end - num_date_start + 1);
@@ -74,8 +73,8 @@ end
 % end
 % 
 % 
-% %% Rename files
-% id_new = '3489';
+% %% Copy & Rename files
+% id_new = '3450';
 % dir_new = fullfile(dir_parent, id_new);
 % 
 % if ~exist(dir_new, 'dir')
@@ -99,4 +98,4 @@ end
 %     end
 %     t_date = t_date.UpdateStep();
 % end
-% 
+

@@ -131,7 +131,7 @@ while idx_cam < len(df['DevicePath']):
             try:
                 df.to_csv(file_info, index=False)
             except:
-                print('Could not write to file {file_info}. Perhaps it is open somewhere?')
+                print(f'Could not write to file {file_info}. Perhaps it is open somewhere?')
 
     # When done with this camera, close windows/release webcam
     cap.release()  # Release webcam

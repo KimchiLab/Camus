@@ -13,11 +13,12 @@ tbl_file = table;
 
 % t_row = TimeCounter(size(tbl_sub, 1), 1, 'Camus Session Row');
 for i_row = 1:size(tbl_sub, 1)
+    str_substance = tbl_sub.Substance{i_row};
+    str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
+    file_merge_bin = sprintf('CamusMergeBin-%s-%s-%s-From%d-To%d-DurMin%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateSession(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2), minutes(dur_bin));
+
     % Check if feature file already exists
     if flag_load_prior
-        str_substance = tbl_sub.Substance{i_row};
-        str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-        file_merge_bin = sprintf('CamusMergeBin-%s-%s-%s-From%d-To%d-DurMin%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateSession(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2), minutes(dur_bin));
         fullfile_merge = fullfile(camus_dir.summary, file_merge_bin);
         if exist(fullfile_merge, 'file')
             load(fullfile_merge, 'tbl_file', 'tbl_bin');
@@ -42,7 +43,7 @@ for i_row = 1:size(tbl_sub, 1)
         % discretize assigns each dts_frame timestamp to a position between bin edges
         loc = discretize(tbl_feature.dts_frame, tbl_sub.dts_edges{i_row});
     
-        % Is there any missing timestamp bins--i.e. if timestamps do not extend the full amount of the expected edges?
+        % Are there any missing timestamp bins--i.e. if timestamps do not extend the full amount of the expected edges?
         missing_bins = setdiff(1:numel(tbl_sub.dts_edges{i_row})-1, unique(loc(~isnan(loc))));
         if numel(missing_bins)
             temp_add = numel(missing_bins);
