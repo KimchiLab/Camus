@@ -43,6 +43,7 @@ def process_camera(assigned_cam_num, idx_cam, device_name, num_first_valid_camer
     thickness = 1  # Line thickness in pixels
     
     # Screen settings: move window
+    # window_name = f'Camus: Cam {assigned_cam_num+1}'
     window_name = f'Camus: Cam {assigned_cam_num}, Idx {idx_cam}: {device_name}'
     window_x, window_y = camus_window_pos(assigned_cam_num, VID_WIDTH, VID_HEIGHT, num_first_valid_camera)
     cv2.namedWindow(window_name)  # Create named window
