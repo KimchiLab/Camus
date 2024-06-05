@@ -56,7 +56,7 @@ tbl_db = tbl_sub;
 file_plan_xls = 'PlannedCamusAnalyses.xlsx';
 tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
 if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
-    % tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
+    tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
 end
 
 % Define what columns should be analyzed/plotted
