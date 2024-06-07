@@ -16,7 +16,9 @@ name_substance = {'None', 'Saline', 'Scopolamine', 'LPS: E.Coli L2630'};
 
 % name_mouse = {}; % For all mice leave empty
 % name_mouse = {'3450', '3452'};
-name_mouse = {'3489'};
+% name_mouse = {'3497', 'K0001'};
+name_mouse = {'3497'};
+% name_mouse = {'K0001'};
 
 name_sex = {}; % For all mice leave empty
 
@@ -24,9 +26,9 @@ name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
 % Age limits in months [min max]
-% age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
+age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
 % age_limit_mo = [-inf inf]; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
-age_limit_mo = [6 inf];
+% age_limit_mo = [6 inf];
 
 % Dose limits in mg/kg [min max]
 dose_limit_mg_kg = [0 inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
@@ -49,19 +51,14 @@ flag_load_prior = true;
 [~, idx_sort] = sort(idx_ismember);
 tbl_sub = tbl_sub(idx_sort, :);
 
-% %% Identify session and video data
-% name_lightdark = 'Dark';
-% % name_substance = {'Sal', 'Scop', 'LPS'};
-% name_substance = {'Sal'};
-% % name_mouse = {'3454'};
-% name_mouse = {};
-% camus_dir = CamusDir();
-% dir_spreadsheet = camus_dir.spreadsheet;
-% [tbl_sub, tbl_session] = CamusIdentifySessions(dir_spreadsheet, name_substance, name_lightdark, name_mouse);
-% hour_post = 72; hour_pre = -0.5;
-% tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre);
-% [~, idx_sort] = sort(tbl_sub.Substance); % Alphabetical by Substance name
-% tbl_sub = tbl_sub(idx_sort, :);
+%% Only keep first session of each substance type
+i_row = 2;
+while i_row <= size(tbl_sub, 1)
+    if strcmpi(tbl_sub.Substance(i_row-1), tbl_sub.Substance(i_row))
+        tbl_sub(i_row, :) = [];
+    end
+    i_row = i_row + 1;
+end
 
 %% Load Camus frame timestamp info from csv
 tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_limit(2), hour_limit(1), camus_dir.data_parent);
