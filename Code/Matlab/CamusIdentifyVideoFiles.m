@@ -45,6 +45,8 @@ for i_mouse = 1:max(hash_mouseid)
     end
     tokens = vertcat(tokens{:});
     tokens = vertcat(tokens{:});
+    cell_id = tokens(:, 1);
+    idx_cam = str2double(tokens(:, 4));
     cell_dts = [vertcat(tokens{:, 2}), vertcat(tokens{:, 3})];
     file_dts = datetime(cell_dts, 'InputFormat', 'yyyyMMddHHmmss');
     
@@ -53,12 +55,15 @@ for i_mouse = 1:max(hash_mouseid)
     for i_session = 1:numel(idx_session_mouse)
         idx_session = idx_session_mouse(i_session);
         dts_session = tbl_sub.dts_session(idx_session);
-        % TIme range around each session
+        % Time range around each session
         min_dts = dts_session + hours(hour_pre);
         max_dts = dts_session + hours(hour_post);
         mask_dts_files = min_dts <= file_dts & file_dts <= max_dts;
+        mask_id = strcmpi(cell_id, tbl_sub.MouseID(idx_session));
+        mask_cam = idx_cam == tbl_sub.Cage(idx_session);
+        mask = mask_dts_files & mask_id & mask_cam;
         % Save appropriate file data
-        tbl_sub.file_session{idx_session} = filename_server_avi(mask_dts_files);
+        tbl_sub.file_session{idx_session} = filename_server_avi(mask);
         tbl_sub.file_csv{idx_session} = strrep(tbl_sub.file_session{idx_session}, 'avi', 'csv');
         tbl_sub.dir_vid{idx_session} = dir_server_sub;
     end

@@ -1,18 +1,70 @@
-%% Identify session and video data
-name_lightdark = 'Dark';
-% name_substance = {'Sal', 'Scop', 'LPS'};
-name_substance = {'Sal'};
-% name_mouse = {'3454'};
-name_mouse = {};
+%% PATHs: Go to script/code folder (vs temporarily add to path)
+cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
 camus_dir = CamusDir();
-dir_spreadsheet = camus_dir.spreadsheet;
-[tbl_sub, tbl_session] = CamusIdentifyInjections(dir_spreadsheet, name_substance, name_lightdark, name_mouse);
-hour_post = 72; hour_pre = -0.5;
-tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre);
-[~, idx_sort] = sort(tbl_sub.Substance); % Alphabetical by Substance name
+
+%% Set Parameters for which Sessions to Analyze
+% name_lightdark = {}; % For all leave empty
+% name_lightdark = {'Dark', 'Light'};
+name_lightdark = {'Dark'};
+% name_lightdark = {'Light'};
+
+% name_substance = {}; % For all leave empty
+name_substance = {'None', 'Saline', 'Scopolamine', 'LPS: E.Coli L2630'};
+% name_substance = {'None', 'Sal'};
+% name_substance = {'Sal', 'Scop'};
+% name_substance = {'None'};
+
+% name_mouse = {}; % For all mice leave empty
+% name_mouse = {'3450', '3452'};
+name_mouse = {'3489'};
+
+name_sex = {}; % For all mice leave empty
+
+name_genotype = {}; % For all mice leave empty
+% name_genotype = {'WT'};
+
+% Age limits in months [min max]
+% age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
+% age_limit_mo = [-inf inf]; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
+age_limit_mo = [6 inf];
+
+% Dose limits in mg/kg [min max]
+dose_limit_mg_kg = [0 inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
+
+% Time for analysis in units of hours surrounding sessions, currently assuming integers below
+hour_limit = [-1 72];
+
+% Define duration for binning
+dur_bin = minutes(1); % Duration of bins for saving, can always be made longer later for plotting
+
+% Load previously processed files if they exist?
+flag_load_prior = true;
+% flag_load_prior = false;
+
+%% Based on above parameters, identify sessions and video files
+[tbl_sub, tbl_session] = CamusIdentifySessions(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype, age_limit_mo);
+
+%% Sort according to predetermined order
+[~, idx_ismember] = ismember(tbl_sub.Substance, name_substance);
+[~, idx_sort] = sort(idx_ismember);
 tbl_sub = tbl_sub(idx_sort, :);
 
+% %% Identify session and video data
+% name_lightdark = 'Dark';
+% % name_substance = {'Sal', 'Scop', 'LPS'};
+% name_substance = {'Sal'};
+% % name_mouse = {'3454'};
+% name_mouse = {};
+% camus_dir = CamusDir();
+% dir_spreadsheet = camus_dir.spreadsheet;
+% [tbl_sub, tbl_session] = CamusIdentifySessions(dir_spreadsheet, name_substance, name_lightdark, name_mouse);
+% hour_post = 72; hour_pre = -0.5;
+% tbl_sub = CamusIdentifyVideos(tbl_sub, hour_post, hour_pre);
+% [~, idx_sort] = sort(tbl_sub.Substance); % Alphabetical by Substance name
+% tbl_sub = tbl_sub(idx_sort, :);
+
 %% Load Camus frame timestamp info from csv
+tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_limit(2), hour_limit(1), camus_dir.data_parent);
 tbl_sub = CamusIdentifyFrameTimestamps(tbl_sub);
 % for i_row = 1:size(tbl_sub, 1)
 %     tbl_sub(i_row, :) = CamusIdentifyFrameTimestamps(tbl_sub(i_row, :));
@@ -46,12 +98,18 @@ end
 %% Identify relevant frames
 % Synchronize based on session time
 ts_start_overall = seconds(0);
-ts_end_overall = hours(hour_post);
+ts_end_overall = hours(hour_limit(2));
 ts_step = seconds(10); % problem with 3450, seconds 10, around 1959? 5:26:10-20, i_session=3; seconds 20, 3562 / 19:46:40, i_session=1
 ts_all = ts_start_overall:ts_step:ts_end_overall;
 idx_frames = cell(numel(dts_frame_session), 1);
 for i_session = 1:numel(dts_frame_session)
-    idx_frames{i_session} = interp1(dts_frame_session{i_session}, 1:numel(dts_frame_session{i_session}), ts_all, 'nearest');
+    temp_dts = dts_frame_session{i_session};
+    temp_frame = 1:numel(dts_frame_session{i_session});
+    % The following were only necessary if somehow more than 1 files is recorded at same time, which usually indicates a bug elsewhere (wrong id/camera number/etc)
+    % [~, idx_unique] = unique(temp_dts);
+    % temp_dts = temp_dts(idx_unique);
+    % temp_frame = temp_frame(idx_unique);
+    idx_frames{i_session} = interp1(temp_dts, temp_frame, ts_all, 'nearest');
 end
 
 %% Prep to load one at a time and keep index. All movies at once takes too long
@@ -113,6 +171,7 @@ idx_current_movie = 0;
 
 %% Start extracting/saving frames
 tic;
+t_ts = TimeCounter(numel(ts_all));
 for i_ts = 1:numel(ts_all)
     if 0 == ts_div(i_ts) || ts_div(i_ts) > idx_current_movie
         if idx_current_movie > 0
@@ -198,7 +257,8 @@ for i_ts = 1:numel(ts_all)
     currFrame = getframe(gcf);
     % fprintf('Write video ');
     writeVideo(vid_write, currFrame);
-    TimeUpdate(i_ts, numel(ts_all), 100);
+    t_ts = t_ts.UpdateStep();
+    % TimeUpdate(i_ts, numel(ts_all), 100);
 end
 close(vid_write);
 fprintf('Done\n\n');
