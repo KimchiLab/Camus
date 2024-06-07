@@ -30,7 +30,7 @@ age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise spe
 % Dose limits in mg/kg [min max]
 dose_limit_mg_kg = [0 inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
 
-% Time for analysis in units of hours surrounding injections, currently assuming integers below
+% Time for analysis in units of hours surrounding sessions, currently assuming integers below
 hour_limit = [-1 72];
 
 % Define duration for binning
@@ -38,46 +38,40 @@ dur_bin = minutes(1); % Duration of bins for saving, can always be made longer l
 
 % Load previously processed files if they exist?
 flag_load_prior = true;
+% flag_load_prior = false;
 
-
-%% Based on above parameters, identify injections and video files
-[tbl_sub, tbl_inj] = CamusIdentifyInjections(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
+%% Based on above parameters, identify sessions and video files
+[tbl_sub, tbl_session] = CamusIdentifySessions(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
 
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
-dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at injection time, even if collected earlier (for now)
+dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)
 
 t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
 for i_row = 1:size(tbl_sub, 1)
-    fprintf('%3d/%3d: %s: %s: %s\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, tbl_sub.Substance{i_row}, tbl_sub.DateInj(i_row))
-    [tbl_bin, tbl_file] = CamusInjFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
+    fprintf('%3d/%3d: %s: %s: %s\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, tbl_sub.Substance{i_row}, tbl_sub.DateSession(i_row))
+    [tbl_bin, tbl_file] = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
 
-    % Redistribute to columns
+    % Redistribute features from binned table to parent table columns
     for i_col = 1:size(tbl_bin, 2)
         col_name = tbl_bin.Properties.VariableNames{i_col};
         temp_data = tbl_bin{:, i_col};
         tbl_sub.(col_name){i_row} = temp_data(:)'; % convert from col to row to match overall table structure
     end
 
-    % % Plot bin data
-    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.velocity_bin{i_row})
-    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.rear_bin{i_row})
-    % plot(tbl_sub.dts_edges{i_row}(2:end), tbl_sub.food_bin{i_row})
-    % axis tight;
-    
     % Update timer
     t_row = t_row.UpdateStep;
 end
 
 %% Save combined binned data
 fprintf('Data found for %d of %d selected sessions\n', numel(cellfun(@numel, tbl_sub.bin_dts_frame)), size(tbl_sub, 1));
-file_save = sprintf('CamusInjDbBinFeatures-%s.mat', DateTimestamp());
+file_save = sprintf('CamusSessionsDbBinFeatures-%s.mat', DateTimestamp());
 tic;
 fprintf('Saving as %s in %s...\n', file_save, camus_dir.summary);
 save(fullfile(camus_dir.summary, file_save), 'tbl_sub', 'dur_bin', 'hour_limit', '-mat', '-v7.3');
 fprintf('Done %.1f sec\n', toc);
 
 %% Log each saved file to a database/spreadsheet
-file_log = 'CamusInjDbBinFeaturesLog.csv';
+file_log = 'CamusSessionsDbBinFeaturesLog.csv';
 fullfile_log = fullfile(camus_dir.summary, file_log);
 if exist(fullfile_log, 'file')
     opts = detectImportOptions(fullfile_log);

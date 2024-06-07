@@ -1,4 +1,4 @@
-function [tbl_bin, tbl_file] = CamusInjFeatureBin(camus_dir, tbl_sub, hour_limit, dur_bin, flag_load_prior)
+function [tbl_bin, tbl_file] = CamusSessionsFeatureBin(camus_dir, tbl_sub, hour_limit, dur_bin, flag_load_prior)
 
 %%% Need to limit to only requesting 1 file at a time?
 if size(tbl_sub, 1) ~= 1
@@ -7,37 +7,43 @@ if size(tbl_sub, 1) ~= 1
 end
 
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
-dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at injection time, even if collected earlier (for now)
+dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)
 tbl_bin = table;
 tbl_file = table;
 
-% t_row = TimeCounter(size(tbl_sub, 1), 1, 'Camus Inj Row');
+% t_row = TimeCounter(size(tbl_sub, 1), 1, 'Camus Session Row');
 for i_row = 1:size(tbl_sub, 1)
+    str_substance = tbl_sub.Substance{i_row};
+    str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
+    file_merge_bin = sprintf('CamusMergeBin-%s-%s-%s-From%d-To%d-DurMin%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateSession(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2), minutes(dur_bin));
+
     % Check if feature file already exists
     if flag_load_prior
-        str_substance = tbl_sub.Substance{i_row};
-        str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-        file_merge_bin = sprintf('CamusMergeBin-%s-%s-%s-From%d-To%d-DurMin%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2), minutes(dur_bin));
         fullfile_merge = fullfile(camus_dir.summary, file_merge_bin);
         if exist(fullfile_merge, 'file')
             load(fullfile_merge, 'tbl_file', 'tbl_bin');
             if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_bin', 'var') || isempty(tbl_bin)
                 fprintf('No binned data in %s\n', file_merge_feature);
-                % %%% Check that all current features are present
             else
-                return;
+                % %%% Check that all planned current features are present
+                [~, tbl_feature] = CamusSessionsFeatureExtraction();
+                name_planned_feature = strcat('bin_', tbl_feature.Properties.VariableNames);
+                field_discrepant = setxor(tbl_bin.Properties.VariableNames, name_planned_feature);
+                if isempty(field_discrepant)
+                    return;
+                end
             end
         end
     end
 
-    [tbl_file, tbl_feature] = CamusInjFeatureExtraction(camus_dir, tbl_sub(i_row, :), hour_limit, flag_load_prior);
+    [tbl_file, tbl_feature] = CamusSessionsFeatureExtraction(camus_dir, tbl_sub(i_row, :), hour_limit, flag_load_prior);
     if numel(tbl_feature)
         % Convert to bin values (histogram) over time
-        tbl_sub.dts_edges{i_row} = tbl_sub.dts_inj(i_row) + dur_edges;
+        tbl_sub.dts_edges{i_row} = tbl_sub.dts_session(i_row) + dur_edges;
         % discretize assigns each dts_frame timestamp to a position between bin edges
         loc = discretize(tbl_feature.dts_frame, tbl_sub.dts_edges{i_row});
     
-        % Is there any missing timestamp bins--i.e. if timestamps do not extend the full amount of the expected edges?
+        % Are there any missing timestamp bins--i.e. if timestamps do not extend the full amount of the expected edges?
         missing_bins = setdiff(1:numel(tbl_sub.dts_edges{i_row})-1, unique(loc(~isnan(loc))));
         if numel(missing_bins)
             temp_add = numel(missing_bins);
@@ -86,7 +92,7 @@ for i_row = 1:size(tbl_sub, 1)
 end
 
 % % %% Save combined binned data
-% file_save = sprintf('DbCamusInjBinFeatures-%s.mat', DateTimestamp());
+% file_save = sprintf('DbCamusSessionBinFeatures-%s.mat', DateTimestamp());
 % camus_dir.summary = fullfile(camus_dir.data_parent, 'Summary');
 % tic;
 % fprintf('Saving as %s in %s...\n', file_save, camus_dir.summary);

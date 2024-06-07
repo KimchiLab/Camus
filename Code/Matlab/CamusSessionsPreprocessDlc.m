@@ -1,4 +1,4 @@
-function [tbl_file, tbl_dlc] = CamusInjPreprocessDlc(camus_dir, tbl_sub, hour_limit, flag_load_prior)
+function [tbl_file, tbl_dlc] = CamusSessionsPreprocessDlc(camus_dir, tbl_sub, hour_limit, flag_load_prior)
 
 %%% Need to limit to only requesting 1 file at a time?
 if size(tbl_sub, 1) ~= 1
@@ -8,15 +8,16 @@ if size(tbl_sub, 1) ~= 1
     return;
 end
 
-%% Load DLC data for each row/injection
+%% Load DLC data for each row/session
 % This code just merges DLC data without calculating any features
 % t_row = TimeCounter(size(tbl_sub, 1), 1, 'Row');
 for i_row = 1:size(tbl_sub, 1)
+    str_substance = tbl_sub.Substance{i_row};
+    str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
+    file_merge_dlc = sprintf('CamusMergeDlc-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateSession(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
+    
     if flag_load_prior
         % Check if file already processed/saved?
-        str_substance = tbl_sub.Substance{i_row};
-        str_substance = matlab.lang.makeValidName(str_substance); % remove invalid char
-        file_merge_dlc = sprintf('CamusMergeDlc-%s-%s-%s-From%d-To%d.mat', tbl_sub.MouseID{i_row}, str_substance, datetime(tbl_sub.DateInj(i_row), 'Format', 'yyyyMMdd'), hour_limit(1), hour_limit(2));
         fullfile_dlc = fullfile(camus_dir.summary, file_merge_dlc);
         if exist(fullfile_dlc, 'file')
             load(fullfile_dlc, 'tbl_dlc', 'tbl_file');
@@ -37,7 +38,7 @@ for i_row = 1:size(tbl_sub, 1)
     tbl_dlc = table;
 
     dir_data_sub = fullfile(camus_dir.data_parent, tbl_file.MouseID{:});
-    cell_file_avi = tbl_file.file_inj{:};
+    cell_file_avi = tbl_file.file_session{:};
     num_file_avi = numel(cell_file_avi);
     if num_file_avi == 0
         fprintf('!!! Error: No avi files found in order to merge/save %s\n', file_merge_dlc);
@@ -90,7 +91,7 @@ for i_row = 1:size(tbl_sub, 1)
         mask_frame_file_csv = tbl_file.idx_vid_for_frame{:} == i_file;
         num_frame_csv = sum(mask_frame_file_csv);
         if num_frame_csv ~= num_frame_dlc
-            fprintf('!!! Frame Mismatch: %s (Row %d, File %d): %d Camus, %d DLC\n', tbl_file.file_inj{:}{i_file}, i_row, i_file, num_frame_csv, num_frame_dlc);
+            fprintf('!!! Frame Mismatch: %s (Row %d, File %d): %d Camus, %d DLC\n', tbl_file.file_session{:}{i_file}, i_row, i_file, num_frame_csv, num_frame_dlc);
             % Resolve by dropping extra timestamps?
             % DLC sometimes can not read some movie files -> recoding files helps -> but still misses some frames?
             % If could figure out which ones, then drop just them

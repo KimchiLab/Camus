@@ -3,7 +3,7 @@ cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory
 camus_dir = CamusDir();
 
 %% Load appropriate merged database file
-file_log = 'CamusInjDbBinFeaturesLog.csv';
+file_log = 'CamusSessionsDbBinFeaturesLog.csv';
 fullfile_log = fullfile(camus_dir.summary, file_log);
 if exist(fullfile_log, 'file')
     opts = detectImportOptions(fullfile_log);
@@ -13,14 +13,31 @@ end
 
 % Choose which file to load
 % filename_load = tbl_log.Filename{end}; % Loads last merged file
-filename_load = 'CamusInjDbBinFeatures-20240513-065124.mat'; % Specify file
+filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
 
-% Restrict table to valid data: remove empty/invalid rows
-mask_valid = cellfun(@numel, tbl_sub.bin_dts_frame) > 0;
-tbl_sub = tbl_sub(mask_valid, :);
+%% Restrict table to valid data: remove empty/invalid rows
+mask_invalid = cellfun(@numel, tbl_sub.bin_dts_frame) == 0;
+if sum(mask_invalid)
+    fprintf('%d sessions to be removed due to no frame timestamps\n', sum(mask_invalid));
+    tbl_remove = tbl_sub(mask_invalid, :);
+    tbl_sub(mask_invalid, :) = [];
+    disp(sortrows(tbl_remove, {'DateSession', 'Cage', 'MouseID'}));
+end
+
+% Make sure mouse was found enough
+thresh_mouse = 0.9;
+num_nan = sum(isnan(vertcat(tbl_sub.bin_MouseCenter_x{:})), 2);
+mean_nan = mean(isnan(vertcat(tbl_sub.bin_MouseCenter_x{:})), 2);
+mask_invalid = mean_nan > thresh_mouse;
+if sum(mask_invalid)
+    fprintf('%d sessions to be removed due to mouse being absent >%.2f of the time\n', sum(mask_invalid), thresh_mouse);
+    tbl_remove = tbl_sub(mask_invalid, :);
+    tbl_sub(mask_invalid, :) = [];
+    disp(sortrows(tbl_remove, {'DateSession', 'Cage', 'MouseID'}));
+end
 
 % Add Age categories
 tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
@@ -32,7 +49,7 @@ end
 % Convert doses to text
 tbl_sub.DoseText = mat2cell(StringFromVariousDataTypes(tbl_sub.Dose_mg_kg_), ones(size(tbl_sub, 1), 1), 3);
 
-% Save copy of original table
+% Make working copy of current version of original table
 tbl_db = tbl_sub;
 
 %% Load and Parse planned analyses
@@ -43,15 +60,17 @@ if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
 end
 
 % Define what columns should be analyzed/plotted
-col_bin_data = {'bin_Velocity'};
+% col_bin_data = {'bin_Velocity'};
+% col_bin_data = {'bin_Velocity', 'bin_TouchNestlet', 'bin_TouchNest'};
+col_bin_data = {'bin_TouchNestlet', 'bin_TouchNest', 'bin_NestletPresent', 'bin_NestPresent'};
 
 %% Define bin duration of interest
 % Reformat bins if needed
 % dur_bin_new = dur_bin;
 % dur_bin_new = minutes(1); % To rebin
-dur_bin_new = minutes(10); % To rebin
+% dur_bin_new = minutes(10); % To rebin
 % dur_bin_new = minutes(30); % To rebin
-% dur_bin_new = hours(1); % To rebin
+dur_bin_new = hours(1); % To rebin
 % dur_bin_new = hours(2); % To rebin
 % dur_bin_new = hours(4); % To rebin
 % dur_bin_new = hours(6); % To rebin
@@ -99,20 +118,24 @@ for i_plan = 1:size(tbl_plan, 1)
 
     % Parse fields to analyze
     str_analyze = tbl_plan.AnalyzeField{i_plan};
-    idx_comma = find(str_analyze == ',');
-    if numel(idx_comma)==0 || idx_comma(end) < numel(str_analyze)
-        idx_comma(end+1) = numel(str_analyze)+1;
+    if numel(str_analyze)
+        idx_comma = find(str_analyze == ',');
+        if numel(idx_comma)==0 || idx_comma(end) < numel(str_analyze)
+            idx_comma(end+1) = numel(str_analyze)+1;
+        end
+        idx_comma = [0, idx_comma];
+        field_group = cell(numel(idx_comma)-1, 1);
+        for i_field = 1:numel(idx_comma)-1
+            field_group{i_field} = str_analyze(idx_comma(i_field)+1:idx_comma(i_field+1)-1);
+        end
+        fprintf('Field Analyze: %s\n', field_group{:});
+    else
+        field_group = {};
     end
-    idx_comma = [0, idx_comma];
-    field_group = cell(numel(idx_comma)-1, 1);
-    for i_field = 1:numel(idx_comma)-1
-        field_group{i_field} = str_analyze(idx_comma(i_field)+1:idx_comma(i_field+1)-1);
-    end
-    fprintf('Field Analyze: %s\n', field_group{:});
 
     % Plot/Analyze restricted sessions
     str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
-    h_fig = CamusInjPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data);
+    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data);
     close(h_fig); % so as not to get too many figures when going through so many planned analyses
 end
 fprintf('\n');
