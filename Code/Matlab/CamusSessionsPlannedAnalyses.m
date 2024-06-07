@@ -60,16 +60,17 @@ if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
 end
 
 % Define what columns should be analyzed/plotted
-col_bin_data = {'bin_Velocity'};
+% col_bin_data = {'bin_Velocity'};
 % col_bin_data = {'bin_Velocity', 'bin_TouchNestlet', 'bin_TouchNest'};
+col_bin_data = {'bin_TouchNestlet', 'bin_TouchNest', 'bin_NestletPresent', 'bin_NestPresent'};
 
 %% Define bin duration of interest
 % Reformat bins if needed
 % dur_bin_new = dur_bin;
 % dur_bin_new = minutes(1); % To rebin
-dur_bin_new = minutes(10); % To rebin
+% dur_bin_new = minutes(10); % To rebin
 % dur_bin_new = minutes(30); % To rebin
-% dur_bin_new = hours(1); % To rebin
+dur_bin_new = hours(1); % To rebin
 % dur_bin_new = hours(2); % To rebin
 % dur_bin_new = hours(4); % To rebin
 % dur_bin_new = hours(6); % To rebin
