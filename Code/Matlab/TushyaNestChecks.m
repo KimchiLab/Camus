@@ -9,6 +9,10 @@ opts = detectImportOptions(fullfile(dir_colony, file_colony), 'Sheet', 'Camus Ne
 opts.VariableNamingRule = 'preserve';
 tbl_camus = readtable(fullfile(dir_colony, file_colony), opts);
 
+%% Remove temporarily specific mice
+tbl_camus(strcmpi(tbl_camus.ID, 'K0012'), :) = [];
+tbl_camus(strcmpi(tbl_camus.ID, 'K0126'), :) = [];
+
 %% Plot weights or Nesting 
 col_nesting = startsWith(tbl_camus.Properties.VariableNames, 'NestDay');
 
@@ -42,6 +46,7 @@ if any(col_nesting)
     %% Stack weights to go from wide to tall table
     tbl_tall = stack(tbl_camus, tbl_camus.Properties.VariableNames(col_nesting), "NewDataVariableName", "Nesting");
     tokens = regexpi(string(tbl_tall.Nesting_Indicator), 'NestDay(\d+)', 'tokens');
+    tokens = vertcat(tokens{:});
     tokens = vertcat(tokens{:});
     
     % Convert extracted tokens to numeric day values and check for correctness
