@@ -204,7 +204,6 @@ def get_all_camera_status():  # No super simple way to provide return DataFrame 
         print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
         
     # Fill in dataframe with dummy active camera data
-    df.drop(columns=['IndexCV2', 'Status'])
     str_temp = "IndexCV2"
     if str_temp in df.columns:
         df = df.drop(columns=[str_temp])

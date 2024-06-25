@@ -84,7 +84,7 @@ if __name__ == '__main__':
     processes = []
     
     # first find what cameras are currently connected to/registered with Windows
-    df = get_all_camera_status()
+    df, file_info = get_all_camera_status()
     df_row_default = df.where((df.Status == "Found") | (df.Status == "Plugged in, Not in file")).first_valid_index()
     num_first_valid_camera = int(df.loc[df_row_default, "CameraNum"])
 
