@@ -124,12 +124,13 @@ while idx_cam < len(df['DevicePath']):
                                   , 'DevicePath': temp_path.upper()
                                   , 'DeviceName': temp_name}
 
-            # Sort by camera numbers
-            df = df.sort_values(by = ['CameraNum'])
-                                
             # Write back to file
             try:
-                df.to_csv(file_info, index=False)
+                temp_df = df
+                # Sort by camera numbers for writing back only
+                temp_df = temp_df.sort_values(by = ['CameraNum'])
+                temp_df = temp_df.drop(columns=['IndexCV2', 'Status'])
+                temp_df.to_csv(file_info, index=False)
             except:
                 print(f'Could not write to file {file_info}. Perhaps it is open somewhere?')
 
