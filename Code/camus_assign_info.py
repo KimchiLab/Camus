@@ -15,7 +15,7 @@ from pygrabber.dshow_graph import FilterGraph  # To get Windows DevicePath info 
 from camus_util import camus_error, camus_message_quit, check_platform, input_number, camus_capture_settings, get_all_camera_status # Utility file for camus
 
 check_platform()
-df = get_all_camera_status()
+df, file_info = get_all_camera_status()
 # print(df.to_string())
 
 # Initialize webcam & check settings

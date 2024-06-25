@@ -175,6 +175,8 @@ def get_camera_index(num_cam_target: int = -1, target_device_path = None) -> tup
 
 def get_all_camera_status():  # No super simple way to provide return DataFrame type info?
     """ Try to get statuses for all cameras """
+    file_info = r'CamusInfo.csv' # csv file with info for cameras
+
     # Create a blank dataframe
     df = pd.DataFrame(columns=['CameraNum', 'DevicePath', 'Notes', 'DeviceName', 'IndexCV2', 'Status'])
         
@@ -186,11 +188,10 @@ def get_all_camera_status():  # No super simple way to provide return DataFrame 
         device_paths = graph.get_input_device_paths() # Get DevicePath for each device, unique even if same Friendly names
     except ValueError:
         print('ERROR: No available cameras at the moment on this computer!\n')
-        return df
+        return df, file_info
     format_device_paths = format_windows_device_paths(device_paths)
 
     # Check if there is a saved CamusInfo.csv which details Camera and Device Path Info
-    file_info = r'CamusInfo.csv'
     flag_file_info_found = os.path.isfile(file_info)
     if flag_file_info_found:
         # print(f'Camera Selection: Camus info file {file_info} found')
@@ -202,9 +203,16 @@ def get_all_camera_status():  # No super simple way to provide return DataFrame 
         # Otherwise create a blank dataframe
         print(f'Camera Selection: Camus info file {file_info} was not found in {os.getcwd()}')
         
-    # Fill in dataframe with dummy active camera info
-    df.insert(df.shape[1], "IndexCV2", -1)
-    df.insert(df.shape[1], "Status", "Not found")
+    # Fill in dataframe with dummy active camera data
+    df.drop(columns=['IndexCV2', 'Status'])
+    str_temp = "IndexCV2"
+    if str_temp in df.columns:
+        df = df.drop(columns=[str_temp])
+    df.insert(df.shape[1], str_temp, -1)
+    str_temp = "Status"
+    if str_temp in df.columns:
+        df = df.drop(columns=[str_temp])
+    df.insert(df.shape[1], str_temp, "Not found")
         
     # Find CamusInfo device paths among the currently connected camera device paths
     for i, temp_path in enumerate(format_device_paths):
@@ -224,7 +232,7 @@ def get_all_camera_status():  # No super simple way to provide return DataFrame 
                               , 'Notes': device_names[i]
                               , 'IndexCV2': i
                               , 'Status': 'Plugged in, Not in file'}
-    return df
+    return df, file_info
 
 
 def format_windows_device_paths(device_paths: list) -> list:
