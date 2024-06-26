@@ -116,7 +116,7 @@ def get_camera_index(num_cam_target: int = -1, target_device_path = None) -> tup
     device_path = ""   # Default error return value
     
     # first find what cameras are currently connected to/registered with Windows
-    df = get_all_camera_status();
+    df, file_info = get_all_camera_status();
 
     # If a target device path was passed in, try to use it to select the camera
     if target_device_path is not None:
