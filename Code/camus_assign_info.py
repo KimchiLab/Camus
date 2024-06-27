@@ -15,7 +15,7 @@ from pygrabber.dshow_graph import FilterGraph  # To get Windows DevicePath info 
 from camus_util import camus_error, camus_message_quit, check_platform, input_number, camus_capture_settings, get_all_camera_status # Utility file for camus
 
 check_platform()
-df = get_all_camera_status()
+df, file_info = get_all_camera_status()
 # print(df.to_string())
 
 # Initialize webcam & check settings
@@ -124,12 +124,13 @@ while idx_cam < len(df['DevicePath']):
                                   , 'DevicePath': temp_path.upper()
                                   , 'DeviceName': temp_name}
 
-            # Sort by camera numbers
-            df = df.sort_values(by = ['CameraNum'])
-                                
             # Write back to file
             try:
-                df.to_csv(file_info, index=False)
+                temp_df = df
+                # Sort by camera numbers for writing back only
+                temp_df = temp_df.sort_values(by = ['CameraNum'])
+                temp_df = temp_df.drop(columns=['IndexCV2', 'Status'])
+                temp_df.to_csv(file_info, index=False)
             except:
                 print(f'Could not write to file {file_info}. Perhaps it is open somewhere?')
 
