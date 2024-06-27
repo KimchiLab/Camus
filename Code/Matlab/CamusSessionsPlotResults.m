@@ -1,4 +1,4 @@
-function h_fig = CamusInjPlotResults(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors)
+function [h_fig, data, x_coords] = CamusSessionsPlotResults(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors)
 
 %% Define various groups & plot settings
 % Define basic plot settings
