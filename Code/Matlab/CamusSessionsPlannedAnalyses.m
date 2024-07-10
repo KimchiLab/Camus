@@ -60,10 +60,10 @@ if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
 end
 
 % Define what columns should be analyzed/plotted
-% col_bin_data = {'bin_Velocity'};
+col_bin_data = {'bin_Velocity'};
 % col_bin_data = {'bin_Velocity', 'bin_TouchNestlet', 'bin_TouchNest'};
 % col_bin_data = {'bin_TouchNestlet', 'bin_TouchNest', 'bin_NestletPresent', 'bin_NestPresent'};
-col_bin_data = {'bin_Velocity', 'bin_NestPresent'};
+% col_bin_data = {'bin_Velocity', 'bin_NestPresent'};
 
 %% Define bin duration of interest
 % Reformat bins if needed
@@ -138,6 +138,11 @@ for i_plan = 1:size(tbl_plan, 1)
     str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
     h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
+
+
+    % Linear Mixed Effects Model
+    1;
+
 end
 fprintf('\n');
 

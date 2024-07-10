@@ -17,8 +17,8 @@ name_substance = {'None', 'Saline', 'Scopolamine', 'LPS: E.Coli L2630'};
 % name_mouse = {}; % For all mice leave empty
 % name_mouse = {'3450', '3452'};
 % name_mouse = {'3497', 'K0001'};
-name_mouse = {'3497'};
-% name_mouse = {'K0001'};
+% name_mouse = {'3497'};
+name_mouse = {'K0001'};
 
 name_sex = {}; % For all mice leave empty
 

@@ -4,14 +4,15 @@ clc
 
 %% Load DeepLabCut data
 % dir_dlc_dataset = 'C:\DLC\Camus-S-2023-12-14\labeled-data\';
-dir_dlc_dataset = 'C:\DLC\Camus-S-2023-12-22\labeled-data\';
+% dir_dlc_dataset = 'C:\DLC\Camus-S-2023-12-22\labeled-data\';
+dir_dlc_dataset = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22\labeled-data\';
 dir_sub = dir(dir_dlc_dataset);
 dir_sub = dir_sub(~startsWith({dir_sub.name}, '.'));
 old_scorer = 'C';
 new_scorer = 'S';
 file_csv_old = ['CollectedData_' old_scorer '.csv'];
 file_csv_new = ['CollectedData_' new_scorer '.csv'];
-tic;
+t_sub = TimeCounter(numel(dir_sub));
 for i_sub = 1:numel(dir_sub)
     delete(fullfile(dir_dlc_dataset, dir_sub(i_sub).name, '*.h5'));
 
@@ -42,4 +43,5 @@ for i_sub = 1:numel(dir_sub)
         writecell(tbl, full_file_csv_new);
         delete(full_file_csv_old);
     end
+    t_sub = t_sub.UpdateStep();
 end

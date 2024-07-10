@@ -2,7 +2,7 @@ function [tbl_file, tbl_feature] = CamusSessionsFeatureExtraction(camus_dir, tbl
 
 % !!! Keep updated list of current features here. 
 % If they are not found in the  previous feature file, the features will need to be (re)calculated
-current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', 'Rearing', 'Feeding', 'Drinking', 'NestletPresent', 'TouchNestlet', 'NestPresent', 'TouchNest'};
+current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', 'Rearing', 'Feeding', 'Drinking', 'NestletPresent', 'TouchNestlet', 'NestPresent', 'TouchNest', 'Thigmotaxis'};
 flag_load_prev = true; % Set this to false when features are edited, even/esp if feature names don't change
 
 % Default empty table return arguments
