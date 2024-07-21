@@ -8,19 +8,22 @@ name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
-name_substance = {}; % For all leave empty
+% name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
 % name_substance = {'None', 'Sal'};
 % name_substance = {'Sal', 'Scop'};
-% name_substance = {'None'};
+name_substance = {'None'};
 
 name_mouse = {}; % For all mice leave empty
 % name_mouse = {'3450', '3452'};
 
 name_sex = {}; % For all mice leave empty
 
-name_genotype = {}; % For all mice leave empty
-% name_genotype = {'WT'};
+% name_genotype = {}; % For all mice leave empty
+name_genotype = {'WT'};
+
+% name_strain = {}; % For all mice leave empty
+name_strain = {'5xFAD x C57BL/6J'};
 
 % Age limits in months [min max]
 age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
@@ -41,7 +44,25 @@ flag_load_prior = true;
 % flag_load_prior = false;
 
 %% Based on above parameters, identify sessions and video files
-[tbl_sub, tbl_session] = CamusIdentifySessions(camus_dir.spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype);
+[tbl_sub, tbl_session] = CamusIdentifySessions(camus_dir.spreadsheet, ...
+    name_substance, name_lightdark, name_mouse, name_sex, ...
+    name_genotype, age_limit_mo, dose_limit_mg_kg, name_strain);
+
+%% Just identify video files for targeted DeepLabCut processing
+tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_limit(2), hour_limit(1), camus_dir.data_parent);
+%% output text file 
+% file_txt = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\camus_dlc_process.txt';
+fid = fopen(file_txt, 'w');
+
+% for i_row = 1:size(tbl_sub, 1)
+for i_row = 1
+    for i_file = 1:numel(tbl_sub.file_session{i_row})
+        vid_filename = fullfile(tbl_sub.dir_vid{i_row}, tbl_sub.file_session{i_row}{i_file});
+        fprintf(fid, '%s\n', vid_filename);
+    end
+end
+fclose(fid);
+
 
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
 dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)

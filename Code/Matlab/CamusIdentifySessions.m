@@ -1,5 +1,7 @@
 % Returns a table of all sessions (tbl_session) and the subset that match the requested conditions (tbl_sub)
-function [tbl_sub, tbl_session] = CamusIdentifySessions(dir_spreadsheet, name_substance, name_lightdark, name_mouse, name_sex, name_genotype, age_limit_mo, dose_limit_mg_kg)
+function [tbl_sub, tbl_session] = CamusIdentifySessions(dir_spreadsheet, ...
+    name_substance, name_lightdark, name_mouse, name_sex, ...
+    name_genotype, age_limit_mo, dose_limit_mg_kg, name_strain)
 
 %% Default values
 if ~exist('dir_spreadsheet', 'var')
@@ -28,6 +30,9 @@ if ~exist('age_limit_mo', 'var') || isempty(age_limit_mo)
 end
 if ~exist('dose_limit_mg_kg ', 'var') || isempty(dose_limit_mg_kg )
     dose_limit_mg_kg  = [-inf inf];
+end
+if ~exist('name_strain', 'var')
+    name_strain = {};
 end
 
 %% Load session data
@@ -63,6 +68,9 @@ if exist('name_sex', 'var') && numel(name_sex)
 end
 if exist('name_genotype', 'var') && numel(name_genotype)
     mask_include = mask_include & startsWith(tbl_session.Genotype, name_genotype, 'IgnoreCase', true);
+end
+if exist('name_strain', 'var') && numel(name_strain)
+    mask_include = mask_include & startsWith(tbl_session.Strain, name_strain, 'IgnoreCase', true);
 end
 mask_include = mask_include & (age_limit_mo(1) <= tbl_session.Age_moEst_ & tbl_session.Age_moEst_ <= age_limit_mo(2));
 mask_include = mask_include & (dose_limit_mg_kg (1) <= tbl_session.Dose_mg_kg_ & tbl_session.Dose_mg_kg_ <= dose_limit_mg_kg (2));

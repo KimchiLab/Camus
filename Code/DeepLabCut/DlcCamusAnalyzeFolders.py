@@ -23,6 +23,7 @@ import random
 # Options via command line interface
 parser = argparse.ArgumentParser(description = "Camus DeepLabCut command line options")
 parser.add_argument("-p", "--project", help="Project path/path to config.yaml file? (default=%(default)s)", action="store", default=r"C:\DLC\Camus-S-2023-12-22")
+parser.add_argument("-l", "--filelist", help="List of files to process, specified in a text file (default=%(default)s)", action="store", default="")
 parser.add_argument("-f", "--folder", help="Folder to process, can be at same level of project folder, otherwise specify fully (default=%(default)s)", action="store", default="VideosToProcess")
 parser.add_argument("-s", "--subfolder", help="Subfolders? Flag for whether to process videos in subfolders from a parent directory (default=%(default)s)", action="store", default='Y')
 parser.add_argument("-g", "--gpu", help="GPU Index (default=%(default)d)", action="store", default=0, type=int)
@@ -42,6 +43,7 @@ flag_createvideo = args.videocreation.lower() == 'y'
 flag_csv = args.csv.lower() == 'y'
 file_config_yaml = args.yaml
 order_sort = args.order.lower()
+file_list = args.filelist
 
 # DeepLabCut model path
 num_batch = 16  # Memory maxes out even at 1, but it/sec increases from 1 (90) - 8 (160), then more slowly to 16=180. https://github.com/DeepLabCut/DeepLabCut/wiki/DOCSTRINGS#analyze_videos
@@ -61,54 +63,65 @@ if shuffle == -1:
     shuffle = int(re.match('.*?shuffle([0-9]+)$', str(dir_shuffle)).group(1));
 print(f"Shuffle = {shuffle}")
 
-# Folder with files to analyze: Better to do this from a local directory for now, server is very slow for large amounts of data
-if '\\' in dir_folder_to_process or ':' in dir_folder_to_process:
-    dir_video_parent = dir_folder_to_process
+# Check if processing a file list or by folders
+if file_list:
+    print(f"Using file list {file_list}")
+    # open the file in read mode, read, close
+    file_txt = open(file_list, "r") 
+    txt = file_txt.read() 
+    file_txt.close() 
+    list_files = txt.split("\n") 
+    for vtype in ['.avi']:
+        deeplabcut.analyze_videos(config_path, list_files, shuffle=shuffle, videotype=vtype, save_as_csv=flag_csv, auto_track=True, n_tracks=n_tracks, batchsize=num_batch, gputouse=idx_gpu)  # https://github.com/DeepLabCut/DeepLabCut/blob/main/deeplabcut/gui/tabs/analyze_videos.py
 else:
-    dir_video_parent = os.path.abspath(os.path.join(path_project, os.pardir))
-    dir_video_parent = os.path.join(dir_video_parent, dir_folder_to_process)
-print("Video Parent Dir:", dir_video_parent)
-
-# DLC output saving:
-# Saving in original directory? Yes.
-    # Note: Did not do this for PolleyLab due to .avi.txt files which were problematic: 
-        # First they are processed due to being .avi.txt
-        # Then they are reprocessed as the saved data file, which has .avi in the middle of the filename
-        # Ideally DLC would just look at final .ext, but this involved multiple layers of issues
-# Save in SubDir in original directory? Previous best compromise
-    # Extra step-- doesn't seem like it should be necessary
-    # Still complicated to create labeled movies, though easier intermediate step since close by
-# Saving in separate/DLC data only dir?
-    # dir_dlc_save = os.path.join(dir_dlc, 'DataDLC') 
-    # Number of data files gets too large/unwieldy due to too many files in DLC directory, maginified by multiple files
-    # Also gets hard to create labeled videos, which expect original video and result to be in same dir
-
-if flag_subfolder:
-    # Go through folders and analyze most recently modified folders first
-    # FYI: This function requires all files to be in subfolders
-    subfolders = [f for f in Path(dir_video_parent).iterdir() if f.is_dir()]
-    if order_sort == 'n': # Newest first
-        subfolders = sorted(subfolders, key=os.path.getmtime, reverse=True)
-    elif order_sort == 'o': # Oldest first
-        subfolders = sorted(subfolders, key=os.path.getmtime, reverse=True)
-    elif order_sort == 'r': # Random Order
-        subfolders = sorted(subfolders, key=lambda x: random.random())    
-    else: # Alphabetical
-        subfolders = sorted(subfolders)
-else:
-    subfolders = [dir_video_parent]
-
-for i, subfolder in enumerate(reversed(subfolders)):
-    if str(subfolder).find('Prob') >= 0 or str(subfolder).find('Archive') >= 0 or str(subfolder).find('Summary') >= 0 or str(subfolder).find('TEST') >= 0:  # Skip ProbSessions and Archive folders
-        print(f'Skipping {subfolder}')
+    # Folder with files to analyze: Better to do this from a local directory?, server could be slow for large amounts of data?
+    if '\\' in dir_folder_to_process or ':' in dir_folder_to_process:
+        dir_video_parent = dir_folder_to_process
     else:
-        print(f'\nSubFolder {i+1}/{len(subfolders)}: {subfolder}')
-        for vtype in ['.avi']:
-            dir_dlc_save = subfolder
-            # dir_dlc_save = os.path.join(subfolder, 'DataDLC')
-            deeplabcut.analyze_videos(config_path, [subfolder], shuffle=shuffle, videotype=vtype, save_as_csv=flag_csv, destfolder=dir_dlc_save, auto_track=True, n_tracks=n_tracks, batchsize=num_batch, gputouse=idx_gpu)  # https://github.com/DeepLabCut/DeepLabCut/blob/main/deeplabcut/gui/tabs/analyze_videos.py
-            if flag_createvideo:
-                # dir_dlc_save_video = os.path.join(subfolder, 'DataDLC') # Unfortunately does not play nicely, expects it to be in same directory regardless
-                # deeplabcut.create_video_with_all_detections(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Multi animal
-                # deeplabcut.create_labeled_video(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save, draw_skeleton=True) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Single animal, https://github.com/DeepLabCut/DeepLabCut/blob/main/docs/standardDeepLabCut_UserGuide.md
-                deeplabcut.create_labeled_video(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Single animal, https://github.com/DeepLabCut/DeepLabCut/blob/main/docs/standardDeepLabCut_UserGuide.md
+        dir_video_parent = os.path.abspath(os.path.join(path_project, os.pardir))
+        dir_video_parent = os.path.join(dir_video_parent, dir_folder_to_process)
+    print("Video Parent Dir:", dir_video_parent)
+
+    # DLC output saving:
+    # Saving in original directory? Yes.
+        # Note: Did not do this for PolleyLab due to .avi.txt files which were problematic: 
+            # First they are processed due to being .avi.txt
+            # Then they are reprocessed as the saved data file, which has .avi in the middle of the filename
+            # Ideally DLC would just look at final .ext, but this involved multiple layers of issues
+    # Save in SubDir in original directory? Previous best compromise
+        # Extra step-- doesn't seem like it should be necessary
+        # Still complicated to create labeled movies, though easier intermediate step since close by
+    # Saving in separate/DLC data only dir?
+        # dir_dlc_save = os.path.join(dir_dlc, 'DataDLC') 
+        # Number of data files gets too large/unwieldy due to too many files in DLC directory, maginified by multiple files
+        # Also gets hard to create labeled videos, which expect original video and result to be in same dir
+
+    if flag_subfolder:
+        # Go through folders and analyze most recently modified folders first
+        # FYI: This function requires all files to be in subfolders
+        subfolders = [f for f in Path(dir_video_parent).iterdir() if f.is_dir()]
+        if order_sort == 'n': # Newest first
+            subfolders = sorted(subfolders, key=os.path.getmtime, reverse=True)
+        elif order_sort == 'o': # Oldest first
+            subfolders = sorted(subfolders, key=os.path.getmtime, reverse=True)
+        elif order_sort == 'r': # Random Order
+            subfolders = sorted(subfolders, key=lambda x: random.random())    
+        else: # Alphabetical
+            subfolders = sorted(subfolders)
+    else:
+        subfolders = [dir_video_parent]
+
+    for i, subfolder in enumerate(reversed(subfolders)):
+        if str(subfolder).find('Prob') >= 0 or str(subfolder).find('Archive') >= 0 or str(subfolder).find('Summary') >= 0 or str(subfolder).find('TEST') >= 0:  # Skip ProbSessions and Archive folders
+            print(f'Skipping {subfolder}')
+        else:
+            print(f'\nSubFolder {i+1}/{len(subfolders)}: {subfolder}')
+            for vtype in ['.avi']:
+                dir_dlc_save = subfolder
+                # dir_dlc_save = os.path.join(subfolder, 'DataDLC')
+                deeplabcut.analyze_videos(config_path, [subfolder], shuffle=shuffle, videotype=vtype, save_as_csv=flag_csv, destfolder=dir_dlc_save, auto_track=True, n_tracks=n_tracks, batchsize=num_batch, gputouse=idx_gpu)  # https://github.com/DeepLabCut/DeepLabCut/blob/main/deeplabcut/gui/tabs/analyze_videos.py
+                if flag_createvideo:
+                    # dir_dlc_save_video = os.path.join(subfolder, 'DataDLC') # Unfortunately does not play nicely, expects it to be in same directory regardless
+                    # deeplabcut.create_video_with_all_detections(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Multi animal
+                    # deeplabcut.create_labeled_video(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save, draw_skeleton=True) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Single animal, https://github.com/DeepLabCut/DeepLabCut/blob/main/docs/standardDeepLabCut_UserGuide.md
+                    deeplabcut.create_labeled_video(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Single animal, https://github.com/DeepLabCut/DeepLabCut/blob/main/docs/standardDeepLabCut_UserGuide.md
