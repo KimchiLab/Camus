@@ -71,6 +71,15 @@ if file_list:
     txt = file_txt.read() 
     file_txt.close() 
     list_files = txt.split("\n") 
+    if order_sort == 'n': # Alphabetical, since don't have time here
+        list_files = sorted(list_files, reverse=False)
+    elif order_sort == 'o': # Oldest first
+        list_files = sorted(list_files, reverse=True)
+    elif order_sort == 'r': # Random Order
+        list_files = sorted(list_files, key=lambda x: random.random())    
+    else: # Original file order
+        list_files = list_files
+    
     for vtype in ['.avi']:
         deeplabcut.analyze_videos(config_path, list_files, shuffle=shuffle, videotype=vtype, save_as_csv=flag_csv, auto_track=True, n_tracks=n_tracks, batchsize=num_batch, gputouse=idx_gpu)  # https://github.com/DeepLabCut/DeepLabCut/blob/main/deeplabcut/gui/tabs/analyze_videos.py
 else:
@@ -103,7 +112,7 @@ else:
         if order_sort == 'n': # Newest first
             subfolders = sorted(subfolders, key=os.path.getmtime, reverse=True)
         elif order_sort == 'o': # Oldest first
-            subfolders = sorted(subfolders, key=os.path.getmtime, reverse=True)
+            subfolders = sorted(subfolders, key=os.path.getmtime, reverse=False)
         elif order_sort == 'r': # Random Order
             subfolders = sorted(subfolders, key=lambda x: random.random())    
         else: # Alphabetical
