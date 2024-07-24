@@ -2,7 +2,9 @@ function [tbl_file, tbl_feature] = CamusSessionsFeatureExtraction(camus_dir, tbl
 
 % !!! Keep updated list of current features here. 
 % If they are not found in the  previous feature file, the features will need to be (re)calculated
-current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', 'Rearing', 'Feeding', 'Drinking', 'NestletPresent', 'TouchNestlet', 'NestPresent', 'TouchNest', 'Thigmotaxis'};
+current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', ...
+    'Rearing', 'Feeding', 'Drinking', 'NestletPresent', 'TouchNestlet', ...
+    'NestPresent', 'TouchNest', 'NestMaxDiam', 'NestArea', 'Thigmotaxis'};
 flag_load_prev = true; % Set this to false when features are edited, even/esp if feature names don't change
 
 % Default empty table return arguments
@@ -168,6 +170,29 @@ for i_row = 1:size(tbl_sub, 1)
     dist_nosetip_nest_x = Nosetip_x - Nest_x;
     % Calculate the 'Nest Interaction' feature
     tbl_feature.TouchNest = (dist_head_nest < 65) & (dist_nosetip_nest_x < 10);
+
+    % NestArea extraction
+    % Extract x and y coordinates of nest points
+    nest_x = nan(size(tbl_dlc, 1), numel(nest_points));
+    nest_y = nan(size(tbl_dlc, 1), numel(nest_points));
+    nest_a_diam = nan(size(tbl_dlc, 1), 1);
+    nest_b_diam = nan(size(tbl_dlc, 1), 1);
+    for i_col = 1:numel(nest_points)
+        [nest_x(:, i_col), nest_y(:, i_col)] = DlcJointPoint(tbl_dlc, nest_points{i_col}, p_thresh);
+    end
+    for i_frame = 1:size(tbl_dlc)
+        temp_data = [nest_x(i_frame, :); nest_y(i_frame, :)];
+        if sum(~isnan(temp_data(1, :))) >= 5 % At least n points required to compute fit
+            ellipse_t = fit_ellipse(temp_data(1, :), temp_data(2, :));
+            if numel(ellipse_t.long_axis)
+                tbl_feature.NestMaxDiam(i_frame) = ellipse_t.long_axis;
+                nest_a_diam(i_frame) = ellipse_t.X0_in;
+                nest_b_diam(i_frame) = ellipse_t.Y0_in;
+            end
+        end
+    end
+    % Calculate the area of the ellipses
+    tbl_feature.NestArea = pi * next_a_diam .* next_b_diam;
 
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge

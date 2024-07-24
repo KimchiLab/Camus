@@ -17,3 +17,5 @@ Steps to analyze camus sessions in Matlab.
 1. To export data for linear mixed effects models analysis in R, use CamusSessionsMixedEffectsModel.m  
 
 	
+### Additional files
+This library makes use of fit_ellipse.m by Ohad Gal from https://www.mathworks.com/matlabcentral/fileexchange/3215-fit_ellipse  
