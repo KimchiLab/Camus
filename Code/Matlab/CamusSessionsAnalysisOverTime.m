@@ -51,7 +51,7 @@ flag_load_prior = true;
 %% Just identify video files for targeted DeepLabCut processing
 tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_limit(2), hour_limit(1), camus_dir.data_parent);
 %% output text file 
-% file_txt = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\camus_dlc_process.txt';
+file_txt = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\camus_dlc_process.txt';
 fid = fopen(file_txt, 'w');
 for i_row = 1:size(tbl_sub, 1)
     for i_file = 1:numel(tbl_sub.file_session{i_row})
