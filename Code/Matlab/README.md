@@ -3,7 +3,7 @@
 Steps to analyze camus sessions in Matlab.  
 	This assumes that files have been processed by the Camus DeepLabCut network (happens in background on lab GPUs currently)  
 
-1. Copy the CamusSessions.xlsx file from OneDrie to the server: \\\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects  
+1. Copy the CamusSessions.xlsx file from OneDrive to the server: \\\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects  
 
 1. Run CamusSessionsAnalysisOverTime.m in Matlab
 	1. This script will extract and combine features for each selected mouse session
