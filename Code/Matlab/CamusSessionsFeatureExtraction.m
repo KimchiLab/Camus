@@ -157,7 +157,7 @@ for i_row = 1:size(tbl_sub, 1)
 
     % Nesting: When is nest made?
     % Define the nest points
-    nest_points = {'NestN', 'NestNE', 'NestE', 'NestSE', 'NestS', 'NestSW', 'NestW', 'NestNW'};
+    nest_points = {'NestN_', 'NestNE_', 'NestE_', 'NestSE_', 'NestS_', 'NestSW_', 'NestW_', 'NestNW_'}; % need underscore to make sure NestN does not equal NestN & NestNW, etc
     [Nest_x, Nest_y] = DlcJointPoint(tbl_dlc, nest_points, p_thresh);
     % Create a mask to identify frames where the nestlest is present
     tbl_feature.NestPresent = ~isnan(Nest_x);
@@ -180,14 +180,16 @@ for i_row = 1:size(tbl_sub, 1)
     for i_col = 1:numel(nest_points)
         [nest_x(:, i_col), nest_y(:, i_col)] = DlcJointPoint(tbl_dlc, nest_points{i_col}, p_thresh);
     end
-    for i_frame = 1:size(tbl_dlc)
+
+    for i_frame = 1:size(tbl_dlc, 1)
         temp_data = [nest_x(i_frame, :); nest_y(i_frame, :)];
-        if sum(~isnan(temp_data(1, :))) >= 5 % At least n points required to compute fit
-            ellipse_t = fit_ellipse(temp_data(1, :), temp_data(2, :));
-            if numel(ellipse_t.long_axis)
+        mask_notnan = ~isnan(temp_data);
+        if sum(mask_notnan(1, :)) >= 5 % At least n points required to compute fit
+            ellipse_t = fit_ellipse(temp_data(1, mask_notnan(1, :)), temp_data(2, mask_notnan(2, :)));
+            if numel(ellipse_t.long_axis) && ~isnan(ellipse_t.long_axis)
                 tbl_feature.NestMaxDiam(i_frame) = ellipse_t.long_axis;
-                nest_a_diam(i_frame) = ellipse_t.X0_in;
-                nest_b_diam(i_frame) = ellipse_t.Y0_in;
+                nest_a_diam(i_frame) = ellipse_t.X0;
+                nest_b_diam(i_frame) = ellipse_t.Y0;
             end
         end
     end
