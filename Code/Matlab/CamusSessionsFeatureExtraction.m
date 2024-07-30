@@ -194,7 +194,7 @@ for i_row = 1:size(tbl_sub, 1)
         end
     end
     % Calculate the area of the ellipses
-    tbl_feature.NestArea = pi * next_a_diam .* next_b_diam;
+    tbl_feature.NestArea = pi * nest_a_diam .* nest_b_diam;
 
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge
