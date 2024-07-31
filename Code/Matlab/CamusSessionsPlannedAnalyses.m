@@ -14,7 +14,7 @@ end
 % Choose which file to load
 % filename_load = tbl_log.Filename{end}; % Loads last merged file
 % filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file 
-filename_load = 'CamusSessionsDbBinFeatures-20240730-194646.mat'
+filename_load = 'CamusSessionsDbBinFeatures-20240730-194646.mat';
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -139,7 +139,6 @@ for i_plan = 1:size(tbl_plan, 1)
     str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
     h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
-
 
     % Linear Mixed Effects Model
     1;
