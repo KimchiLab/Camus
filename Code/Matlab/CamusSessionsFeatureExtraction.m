@@ -142,8 +142,9 @@ for i_row = 1:size(tbl_sub, 1)
     
     % Nestlet Presence
     % Extract x and y coordinates for the NestletSquareCenter joint
+    p_thresh_nest = 0.6;
     str_part = {'NestletSquareCenter'};
-    [NestletSquareCenter_x, NestletSquareCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    [NestletSquareCenter_x, NestletSquareCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh_nest);
     % Create a mask to identify frames where the nestlest is present
     tbl_feature.NestletPresent = ~isnan(NestletSquareCenter_x);
 
@@ -158,7 +159,7 @@ for i_row = 1:size(tbl_sub, 1)
     % Nesting: When is nest made?
     % Define the nest points
     nest_points = {'NestN_', 'NestNE_', 'NestE_', 'NestSE_', 'NestS_', 'NestSW_', 'NestW_', 'NestNW_'}; % need underscore to make sure NestN does not equal NestN & NestNW, etc
-    [Nest_x, Nest_y] = DlcJointPoint(tbl_dlc, nest_points, p_thresh);
+    [Nest_x, Nest_y] = DlcJointPoint(tbl_dlc, nest_points, p_thresh_nest);
     % Create a mask to identify frames where the nestlest is present
     tbl_feature.NestPresent = ~isnan(Nest_x);
 
