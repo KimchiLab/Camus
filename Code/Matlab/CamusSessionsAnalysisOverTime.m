@@ -40,29 +40,26 @@ hour_limit = [-1 72];
 dur_bin = minutes(1); % Duration of bins for saving, can always be made longer later for plotting
 
 % Load previously processed files if they exist?
-flag_load_prior = true;
-% flag_load_prior = false;
+% flag_load_prior = true;
+ flag_load_prior = false;
 
 %% Based on above parameters, identify sessions and video files
 [tbl_sub, tbl_session] = CamusIdentifySessions(camus_dir.spreadsheet, ...
     name_substance, name_lightdark, name_mouse, name_sex, ...
     name_genotype, age_limit_mo, dose_limit_mg_kg, name_strain);
 
-%% Just identify video files for targeted DeepLabCut processing
-tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_limit(2), hour_limit(1), camus_dir.data_parent);
-%% output text file 
+% %% Just identify video files for targeted DeepLabCut processing
+% tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_limit(2), hour_limit(1), camus_dir.data_parent);
+% %% output text file 
 % file_txt = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\camus_dlc_process.txt';
-fid = fopen(file_txt, 'w');
-
+% fid = fopen(file_txt, 'w');
 % for i_row = 1:size(tbl_sub, 1)
-for i_row = 1
-    for i_file = 1:numel(tbl_sub.file_session{i_row})
-        vid_filename = fullfile(tbl_sub.dir_vid{i_row}, tbl_sub.file_session{i_row}{i_file});
-        fprintf(fid, '%s\n', vid_filename);
-    end
-end
-fclose(fid);
-
+%     for i_file = 1:numel(tbl_sub.file_session{i_row})
+%         vid_filename = fullfile(tbl_sub.dir_vid{i_row}, tbl_sub.file_session{i_row}{i_file});
+%         fprintf(fid, '%s\n', vid_filename);
+%     end
+% end
+% fclose(fid);
 
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
 dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)

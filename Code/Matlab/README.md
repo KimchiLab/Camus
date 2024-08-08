@@ -3,7 +3,7 @@
 Steps to analyze camus sessions in Matlab.  
 	This assumes that files have been processed by the Camus DeepLabCut network (happens in background on lab GPUs currently)  
 
-1. Copy the CamusSessions.xlsx file from OneDrie to the server: \\\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects  
+1. Copy the CamusSessions.xlsx file from OneDrive to the server: \\\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects  
 
 1. Run CamusSessionsAnalysisOverTime.m in Matlab
 	1. This script will extract and combine features for each selected mouse session
@@ -17,3 +17,5 @@ Steps to analyze camus sessions in Matlab.
 1. To export data for linear mixed effects models analysis in R, use CamusSessionsMixedEffectsModel.m  
 
 	
+### Additional files
+This library makes use of fit_ellipse.m by Ohad Gal from https://www.mathworks.com/matlabcentral/fileexchange/3215-fit_ellipse  
