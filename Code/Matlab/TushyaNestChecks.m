@@ -10,14 +10,16 @@ opts.VariableNamingRule = 'preserve';
 tbl_camus = readtable(fullfile(dir_colony, file_colony), opts);
 
 %% Remove temporarily specific mice
-tbl_camus(strcmpi(tbl_camus.ID, 'K0012'), :) = [];
-tbl_camus(strcmpi(tbl_camus.ID, 'K0126'), :) = [];
+%  tbl_camus(strcmpi(tbl_camus.ID, 'K0012'), :) = [];
+% tbl_camus(strcmpi(tbl_camus.ID, 'K0126'), :) = [];
 
 %% Plot weights or Nesting 
 col_nesting = startsWith(tbl_camus.Properties.VariableNames, 'NestDay');
 
 % Check if there are any nesting columns to process
 if any(col_nesting)
+end
+
     % Extract data for plotting
     data = tbl_camus{:, col_nesting};
     x_coords = 0:(size(data, 2) - 1);
@@ -84,7 +86,4 @@ if any(col_nesting)
     else
         error('No usable observations remain after removing rows with missing values.');
     end
-else
-    error('No nesting columns found to process.');
-end
 

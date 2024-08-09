@@ -18,4 +18,6 @@ Steps to analyze camus sessions in Matlab.
 
 	
 ### Additional files
-This library makes use of fit_ellipse.m by Ohad Gal from https://www.mathworks.com/matlabcentral/fileexchange/3215-fit_ellipse  
+This library makes use of 
+1. fit_ellipse.m by Ohad Gal from https://www.mathworks.com/matlabcentral/fileexchange/3215-fit_ellipse  
+1. TaubinSVD.m from https://people.cas.uab.edu/~mosya/cl/TaubinSVD.m
