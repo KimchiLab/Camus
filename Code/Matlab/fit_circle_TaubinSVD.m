@@ -1,4 +1,4 @@
-function Par = TaubinSVD(XY)
+function Par = fit_circle_TaubinSVD(XY)
 
 %--------------------------------------------------------------------------
 %  
@@ -17,7 +17,7 @@ function Par = TaubinSVD(XY)
 %
 %--------------------------------------------------------------------------
 
-centroid = mean(XY);   % the centroid of the data set
+centroid = mean(XY, 1);   % the centroid of the data set
 
 X = XY(:,1) - centroid(1);  %  centering data
 Y = XY(:,2) - centroid(2);  %  centering data
