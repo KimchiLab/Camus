@@ -5,7 +5,7 @@ camus_dir = CamusDir();
 %% Set Parameters for which Sessions to Analyze
 name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark', 'Light'};
-% name_lightdark = {'Dark'};
+ name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
 % name_substance = {}; % For all leave empty
@@ -14,8 +14,8 @@ name_lightdark = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop'};
 name_substance = {'None'};
 
-name_mouse = {}; % For all mice leave empty
-% name_mouse = {'3450', '3452'};
+% name_mouse = {}; % For all mice leave empty
+name_mouse = {'K0040', 'K0042'};
 
 name_sex = {}; % For all mice leave empty
 

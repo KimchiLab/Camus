@@ -1,10 +1,10 @@
-function ellipse_t = fit_ellipse(x, y, axis_handle)
+function ellipse_T = fit_ellipse(x, y, axis_handle)
     % Fit an ellipse to the given x and y points
     
     % Initialize variables and parameters
     orientation_tolerance = 1e-3;
     regularization_term = 1e-10; % Small regularization term
-    ellipse_t = struct('a', [], 'b', [], 'phi', [], 'X0', [], 'Y0', [], 'X0_in', [], 'Y0_in', [], 'long_axis', [], 'short_axis', [], 'status', '');
+    ellipse_T = struct('a', [], 'b', [], 'phi', [], 'X0', [], 'Y0', [], 'X0_in', [], 'Y0_in', [], 'long_axis', [], 'short_axis', [], 'status', '');
     % Prepare vectors, must be column vectors
     x = x(:);
     y = y(:);
@@ -77,7 +77,7 @@ function ellipse_t = fit_ellipse(x, y, axis_handle)
         X0_in = P_in(1);
         Y0_in = P_in(2);
         % Pack ellipse into a structure
-        ellipse_t = struct(...
+        ellipse_T = struct(...
             'a', a, ...
             'b', b, ...
             'phi', orientation_rad, ...
