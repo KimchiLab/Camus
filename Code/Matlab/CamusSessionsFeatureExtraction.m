@@ -181,19 +181,24 @@ for i_row = 1:size(tbl_sub, 1)
     for i_col = 1:numel(nest_points)
         [nest_x(:, i_col), nest_y(:, i_col)] = DlcJointPoint(tbl_dlc, nest_points{i_col}, p_thresh);
     end
-    for i_frame = 1:size(tbl_dlc, 1)
+    NestCircle_x = nan(size(tbl_dlc, 1), 1);
+    NestCircle_y = nan(size(tbl_dlc, 1), 1);
+    NestCircle_r = nan(size(tbl_dlc, 1), 1);
+    parfor i_frame = 1:numel(NestCircle_r)
         temp_data = [nest_x(i_frame, :); nest_y(i_frame, :)];
         mask_notnan = ~isnan(temp_data);
         if sum(mask_notnan(1, :)) >= 3 % At least n points required to compute fit
             par = fit_circle_TaubinSVD([temp_data(1, mask_notnan(1, :)); temp_data(2, mask_notnan(2, :))]');
             if numel(par) == 3
-                tbl_feature.NestCircle_x(i_frame) = par(1);
-                tbl_feature.NestCircle_y(i_frame) = par(2);
-                tbl_feature.NestCircleDiam(i_frame) = par(3)* 2;
+                NestCircle_x(i_frame) = par(1);
+                NestCircle_y(i_frame) = par(2);
+                NestCircle_r(i_frame) = par(3);
             end
         end
     end
-    % Calculate the area of the ellipses
+    tbl_feature.NestCircle_x = NestCircle_x;
+    tbl_feature.NestCircle_y = NestCircle_y;
+    tbl_feature.NestCircleDiam = NestCircle_r * 2;
     tbl_feature.NestCircleArea = pi * (tbl_feature.NestCircleDiam/2).^2;
 
     % NestArea extraction: Ellipse method
