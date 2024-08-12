@@ -185,14 +185,11 @@ for i_row = 1:size(tbl_sub, 1)
         temp_data = [nest_x(i_frame, :); nest_y(i_frame, :)];
         mask_notnan = ~isnan(temp_data);
         if sum(mask_notnan(1, :)) >= 3 % At least n points required to compute fit
-            par = fit_circle_TaubinSVD([temp_data(1, mask_notnan(1, :)), temp_data(2, mask_notnan(2, :))]);
+            par = fit_circle_TaubinSVD([temp_data(1, mask_notnan(1, :)); temp_data(2, mask_notnan(2, :))]');
             if numel(par) == 3
-                temp_x = par(1);
-                temp_y = par(2);
-                temp_r = par(3);
-                tbl_feature.NestCircleDiam(i_frame) = temp_r * 2;
-                tbl_feature.NestCircle_x(i_frame) = temp_x;
-                tbl_feature.NestCircle_y(i_frame) = temp_y;
+                tbl_feature.NestCircle_x(i_frame) = par(1);
+                tbl_feature.NestCircle_y(i_frame) = par(2);
+                tbl_feature.NestCircleDiam(i_frame) = par(3)* 2;
             end
         end
     end
