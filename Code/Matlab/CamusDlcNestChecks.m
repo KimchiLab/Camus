@@ -46,9 +46,9 @@ ax_img = axes('Position', [0 0 1 margin]);
 
 for i_sub = 1:numel(sub_dir)
     file_png = dir(fullfile(dir_dlc_labeled_data, sub_dir(i_sub).name, '*.png'));
-    fprintf('Movie %3d of %3d\n', i_sub, numel(sub_dir));
+    fprintf('\nMovie %3d of %3d\n', i_sub, numel(sub_dir));
     for i_pic = 1:numel(file_png)
-        fprintf('Image %3d of %3d', i_pic, numel(file_png));
+        fprintf('\nImage %3d of %3d', i_pic, numel(file_png));
         % Check if this file has been labeled by this scorer
         mask_movie_img_scorer = strcmpi(tbl_result.Movie, sub_dir(i_sub).name) ...
             & strcmpi(tbl_result.Image, file_png(i_pic).name) ...
