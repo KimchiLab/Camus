@@ -1,4 +1,4 @@
-% CamusDlcNestletChecks
+% CamusDlcNestChecks
 dir_tbl = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Nesting Camus';
 file_tbl = 'CamusDlcNestChecks.xlsx';
 tbl_result = readtable(fullfile(dir_tbl, file_tbl), 'Sheet', 'Results');
@@ -85,6 +85,24 @@ for i_sub = 1:numel(sub_dir)
 end
 warning('on', 'MATLAB:table:RowsAddedExistingVars');
 
+%% Interrater reliability
+tbl_result = readtable(fullfile(dir_tbl, file_tbl), 'Sheet', 'Results');
+[~, idx_unique] = unique(tbl_result(:, {'Movie', 'Image', 'Scorer'}));
+% [name_scorer, ~, hash_scorer] = unique(tbl_result.Scorer);
+tbl_unique = tbl_result(idx_unique, :);
+tbl_unique.DateTimeScored = [];
+tbl_wide = unstack(tbl_unique, {'NestScore'}, {'Scorer'});
+
+i_plot = 0;
+for i_scorer = 1:numel(name_scorer)
+    for j_scorer = i_scorer+1:numel(name_scorer)
+        i_plot = i_plot+1;
+        subplot(1, 3, i_plot);
+        confusionchart(tbl_wide.(name_scorer{i_scorer}), tbl_wide.(name_scorer{j_scorer}))
+        xlabel(name_scorer{i_scorer});
+        ylabel(name_scorer{j_scorer});
+    end
+end
 
 % %% Load up prior labeled data
 % dir_dlc_labeled_data = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-C-2023-08-30\labeled-data';
@@ -102,7 +120,7 @@ warning('on', 'MATLAB:table:RowsAddedExistingVars');
 %         tbl_result.LabelerNestPresent_1_0_(idx_movie(i_image)) = flag_nestlet;
 %     end
 % end
-%
+
 % %% Load up Camus dlc data
 % dir_camus = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus';
 % for i_movie = 1:max(hash_movie)
