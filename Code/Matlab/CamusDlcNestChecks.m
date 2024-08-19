@@ -61,12 +61,14 @@ ax_img = axes('Position', [0 0 1 margin]);
 for i_sub = 1:numel(sub_dir)
     file_png = dir(fullfile(dir_dlc_labeled_data, sub_dir(i_sub).name, '*.png'));
     fprintf('\nMovie %3d of %3d: %s\n', i_sub, numel(sub_dir), sub_dir(i_sub).name);
+    idx_rand = randperm(numel(file_png));
+    % Randomize pic order
     for i_pic = 1:numel(file_png)
-        fprintf('Image %3d of %3d', i_pic, numel(file_png));
+        fprintf('Image %3d of %3d (random order)', i_pic, numel(file_png));
         % Check if this file has been labeled by this scorer
         if sum(strcmp(tbl_result.Properties.VariableNames, 'Movie'))
             mask_movie_img_scorer = strcmpi(tbl_result.Movie, sub_dir(i_sub).name) ...
-                & strcmpi(tbl_result.Image, file_png(i_pic).name) ...
+                & strcmpi(tbl_result.Image, file_png(idx_rand(i_pic)).name) ...
                 & strcmpi(tbl_result.Scorer, name_scorer);
             if sum(sum(mask_movie_img_scorer))
                 fprintf(' Already scored\n');
@@ -74,7 +76,7 @@ for i_sub = 1:numel(sub_dir)
             end
         end
         fprintf('\n');
-        img = imread(fullfile(file_png(i_pic).folder, file_png(i_pic).name));
+        img = imread(fullfile(file_png(idx_rand(i_pic)).folder, file_png(idx_rand(i_pic)).name));
         image(img);
         set(gca, 'XTick', [], 'YTick', [], 'Box', 'off');
         axis equal tight;
@@ -85,7 +87,7 @@ for i_sub = 1:numel(sub_dir)
         end
         i_row = size(tbl_result, 1) + 1;
         tbl_result.Movie{i_row} = sub_dir(i_sub).name;
-        tbl_result.Image{i_row} = file_png(i_pic).name;
+        tbl_result.Image{i_row} = file_png(idx_rand(i_pic)).name;
         tbl_result.NestScore(i_row) = score_input;
         tbl_result.Scorer{i_row} = name_scorer;
         tbl_result.DateTimeScored(i_row) = datetime();
