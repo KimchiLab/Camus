@@ -1,7 +1,7 @@
 % CamusDlcNestChecks
 dir_tbl = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Nesting Camus';
 file_tbl = 'CamusDlcNestChecks.xlsx';
-tbl_result = readtable(fullfile(dir_tbl, file_tbl), 'Sheet', 'Results');
+tbl_result = readtable(fullfile(dir_tbl, file_tbl));
 file_example = 'NestScoreExamplesDeacon.png';
 img_example = imread(fullfile(dir_tbl, file_example));
 
@@ -78,7 +78,7 @@ for i_sub = 1:numel(sub_dir)
     % At end of each movie write table to save a little time and try to minimize collisions?
     % But read and write to make sure no overwriting
     % Reload table in case other changes have been made to it during this time
-    tbl_temp = readtable(fullfile(dir_tbl, file_tbl), 'Sheet', 'Results');
+    tbl_temp = readtable(fullfile(dir_tbl, file_tbl));
     tbl_diff = setdiff(tbl_temp, tbl_result);
     % Add any unique rows from tbl_temp to tbl_result, then save
     writetable([tbl_result; tbl_diff], fullfile(dir_tbl, file_tbl));
@@ -86,7 +86,7 @@ end
 warning('on', 'MATLAB:table:RowsAddedExistingVars');
 
 %% Interrater reliability
-tbl_result = readtable(fullfile(dir_tbl, file_tbl), 'Sheet', 'Results');
+tbl_result = readtable(fullfile(dir_tbl, file_tbl));
 [~, idx_unique] = unique(tbl_result(:, {'Movie', 'Image', 'Scorer'}));
 % [name_scorer, ~, hash_scorer] = unique(tbl_result.Scorer);
 tbl_unique = tbl_result(idx_unique, :);
