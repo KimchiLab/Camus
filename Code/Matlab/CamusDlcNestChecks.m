@@ -60,6 +60,7 @@ axis equal tight;
 ax_img = axes('Position', [0 0 1 margin]);
 
 for i_sub = 1:numel(sub_dir)
+    flag_data_changed = false;
     file_png = dir(fullfile(dir_dlc_labeled_data, sub_dir(i_sub).name, '*.png'));
     fprintf('\nMovie %3d of %3d: %s\n', i_sub, numel(sub_dir), sub_dir(i_sub).name);
     idx_rand = randperm(numel(file_png));
@@ -92,18 +93,21 @@ for i_sub = 1:numel(sub_dir)
         tbl_result.NestScore(i_row) = score_input;
         tbl_result.Scorer{i_row} = name_scorer;
         tbl_result.DateTimeScored(i_row) = datetime();
+        flag_data_changed = true;
     end
     % At end of each movie write table to save a little time and try to minimize collisions?
     % But read and write to make sure no overwriting
     % Reload table in case other changes have been made to it during this time
-    if exist(fullfile_tbl, 'file')
-        tbl_temp = readtable(fullfile_tbl);
-        tbl_diff = setdiff(tbl_temp, tbl_result);
-    else
-        tbl_diff = table();
+    if flag_data_changed
+        if exist(fullfile_tbl, 'file')
+            tbl_temp = readtable(fullfile_tbl);
+            tbl_diff = setdiff(tbl_temp, tbl_result);
+        else
+            tbl_diff = table();
+        end
+        % Add any unique rows from tbl_temp to tbl_result, then save
+        writetable([tbl_result; tbl_diff], fullfile(dir_tbl, file_tbl));
     end
-    % Add any unique rows from tbl_temp to tbl_result, then save
-    writetable([tbl_result; tbl_diff], fullfile(dir_tbl, file_tbl));
 end
 warning('on', 'MATLAB:table:RowsAddedExistingVars');
 
