@@ -102,7 +102,11 @@ for i_sub = 1:numel(sub_dir)
     if flag_data_changed
         if exist(fullfile_tbl, 'file')
             tbl_temp = readtable(fullfile_tbl);
-            tbl_diff = setdiff(tbl_temp, tbl_result);
+            if numel(tbl_temp)
+                tbl_diff = setdiff(tbl_temp, tbl_result);
+            else
+                tbl_diff = table();
+            end
         else
             tbl_diff = table();
         end
