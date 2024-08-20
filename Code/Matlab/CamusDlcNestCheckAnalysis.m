@@ -5,7 +5,8 @@ addpath(fileparts(mfilename('fullpath')));
 
 %% Define dir/folders
 dir_tbl = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Nesting Camus';
-file_tbl = 'CamusDlcNestChecks.xlsx';
+dir_file_tbl = dir(fullfile(dir_tbl, 'CamusDlcNestChecks*.xlsx'));
+file_tbl = dir_file_tbl(end).name;
 fullfile_tbl = fullfile(dir_tbl, file_tbl);
 if exist(fullfile_tbl, 'file')
     tbl_result = readtable(fullfile_tbl);
@@ -29,7 +30,7 @@ i_plot = 0;
 for i_scorer = 1:numel(name_scorer)
     for j_scorer = i_scorer+1:numel(name_scorer)
         i_plot = i_plot+1;
-        subplot(1, 3, i_plot);
+        subplot(1, numel(name_scorer), i_plot);
         confusionchart(tbl_wide.(name_scorer{i_scorer}), tbl_wide.(name_scorer{j_scorer}))
         ylabel(name_scorer{i_scorer});
         xlabel(name_scorer{j_scorer});
