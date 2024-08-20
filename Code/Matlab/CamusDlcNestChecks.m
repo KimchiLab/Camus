@@ -45,7 +45,8 @@ text_nest = {
     '2. Nestlet partially torn (50–90% intact).'
     '3. Nestlet mostly shredded (<50% intact) but often no identifiable nest site (<90% is within a quarter of the cage floor area); i.e., the cotton is not gathered into a nest but is spread around the cage. The material may sometimes be in a broadly defined nest area, but the critical definition here is that >50% has been shredded.'
     '4. An identifiable but flat nest: >90% of the Nestlet is torn (<10% intact) and the material is gathered into a nest within a quarter of the cage floor area, but the nest is flat, with walls higher than mouse body height (of a mouse curled up on its side) for <50% of its circumference.'
-    '5. A (near) perfect nest: >90% of the Nestlet is torn and the nest is a crater, with walls higher than mouse body height for >50% of its circumference.'};
+    '5. A (near) perfect nest: >90% of the Nestlet is torn and the nest is a crater, with walls higher than mouse body height for >50% of its circumference.'
+    '1? -> 5? -> 4? -> 2? -> 3?'};
 
 warning('off', 'MATLAB:table:RowsAddedExistingVars');
 h = figure;

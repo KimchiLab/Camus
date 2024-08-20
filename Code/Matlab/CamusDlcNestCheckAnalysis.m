@@ -2,6 +2,8 @@
 %% Add script directory/folder
 addpath(fileparts(matlab.desktop.editor.getActiveFilename));
 addpath(fileparts(mfilename('fullpath')));
+addpath(fullfile(fileparts(mfilename('fullpath')), 'Fleiss'));
+addpath(fullfile(fileparts(matlab.desktop.editor.getActiveFilename), 'Fleiss'));
 
 %% Define dir/folders
 dir_tbl = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Nesting Camus';
@@ -36,6 +38,9 @@ for i_scorer = 1:numel(name_scorer)
         xlabel(name_scorer{j_scorer});
     end
 end
+
+%% Calculate Fleiss interrater reliability
+1;
 
 %% tbl_wide discrepancies
 num_scorers = sum(~isnan(tbl_wide{:, name_scorer}), 2);
@@ -169,7 +174,7 @@ boundaries = [0.1 0.98 0.1 0.93];
 clf;
 [grid_raster, grid_peth] = AxesPeth(1, numel(name_scorer), boundaries);
 clear plotset
-plotset.colors = {ColorPicker('red'); ColorPicker('orange'); ColorPicker('green'); ColorPicker('blue'); ColorPicker('purple')};
+plotset.colors = {ColorPicker('red'); ColorPicker('orange'); ColorPicker('green'); ColorPicker('blue'); ColorPicker('purple'); ColorPicker('black')};
 plotset.line_color_sep = ColorPicker('red');
 plotset.flag_sort = true;
 
