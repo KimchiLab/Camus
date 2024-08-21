@@ -85,7 +85,7 @@ for i_sub = 1:numel(sub_dir)
         axis equal tight;
         fprintf('%s\n', text_nest{:});
         score_input = NaN;
-        while isnan(score_input) || (score_input < 1 && score_input > 5)
+        while isempty(score_input) || isnan(score_input) || (score_input < 1 && score_input > 5)
             score_input = input('Nest Score (1-5, Deacon; 0 if unscorable for any reason, Ctrl-C to stop)? ');
         end
         i_row = size(tbl_result, 1) + 1;
