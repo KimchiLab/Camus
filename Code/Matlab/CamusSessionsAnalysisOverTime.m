@@ -40,8 +40,8 @@ hour_limit = [-1 72];
 dur_bin = minutes(1); % Duration of bins for saving, can always be made longer later for plotting
 
 % Load previously processed files if they exist?
-% flag_load_prior = true;
- flag_load_prior = false;
+flag_load_prior = true;
+% flag_load_prior = false;
 
 %% Based on above parameters, identify sessions and video files
 [tbl_sub, tbl_session] = CamusIdentifySessions(camus_dir.spreadsheet, ...

@@ -3,9 +3,12 @@ function [tbl_file, tbl_feature] = CamusSessionsFeatureExtraction(camus_dir, tbl
 % !!! Keep updated list of current features here. 
 % If they are not found in the  previous feature file, the features will need to be (re)calculated
 current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', ...
-    'Rearing', 'Feeding', 'Drinking', 'NestletPresent', 'TouchNestlet', ...
-    'NestPresent', 'TouchNest', 'NestEllipseMaxDiam', 'NestEllipseArea', ...
-    'NestCircle_x', 'NestCircle_y', 'NestCircleDiam', 'NestCircleArea', 'Thigmotaxis'};
+    'Rearing', 'Feeding', 'Drinking', ...
+    'NestletPresent', 'NestletLikelihood', 'Nestlet_x ', 'Nestlet_y', 'NestletVelocity', 'TouchNestlet', ...
+    'NestPresent', 'NestPresentNumPoint', 'NestLikelihood', 'NestVelocity', 'TouchNest', ...
+    'NestCircle_x', 'NestCircle_y', 'NestCircleDiam', 'NestCircleArea', ...
+    'NestEllipseMaxDiam', 'NestEllipseArea', ...
+    'Thigmotaxis'};
 flag_load_prev = true; % Set this to false when features are edited, even/esp if feature names don't change
 
 % Default empty table return arguments
@@ -143,11 +146,16 @@ for i_row = 1:size(tbl_sub, 1)
     
     % Nestlet Presence
     % Extract x and y coordinates for the NestletSquareCenter joint
-    p_thresh_nest = 0.6;
+    p_thresh_nest = 0.5;
     str_part = {'NestletSquareCenter'};
-    [NestletSquareCenter_x, NestletSquareCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh_nest);
+    [NestletSquareCenter_x, NestletSquareCenter_y, ~, part_mean_likelihood] = DlcJointPoint(tbl_dlc, str_part, p_thresh_nest);
     % Create a mask to identify frames where the nestlest is present
     tbl_feature.NestletPresent = ~isnan(NestletSquareCenter_x);
+    tbl_feature.NestletLikelihood = part_mean_likelihood;
+    tbl_feature.Nestlet_x = NestletSquareCenter_x;
+    tbl_feature.Nestlet_y = NestletSquareCenter_y;
+    distance = (diff(NestletSquareCenter_x).^2 + diff(NestletSquareCenter_y).^2) .^ 0.5;  % in units of pixels
+    tbl_feature.NestletVelocity = [NaN; distance ./ seconds(diff(tbl_feature.dts_frame))];  % in units of pixels / sec;
 
     % Nestlet Interaction
     % Calculate distance between the NestletSquareCenter and mouse head joints
@@ -160,9 +168,11 @@ for i_row = 1:size(tbl_sub, 1)
     % Nesting: When is nest made?
     % Define the nest points
     nest_points = {'NestN_', 'NestNE_', 'NestE_', 'NestSE_', 'NestS_', 'NestSW_', 'NestW_', 'NestNW_'}; % need underscore to make sure NestN does not equal NestN & NestNW, etc
-    [Nest_x, Nest_y] = DlcJointPoint(tbl_dlc, nest_points, p_thresh_nest);
+    [Nest_x, Nest_y, num_valid_parts, part_mean_likelihood] = DlcJointPoint(tbl_dlc, nest_points, p_thresh_nest);
     % Create a mask to identify frames where the nestlest is present
     tbl_feature.NestPresent = ~isnan(Nest_x);
+    tbl_feature.NestPresentNumPoint= num_valid_parts;
+    tbl_feature.NestLikelihood = part_mean_likelihood;
 
     % Nesting: is the mouse on/in the nest?
     % Nesting: is the mouse building the nest?
@@ -172,7 +182,6 @@ for i_row = 1:size(tbl_sub, 1)
     dist_nosetip_nest_x = Nosetip_x - Nest_x;
     % Calculate the 'Nest Interaction' feature
     tbl_feature.TouchNest = (dist_head_nest < 65) & (dist_nosetip_nest_x < 10);
-
 
     % NestArea extraction: Circle method
     % Extract x and y coordinates of nest points
@@ -198,26 +207,30 @@ for i_row = 1:size(tbl_sub, 1)
     end
     tbl_feature.NestCircle_x = NestCircle_x;
     tbl_feature.NestCircle_y = NestCircle_y;
+    distance = (diff(NestCircle_x).^2 + diff(NestCircle_y).^2) .^ 0.5;  % in units of pixels
+    tbl_feature.NestVelocity = [NaN; distance ./ seconds(diff(tbl_feature.dts_frame))];  % in units of pixels / sec;
     tbl_feature.NestCircleDiam = NestCircle_r * 2;
     tbl_feature.NestCircleArea = pi * (tbl_feature.NestCircleDiam/2).^2;
 
     % NestArea extraction: Ellipse method
     % Extract x and y coordinates of nest points
+    nest_max_diam = nan(size(tbl_dlc, 1), 1);
     nest_a_diam = nan(size(tbl_dlc, 1), 1);
     nest_b_diam = nan(size(tbl_dlc, 1), 1);
-    for i_frame = 1:size(tbl_dlc, 1)
+    parfor i_frame = 1:size(tbl_dlc, 1)
         temp_data = [nest_x(i_frame, :); nest_y(i_frame, :)];
         mask_notnan = ~isnan(temp_data);
         if sum(mask_notnan(1, :)) >= 5 % At least n points required to compute fit
             ellipse_t = fit_ellipse(temp_data(1, mask_notnan(1, :)), temp_data(2, mask_notnan(2, :)));
             if numel(ellipse_t.long_axis) && ~isnan(ellipse_t.long_axis)
-                tbl_feature.NestEllipseMaxDiam(i_frame) = ellipse_t.long_axis;
+                nest_max_diam(i_frame) = ellipse_t.long_axis;
                 nest_a_diam(i_frame) = ellipse_t.X0;
                 nest_b_diam(i_frame) = ellipse_t.Y0;
             end
         end
     end
     % Calculate the area of the ellipses
+    tbl_feature.NestEllipseMaxDiam = nest_max_diam;
     tbl_feature.NestEllipseArea = pi * nest_a_diam .* nest_b_diam;
 
     % Rearing: When is mouse rearing: 
