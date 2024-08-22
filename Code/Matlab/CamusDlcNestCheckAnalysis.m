@@ -2,45 +2,50 @@
 %% Add script directory/folder
 addpath(fileparts(matlab.desktop.editor.getActiveFilename));
 addpath(fileparts(mfilename('fullpath')));
-addpath(fullfile(fileparts(mfilename('fullpath')), 'Fleiss'));
-addpath(fullfile(fileparts(matlab.desktop.editor.getActiveFilename), 'Fleiss'));
 
 %% Define dir/folders
 dir_tbl = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Nesting Camus';
 dir_file_tbl = dir(fullfile(dir_tbl, 'CamusDlcNestChecks*.xlsx'));
-file_tbl = dir_file_tbl(end).name;
-fullfile_tbl = fullfile(dir_tbl, file_tbl);
-if exist(fullfile_tbl, 'file')
-    tbl_result = readtable(fullfile_tbl);
-else
-    tbl_result = table();
-end
-file_example = 'NestScoreExamplesDeacon.png';
-img_example = imread(fullfile(dir_tbl, file_example));
-dir_dlc_labeled_data = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-C-2023-08-30\labeled-data';
 
-
-%% Interrater reliability
-tbl_result = readtable(fullfile(dir_tbl, file_tbl));
-[~, idx_unique] = unique(tbl_result(:, {'Movie', 'Image', 'Scorer'}));
-[name_scorer, ~, hash_scorer] = unique(tbl_result.Scorer);
-tbl_unique = tbl_result(idx_unique, :);
-tbl_unique.DateTimeScored = [];
-tbl_wide = unstack(tbl_unique, {'NestScore'}, {'Scorer'});
-
-i_plot = 0;
-for i_scorer = 1:numel(name_scorer)
-    for j_scorer = i_scorer+1:numel(name_scorer)
-        i_plot = i_plot+1;
-        subplot(1, numel(name_scorer), i_plot);
-        confusionchart(tbl_wide.(name_scorer{i_scorer}), tbl_wide.(name_scorer{j_scorer}))
-        ylabel(name_scorer{i_scorer});
-        xlabel(name_scorer{j_scorer});
+% for i_file = 1:numel(dir_file_tbl)
+    
+    file_tbl = dir_file_tbl(end).name;
+%     file_tbl = dir_file_tbl(i_file).name;
+    fullfile_tbl = fullfile(dir_tbl, file_tbl);
+    if exist(fullfile_tbl, 'file')
+        tbl_result = readtable(fullfile_tbl);
+    else
+        tbl_result = table();
     end
-end
+    dir_dlc_labeled_data = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-C-2023-08-30\labeled-data';
+    
+    
+    %% Show Interrater reliability
+    tbl_result = readtable(fullfile(dir_tbl, file_tbl));
+    [~, idx_unique] = unique(tbl_result(:, {'Movie', 'Image', 'Scorer'}));
+    [name_scorer, ~, hash_scorer] = unique(tbl_result.Scorer);
+    tbl_unique = tbl_result(idx_unique, :);
+    tbl_unique.DateTimeScored = [];
+    tbl_wide = unstack(tbl_unique, {'NestScore'}, {'Scorer'});
+    
+    i_plot = 0;
+    for i_scorer = 1:numel(name_scorer)
+        for j_scorer = i_scorer+1:numel(name_scorer)
+            i_plot = i_plot+1;
+            subplot(1, numel(name_scorer), i_plot);
+            confusionchart(tbl_wide.(name_scorer{i_scorer}), tbl_wide.(name_scorer{j_scorer}))
+            ylabel(name_scorer{i_scorer});
+            xlabel(name_scorer{j_scorer});
+        end
+    end
+    
+    %% Calculate interrater reliability: Krippendorff's Alpha for multiple raters, ordinal data, missing data
+    % >0.8 probably ok to use: https://www.sciencedirect.com/science/article/pii/S2215016123005411
+    data = tbl_wide{:, name_scorer}';
+    alpha = krippendorff_alpha(data, 'ordinal');
+    fprintf('%s: %.3f\n', file_tbl, alpha);
+% end
 
-%% Calculate Fleiss interrater reliability
-1;
 
 %% tbl_wide discrepancies
 num_scorers = sum(~isnan(tbl_wide{:, name_scorer}), 2);
