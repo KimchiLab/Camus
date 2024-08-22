@@ -183,7 +183,6 @@ plotset.colors = {ColorPicker('red'); ColorPicker('orange'); ColorPicker('green'
 plotset.line_color_sep = ColorPicker('red');
 plotset.flag_sort = true;
 
-
 i_plot = 0;
 for i_scorer = 1:numel(name_scorer)
     % i_plot = i_plot+1;
@@ -196,8 +195,8 @@ for i_scorer = 1:numel(name_scorer)
     temp_data = [temp_data, nest_mean_likelihood];
     plotset.x_lim = [0.5 size(temp_data, 2) + 0.5];
     plotset.groups = sort_val;
-%     plotset.sort_vals = 1-tbl_temp.NestletSquareCenter_likelihood;
-    plotset.sort_vals = nest_mean_likelihood;
+    plotset.sort_vals = 1-tbl_temp.NestletSquareCenter_likelihood;
+    % plotset.sort_vals = nest_mean_likelihood;
 
     [grid_raster(i_scorer), grid_peth(i_scorer), plotset] = PlotRastersImagePethStruct(temp_data, [], plotset, grid_raster(i_scorer), grid_peth(i_scorer));
     title(grid_raster(i_scorer), name_scorer{i_scorer});
