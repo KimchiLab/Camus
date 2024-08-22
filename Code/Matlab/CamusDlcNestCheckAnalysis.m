@@ -10,7 +10,7 @@ dir_file_tbl = dir(fullfile(dir_tbl, 'CamusDlcNestChecks*.xlsx'));
 % for i_file = 1:numel(dir_file_tbl)
     
     file_tbl = dir_file_tbl(end).name;
-%     file_tbl = dir_file_tbl(i_file).name;
+    % file_tbl = dir_file_tbl(i_file).name;
     fullfile_tbl = fullfile(dir_tbl, file_tbl);
     if exist(fullfile_tbl, 'file')
         tbl_result = readtable(fullfile_tbl);

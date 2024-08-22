@@ -5,17 +5,27 @@ addpath(fileparts(mfilename('fullpath')));
 
 %% Define dir/folders
 dir_tbl = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Nesting Camus';
-dir_file_tbl = dir(fullfile(dir_tbl, 'CamusDlcNestChecks*.xlsx'));
-file_tbl = dir_file_tbl(end).name;
-fullfile_tbl = fullfile(dir_tbl, file_tbl);
-if exist(fullfile_tbl, 'file')
-    tbl_result = readtable(fullfile_tbl);
-else
-    tbl_result = table();
-end
 file_example = 'NestScoreExamplesDeacon.png';
 img_example = imread(fullfile(dir_tbl, file_example));
+
 dir_dlc_labeled_data = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-C-2023-08-30\labeled-data';
+
+% Load and combine all files with prior labeling
+dir_file_tbl = dir(fullfile(dir_tbl, 'CamusDlcNestChecks*.xlsx'));
+tbl_result = table();
+for i_file = 1:numel(dir_file_tbl)
+    file_tbl = dir_file_tbl(i_file).name;
+    fullfile_tbl = fullfile(dir_tbl, file_tbl);
+    if exist(fullfile_tbl, 'file')
+        tbl_temp = readtable(fullfile_tbl);
+        tbl_result = [tbl_result; tbl_temp];
+    end
+end
+% fullfile_tbl will end up as the last file, which is appropriate
+
+% Eliminate older duplicates
+tbl_result = unique(tbl_result);
+% tbl_result = unique(tbl_result(:, {'Movie', 'Image'}));
 
 %% Quick screen of images for labeling?
 sub_dir = dir(dir_dlc_labeled_data);
@@ -29,7 +39,7 @@ while isempty(name_scorer)
     name_scorer = input('Whos is scoring? ', 's');
 end
 % Check if scorer has labeled images before
-if sum(strcmp(tbl_result.Properties.VariableNames, 'Scorer'))
+if sum(strcmpi(tbl_result.Properties.VariableNames, 'Scorer'))
     check_scorer = sum(strcmpi(tbl_result.Scorer, name_scorer)) > 0;
 else
     check_scorer = false;
@@ -69,11 +79,12 @@ for i_sub = 1:numel(sub_dir)
     for i_pic = 1:numel(file_png)
         fprintf('Image %3d of %3d (random order)', i_pic, numel(file_png));
         % Check if this file has been labeled by this scorer
-        if sum(strcmp(tbl_result.Properties.VariableNames, 'Movie'))
-            mask_movie_img_scorer = strcmpi(tbl_result.Movie, sub_dir(i_sub).name) ...
-                & strcmpi(tbl_result.Image, file_png(idx_rand(i_pic)).name) ...
-                & strcmpi(tbl_result.Scorer, name_scorer);
-            if sum(sum(mask_movie_img_scorer))
+        if sum(strcmpi(tbl_result.Properties.VariableNames, 'Movie'))
+            mask_movie_img = strcmpi(tbl_result.Movie, sub_dir(i_sub).name) ...
+                & strcmpi(tbl_result.Image, file_png(idx_rand(i_pic)).name);
+            mask_scorer = strcmpi(tbl_result.Scorer, name_scorer);
+            mask_double_scorer = numel(unique(tbl_result.Scorer(mask_movie_img))) > 1;
+            if sum(mask_movie_img & (mask_scorer | mask_double_scorer))
                 fprintf(' Already scored\n');
                 continue;
             end
@@ -111,7 +122,8 @@ for i_sub = 1:numel(sub_dir)
             tbl_diff = table();
         end
         % Add any unique rows from tbl_temp to tbl_result, then save
-        writetable([tbl_result; tbl_diff], fullfile(dir_tbl, file_tbl));
+        tbl_result = [tbl_result; tbl_diff];
+        writetable(tbl_result, fullfile(dir_tbl, file_tbl));
     end
 end
 warning('on', 'MATLAB:table:RowsAddedExistingVars');
