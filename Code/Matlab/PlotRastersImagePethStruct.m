@@ -502,6 +502,15 @@ end
 %     caxis([-5 5]);
 if numel(plotset.c_lim_percentile) == 1 && 0 <= plotset.c_lim_percentile && plotset.c_lim_percentile < 100
     plotset.c_lim = [prctile(data(:), plotset.c_lim_percentile), prctile(data(:), 100 - plotset.c_lim_percentile)];
+    if diff(plotset.c_lim) <= 0
+        plotset.c_lim = [prctile(data(:), 1), prctile(data(:), 100 - 1)];
+    end
+    if diff(plotset.c_lim) <= 0
+        plotset.c_lim = [min(data(:)), max(data(:))];
+    end
+    if diff(plotset.c_lim) <= 0
+        plotset.c_lim = min(data(:)) + [0 eps];
+    end
 end
 if isempty(plotset.c_lim)
     plotset.c_lim = [prctile(data(:), 1), prctile(data(:), 99)];

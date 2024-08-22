@@ -12,9 +12,9 @@ if exist(fullfile_log, 'file')
 end
 
 % Choose which file to load
-% filename_load = tbl_log.Filename{end}; % Loads last merged file
+filename_load = tbl_log.Filename{end}; % Loads last merged file
 % filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file 
-filename_load = 'CamusSessionsDbBinFeatures-20240730-194646.mat';
+% filename_load = 'CamusSessionsDbBinFeatures-20240730-194646.mat';
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -63,20 +63,47 @@ end
 % Define what columns should be analyzed/plotted
 % col_bin_data = {'bin_Velocity'};
 % col_bin_data = {'bin_Velocity', 'bin_TouchNestlet', 'bin_TouchNest'};
- col_bin_data = {'bin_Velocity','bin_TouchNestlet', 'bin_TouchNest', 'bin_NestletPresent', 'bin_NestPresent', 'bin_NestArea', 'bin_Feeding', 'bin_Drinking'};
-% col_bin_data = {'bin_Velocity', 'bin_NestPresent'};
+% col_bin_data = {'bin_Velocity','bin_TouchNestlet', 'bin_TouchNest', 'bin_NestletPresent', 'bin_NestPresent', 'bin_NestArea', 'bin_Feeding', 'bin_Drinking'};
+% {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', ...
+%     'Rearing', 'Feeding', 'Drinking', ...
+%     'NestletPresent', 'NestletLikelihood', 'Nestlet_x ', 'Nestlet_y', 'NestletVelocity', 'TouchNestlet', ...
+%     'NestPresent', 'NestPresentNumPoint', 'NestLikelihood', 'NestVelocity', 'TouchNest', ...
+%     'NestCircle_x', 'NestCircle_y', 'NestCircleDiam', 'NestCircleArea', ...
+%     'NestEllipseMaxDiam', 'NestEllipseArea', ...
+%     'Thigmotaxis'}
+% col_bin_data = tbl_bin.Properties.VariableNames;
+% col_bin_data(strcmpi(col_bin_data, 'bin_dts_frame')) = [];
+% col_bin_data = {'bin_NestCircleArea'};
+col_bin_data = {
+    'bin_Velocity'           
+    'bin_Feeding'            
+    'bin_Drinking'           
+    'bin_Rearing'            
+    'bin_NestletPresent'     
+    'bin_NestletLikelihood'  
+    'bin_TouchNestlet'       
+    'bin_NestletVelocity'    
+    'bin_NestPresent'        
+    'bin_NestPresentNumPoint'
+    'bin_NestLikelihood'     
+    'bin_TouchNest'          
+    'bin_NestVelocity'       
+    'bin_NestCircleDiam'     
+    'bin_NestCircleArea'     
+    'bin_NestEllipseMaxDiam' 
+    'bin_NestEllipseArea'    
+};
 
 %% Define bin duration of interest
 % Reformat bins if needed
 % dur_bin_new = dur_bin;
 % dur_bin_new = minutes(1); % To rebin
 % dur_bin_new = minutes(10); % To rebin
-% dur_bin_new = minutes(30); % To rebin
-dur_bin_new = hours(1); % To rebin
+dur_bin_new = minutes(30); % To rebin
+% dur_bin_new = hours(1); % To rebin
 % dur_bin_new = hours(2); % To rebin
 % dur_bin_new = hours(4); % To rebin
 % dur_bin_new = hours(6); % To rebin
-
 
 %% Go through each planned analysis
 for i_plan = 1:size(tbl_plan, 1)
