@@ -59,12 +59,13 @@ for i_image = 1:size(tbl_image, 1)
     mask_movie_img = strcmpi(tbl_result.Movie, tbl_image.Movie(i_image)) ...
         & strcmpi(tbl_result.Image, tbl_image.Image(i_image));
     num_scorer = numel(unique(tbl_result.Scorer(mask_movie_img)));
+    flag_consensus = sum(strcmpi(tbl_result.Scorer(mask_movie_img), 'Consensus')) > 0;
     scores = unique(tbl_result.NestScore(mask_movie_img));
     num_scores = numel(scores);
     if num_scorer <= 1
         fprintf('Movie %s, Image %s only has %d scorers, needs to be scored\n', tbl_image.Movie{i_image}, tbl_image.Image{i_image}, num_scorer);
     else
-        if num_scores > 1
+        if num_scores > 1 && ~flag_consensus
             fprintf('Movie %s, Image %s\n', tbl_image.Movie{i_image}, tbl_image.Image{i_image});
 
             file_png = fullfile(dir_dlc_labeled_data, tbl_image.Movie{i_image}, tbl_image.Image{i_image});
