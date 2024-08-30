@@ -15,7 +15,7 @@ name_lightdark = {}; % For all leave empty
 name_substance = {'None'};
 
 name_mouse = {}; % For all mice leave empty
-% name_mouse = {'K0040', 'K0042'};
+name_mouse = {'K0040', 'K0042'};
 
 name_sex = {}; % For all mice leave empty
 
