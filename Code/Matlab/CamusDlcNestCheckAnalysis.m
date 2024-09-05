@@ -7,71 +7,67 @@ addpath(fileparts(mfilename('fullpath')));
 dir_tbl = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Nesting Camus';
 dir_file_tbl = dir(fullfile(dir_tbl, 'CamusDlcNestChecks*.xlsx'));
 
-% for i_file = 1:numel(dir_file_tbl)
-    
-    file_tbl = dir_file_tbl(end).name;
-    % file_tbl = dir_file_tbl(i_file).name;
-    fullfile_tbl = fullfile(dir_tbl, file_tbl);
-    if exist(fullfile_tbl, 'file')
-        tbl_result = readtable(fullfile_tbl);
-    else
-        tbl_result = table();
-    end
-    dir_dlc_labeled_data = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-C-2023-08-30\labeled-data';
-    
-    
-    %% Show Interrater reliability
-    tbl_result = readtable(fullfile(dir_tbl, file_tbl));
-    [~, idx_unique] = unique(tbl_result(:, {'Movie', 'Image', 'Scorer'}));
-    [name_scorer, ~, hash_scorer] = unique(tbl_result.Scorer);
-    tbl_unique = tbl_result(idx_unique, :);
-    tbl_unique.DateTimeScored = [];
-    tbl_wide = unstack(tbl_unique, {'NestScore'}, {'Scorer'});
-    
-    i_plot = 0;
-    for i_scorer = 1:numel(name_scorer)
-        for j_scorer = i_scorer+1:numel(name_scorer)
-            i_plot = i_plot+1;
-            subplot(1, numel(name_scorer)*(numel(name_scorer)-1)/2, i_plot);
-            confusionchart(tbl_wide.(name_scorer{i_scorer}), tbl_wide.(name_scorer{j_scorer}))
-            ylabel(name_scorer{i_scorer});
-            xlabel(name_scorer{j_scorer});
-        end
-    end
-    
-    %% Calculate interrater reliability: Krippendorff's Alpha for multiple raters, ordinal data, missing data
-    % >0.8 probably ok to use: https://www.sciencedirect.com/science/article/pii/S2215016123005411
-    data = tbl_wide{:, name_scorer}';
-    alpha = krippendorff_alpha(data, 'ordinal');
-    fprintf('%s: %.3f\n', file_tbl, alpha);
-% end
+file_tbl = dir_file_tbl(end).name;
+% file_tbl = dir_file_tbl(i_file).name;
+fullfile_tbl = fullfile(dir_tbl, file_tbl);
+if exist(fullfile_tbl, 'file')
+    tbl_result = readtable(fullfile_tbl);
+else
+    tbl_result = table();
+end
+dir_dlc_labeled_data = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-C-2023-08-30\labeled-data';
 
+%% Show Interrater reliability
+tbl_result = readtable(fullfile(dir_tbl, file_tbl));
+[~, idx_unique] = unique(tbl_result(:, {'Movie', 'Image', 'Scorer'}));
+[name_scorer, ~, hash_scorer] = unique(tbl_result.Scorer);
+tbl_unique = tbl_result(idx_unique, :);
+tbl_unique.DateTimeScored = [];
+tbl_wide = unstack(tbl_unique, {'NestScore'}, {'Scorer'});
 
-%% tbl_wide discrepancies
-num_scorers = sum(~isnan(tbl_wide{:, name_scorer}), 2);
-mask_multi_score = find(num_scorers > 1);
-% flag discrepancies
-mask_discrepancy = false(size(tbl_wide, 1), 1);
+i_plot = 0;
 for i_scorer = 1:numel(name_scorer)
     for j_scorer = i_scorer+1:numel(name_scorer)
-        mask_discrepancy = mask_discrepancy | ...
-            (~isnan(tbl_wide.(name_scorer{i_scorer})) & ~isnan(tbl_wide.(name_scorer{j_scorer})) & tbl_wide.(name_scorer{i_scorer}) ~= tbl_wide.(name_scorer{j_scorer}));
+        i_plot = i_plot+1;
+        subplot(1, numel(name_scorer)*(numel(name_scorer)-1)/2, i_plot);
+        confusionchart(tbl_wide.(name_scorer{i_scorer}), tbl_wide.(name_scorer{j_scorer}))
+        ylabel(name_scorer{i_scorer});
+        xlabel(name_scorer{j_scorer});
     end
 end
-tbl_wide(mask_discrepancy, :);
-idx_disc = find(mask_discrepancy);
-clf;
-for i_disc = 1:numel(idx_disc)
-    subj_name = find(tbl_wide.Movie{idx_disc(i_disc)} == '_', 1);
-    subj_name = subj_name(1:end-1);
-    file_png = fullfile(dir_dlc_labeled_data, subj_name, tbl_wide.Movie{idx_disc(i_disc)}, tbl_wide.Image{idx_disc(i_disc)});
-    img = imread(file_png);
-    image(img);
-    set(gca, 'XTick', [], 'YTick', [], 'Box', 'off');
-    axis equal tight;
-    tbl_wide(idx_disc(i_disc), :)
-    pause;
-end
+
+%% Calculate interrater reliability: Krippendorff's Alpha for multiple raters, ordinal data, missing data
+% >0.8 probably ok to use: https://www.sciencedirect.com/science/article/pii/S2215016123005411
+data = tbl_wide{:, name_scorer}';
+alpha = krippendorff_alpha(data, 'ordinal');
+fprintf('%s: %.3f\n', file_tbl, alpha);
+
+
+% %% tbl_wide discrepancies
+% num_scorers = sum(~isnan(tbl_wide{:, name_scorer}), 2);
+% mask_multi_score = find(num_scorers > 1);
+% % flag discrepancies
+% mask_discrepancy = false(size(tbl_wide, 1), 1);
+% for i_scorer = 1:numel(name_scorer)
+%     for j_scorer = i_scorer+1:numel(name_scorer)
+%         mask_discrepancy = mask_discrepancy | ...
+%             (~isnan(tbl_wide.(name_scorer{i_scorer})) & ~isnan(tbl_wide.(name_scorer{j_scorer})) & tbl_wide.(name_scorer{i_scorer}) ~= tbl_wide.(name_scorer{j_scorer}));
+%     end
+% end
+% tbl_wide(mask_discrepancy, :);
+% idx_disc = find(mask_discrepancy);
+% clf;
+% for i_disc = 1:numel(idx_disc)
+%     subj_name = find(tbl_wide.Movie{idx_disc(i_disc)} == '_', 1);
+%     subj_name = subj_name(1:end-1);
+%     file_png = fullfile(dir_dlc_labeled_data, subj_name, tbl_wide.Movie{idx_disc(i_disc)}, tbl_wide.Image{idx_disc(i_disc)});
+%     img = imread(file_png);
+%     image(img);
+%     set(gca, 'XTick', [], 'YTick', [], 'Box', 'off');
+%     axis equal tight;
+%     tbl_wide(idx_disc(i_disc), :)
+%     pause;
+% end
 
 % %% specific discrepancies
 % % mask_discrepancy = tbl_wide.Eyal == 3 & tbl_wide.Riya == 2;
@@ -190,11 +186,13 @@ for i_scorer = 1:numel(name_scorer)
     tbl_temp = tbl_wide(~isnan(tbl_wide.(name_scorer{i_scorer})), :);
     [sort_val, idx_sort] = sort(tbl_temp.(name_scorer{i_scorer}));
     tbl_temp = tbl_temp(idx_sort, :);
+    mask_valid = sort_val > 0 & ~isnan(tbl_temp.(name_scorer{i_scorer}));
+    tbl_temp = tbl_temp(mask_valid, :);
     temp_data = tbl_temp{:, col_nest};
     nest_mean_likelihood = mean(tbl_temp{:, col_nest(2:end)}, 2, 'omitnan');
     temp_data = [temp_data, nest_mean_likelihood];
     plotset.x_lim = [0.5 size(temp_data, 2) + 0.5];
-    plotset.groups = sort_val;
+    plotset.groups = sort_val(mask_valid);
     plotset.sort_vals = 1-tbl_temp.NestletSquareCenter_likelihood;
     % plotset.sort_vals = nest_mean_likelihood;
 
