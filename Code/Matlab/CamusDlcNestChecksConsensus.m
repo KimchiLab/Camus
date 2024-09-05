@@ -55,6 +55,7 @@ fprintf('\n');
 
 %% Identify discrepancies
 tbl_image = unique(tbl_result(:, {'Movie', 'Image'}));
+t_image = TimeCounter(size(tbl_image, 1));
 for i_image = 1:size(tbl_image, 1)
     mask_movie_img = strcmpi(tbl_result.Movie, tbl_image.Movie(i_image)) ...
         & strcmpi(tbl_result.Image, tbl_image.Image(i_image));
@@ -65,33 +66,42 @@ for i_image = 1:size(tbl_image, 1)
     if num_scorer <= 1
         fprintf('Movie %s, Image %s only has %d scorers, needs to be scored\n', tbl_image.Movie{i_image}, tbl_image.Image{i_image}, num_scorer);
     else
-        if num_scores > 1 && ~flag_consensus
-            fprintf('Movie %s, Image %s\n', tbl_image.Movie{i_image}, tbl_image.Image{i_image});
-
-            file_png = fullfile(dir_dlc_labeled_data, tbl_image.Movie{i_image}, tbl_image.Image{i_image});
-
-            img = imread(file_png);
-            image(img);
-            set(gca, 'XTick', [], 'YTick', [], 'Box', 'off');
-            axis equal tight;
-            fprintf('%s\n', text_nest{:});
-            fprintf('* Score discrepancy: ');
-            fprintf('%d ', scores);
-            fprintf('*\n');
-            fprintf('Please enter consensus score: \n')
-            score_input = NaN;
-            while isempty(score_input) || isnan(score_input) || (score_input < 1 && score_input > 5)
-                score_input = input('Nest Score (1-5, Deacon; 0 if unscorable for any reason, Ctrl-C to stop)? ');
+        if ~flag_consensus
+            if num_scores > 1
+                fprintf('Movie %s, Image %s\n', tbl_image.Movie{i_image}, tbl_image.Image{i_image});
+    
+                file_png = fullfile(dir_dlc_labeled_data, tbl_image.Movie{i_image}, tbl_image.Image{i_image});
+    
+                img = imread(file_png);
+                image(img);
+                set(gca, 'XTick', [], 'YTick', [], 'Box', 'off');
+                axis equal tight;
+                fprintf('%s\n', text_nest{:});
+                fprintf('* Score discrepancy: ');
+                fprintf('%d ', scores);
+                fprintf('*\n');
+                fprintf('Please enter consensus score: \n')
+                score_input = NaN;
+                while isempty(score_input) || isnan(score_input) || (score_input < 1 && score_input > 5)
+                    score_input = input('Nest Score (1-5, Deacon; 0 if unscorable for any reason, Ctrl-C to stop)? ');
+                end
+                fprintf('\n');
+                i_row = size(tbl_result, 1) + 1;
+                tbl_result.Movie{i_row} = tbl_image.Movie{i_image};
+                tbl_result.Image{i_row} = tbl_image.Image{i_image};
+                tbl_result.NestScore(i_row) = score_input;
+                tbl_result.Scorer{i_row} = name_scorer;
+                tbl_result.DateTimeScored(i_row) = datetime();
+            else
+                i_row = size(tbl_result, 1) + 1;
+                tbl_result.Movie{i_row} = tbl_image.Movie{i_image};
+                tbl_result.Image{i_row} = tbl_image.Image{i_image};
+                tbl_result.NestScore(i_row) = scores;
+                tbl_result.Scorer{i_row} = name_scorer;
+                tbl_result.DateTimeScored(i_row) = datetime();
             end
-            i_row = size(tbl_result, 1) + 1;
-            tbl_result.Movie{i_row} = tbl_image.Movie{i_image};
-            tbl_result.Image{i_row} = tbl_image.Image{i_image};
-            tbl_result.NestScore(i_row) = score_input;
-            tbl_result.Scorer{i_row} = name_scorer;
-            tbl_result.DateTimeScored(i_row) = datetime();
-
-            fprintf('\n');
+            writetable(tbl_result, fullfile(dir_tbl, file_tbl));
         end
     end
-    writetable(tbl_result, fullfile(dir_tbl, file_tbl));
+    t_image = t_image.UpdateStep();
 end
