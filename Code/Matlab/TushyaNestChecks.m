@@ -18,7 +18,6 @@ col_nesting = startsWith(tbl_camus.Properties.VariableNames, 'NestDay');
 
 % Check if there are any nesting columns to process
 if any(col_nesting)
-end
 
     % Extract data for plotting
     data = tbl_camus{:, col_nesting};
@@ -32,18 +31,53 @@ end
     plotset.plot_individual = false;
     plotset.frac_raster_vert = 0;
     plotset.colors = {ColorPicker('tab10red'); ColorPicker('tab10orange'); ColorPicker('tab10blue'); ColorPicker('tab10cyan')};
-    plotset.plot_var = true;
+    plotset.plot_var = false; % Disable line error plotting
     plotset.flag_legend_n = true;
 
     % Clear figure and plot data
+    plotset.flag_legend = false; % Disable the default legend creation
     clf;
     [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
     axis(grid_peth, 'tight');
-    xlabel('Days');
-    ylabel('Nest Score');
-    set(gca, 'XTick', 0:(size(data, 2) - 1));
-    set(gca, 'FontSize', 12);
+    xlabel('Days', 'FontSize', 32); % Set font size for X-axis label
+    ylabel('Nest Score (1-5 scale)', 'FontSize', 32); % Set font size for Y-axis label
+    set(gca, 'XTick', 0:numel(x_coords));
+    set(gca, 'YTick', 1:5);
+    set(gca, 'FontSize', 16);
     drawnow;
+
+    % Get unique combinations of Sex and Group
+    [unique_combinations, ~, idx] = unique(tbl_camus(:, {'Sex', 'Group'}), 'rows');
+
+    hold on;
+
+    % Plot error bars only at data points for each combination
+    for i = 1:height(unique_combinations)
+        % Find data corresponding to each Sex-Group combination
+        combination_idx = (idx == i);
+        group_data = data(combination_idx, :);
+
+        % Calculate means and standard errors for the combination
+        mean_values = mean(group_data, 1, 'omitnan');
+        sem_values = std(group_data, 0, 1, 'omitnan') ./ sqrt(sum(~isnan(group_data), 1));
+
+        % Plot the error bars only at data points
+        errorbar(x_coords, mean_values, sem_values, 'o-', 'Color', plotset.colors{i}, 'MarkerFaceColor', plotset.colors{i});
+    end
+
+    % Create custom legend
+    legend_labels = strcat(string(unique_combinations.Sex), '-', string(unique_combinations.Group));
+    legend_font_size = 14; % Set desired font size
+
+    % Create colored text objects for legend
+    for i = 1:height(unique_combinations)
+    % Display colored text for each legend item
+    text('String', legend_labels{i}, 'Color', plotset.colors{i}, 'FontSize', legend_font_size, ...
+        'Units', 'normalized', 'Position', [0.05, 0.95 - 0.05 * i]); % Adjust position as needed
+end
+
+end
+
 
     %% Stack weights to go from wide to tall table
     tbl_tall = stack(tbl_camus, tbl_camus.Properties.VariableNames(col_nesting), "NewDataVariableName", "Nesting");
