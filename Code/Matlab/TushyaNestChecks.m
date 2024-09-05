@@ -47,7 +47,10 @@ if any(col_nesting)
     drawnow;
 
     % Get unique combinations of Sex and Group
-    [unique_combinations, ~, idx] = unique(tbl_camus(:, {'Sex', 'Group'}), 'rows');
+    [unique_combinations, ~, hash_combo] = unique(tbl_camus(:, {'Sex', 'Group'}), 'rows');
+    for i_combo = 1:size(unique_combinations, 1)
+        unique_combinations.n(i_combo) = sum(hash_combo==i_combo);
+    end
 
     hold on;
 
@@ -67,7 +70,7 @@ if any(col_nesting)
     end
 
     % Create custom legend
-    legend_labels = strcat(string(unique_combinations.Sex), '-', string(unique_combinations.Group));
+    legend_labels = strcat(string(unique_combinations.Sex), '-', string(unique_combinations.Group), ' (n=', string(unique_combinations.n), ')');
     legend_font_size = 14; % Set desired font size
 
     % Create colored text objects for legend
