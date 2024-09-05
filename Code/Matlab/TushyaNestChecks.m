@@ -13,7 +13,7 @@ tbl_camus = readtable(fullfile(dir_colony, file_colony), opts);
 %  tbl_camus(strcmpi(tbl_camus.ID, 'K0012'), :) = [];
 % tbl_camus(strcmpi(tbl_camus.ID, 'K0126'), :) = [];
 
-%% Plot weights or Nesting 
+%% Plot weights or Nesting
 col_nesting = startsWith(tbl_camus.Properties.VariableNames, 'NestDay');
 
 % Check if there are any nesting columns to process
@@ -37,13 +37,13 @@ if any(col_nesting)
     % Clear figure and plot data
     plotset.flag_legend = false; % Disable the default legend creation
     clf;
-    [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
-    axis(grid_peth, 'tight');
-    xlabel('Days', 'FontSize', 32); % Set font size for X-axis label
-    ylabel('Nest Score (1-5 scale)', 'FontSize', 32); % Set font size for Y-axis label
+%     [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
+%     axis(grid_peth, 'tight');
+    set(gca, 'FontSize', 24);
+    xlabel('Days', 'FontSize', 30); % Set font size for X-axis label
+    ylabel('Nest Score (1-5 scale)', 'FontSize', 30); % Set font size for Y-axis label
     set(gca, 'XTick', 0:numel(x_coords));
     set(gca, 'YTick', 1:5);
-    set(gca, 'FontSize', 16);
     drawnow;
 
     % Get unique combinations of Sex and Group
@@ -62,7 +62,8 @@ if any(col_nesting)
         sem_values = std(group_data, 0, 1, 'omitnan') ./ sqrt(sum(~isnan(group_data), 1));
 
         % Plot the error bars only at data points
-        errorbar(x_coords, mean_values, sem_values, 'o-', 'Color', plotset.colors{i}, 'MarkerFaceColor', plotset.colors{i});
+        h = errorbar(x_coords+(i-2.5)/40, mean_values, sem_values, 'o-', 'Color', plotset.colors{i}, 'MarkerFaceColor', plotset.colors{i});
+        h.LineWidth = 2;
     end
 
     % Create custom legend
@@ -71,53 +72,54 @@ if any(col_nesting)
 
     % Create colored text objects for legend
     for i = 1:height(unique_combinations)
-    % Display colored text for each legend item
-    text('String', legend_labels{i}, 'Color', plotset.colors{i}, 'FontSize', legend_font_size, ...
-        'Units', 'normalized', 'Position', [0.05, 0.95 - 0.05 * i]); % Adjust position as needed
-end
-
-end
-
-
-    %% Stack weights to go from wide to tall table
-    tbl_tall = stack(tbl_camus, tbl_camus.Properties.VariableNames(col_nesting), "NewDataVariableName", "Nesting");
-    tokens = regexpi(string(tbl_tall.Nesting_Indicator), 'NestDay(\d+)', 'tokens');
-    tokens = vertcat(tokens{:});
-    tokens = vertcat(tokens{:});
-    
-    % Convert extracted tokens to numeric day values and check for correctness
-    extracted_days = str2double(tokens);
-    tbl_tall.Day = extracted_days;
-
-    % Debugging info
-    disp('Debugging info: First few rows of tbl_tall:');
-    disp(head(tbl_tall));
-    disp('Extracted days:');
-    disp(extracted_days);
-
-    % Ensure proper data types for key columns
-    tbl_tall.Nesting = double(tbl_tall.Nesting);
-    tbl_tall.Sex = categorical(tbl_tall.Sex);
-    tbl_tall.Group = categorical(tbl_tall.Group);
-    tbl_tall.ID = categorical(tbl_tall.ID);
-
-    % Diagnostic: Display the first few rows of tbl_tall after Day assignment
-    disp('First few rows of tbl_tall after Day assignment:');
-    disp(head(tbl_tall));
-
-    % Check for NaN values in key columns
-    key_columns = {'Nesting', 'Sex', 'Group', 'Day', 'ID'};
-    for col = key_columns
-        fprintf('Number of NaNs in %s: %d\n', col{1}, sum(ismissing(tbl_tall.(col{1}))));
+        % Display colored text for each legend item
+        text('String', legend_labels{i}, 'Color', plotset.colors{i}, 'FontSize', legend_font_size, ...
+            'Units', 'normalized', 'Position', [0.05, 0.95 - 0.05 * i]); % Adjust position as needed
     end
 
-    % Remove rows with any missing values
-    tbl_tall = rmmissing(tbl_tall);
+    axis([-0.1 3.1 1 5]);
+end
 
-    %% Linear mixed effects model
-    if height(tbl_tall) > 0
-        lme = fitlme(tbl_tall, 'Nesting ~ Sex + Group + Day + Sex:Group:Day + (1|ID)');
-    else
-        error('No usable observations remain after removing rows with missing values.');
-    end
+
+%% Stack weights to go from wide to tall table
+tbl_tall = stack(tbl_camus, tbl_camus.Properties.VariableNames(col_nesting), "NewDataVariableName", "Nesting");
+tokens = regexpi(string(tbl_tall.Nesting_Indicator), 'NestDay(\d+)', 'tokens');
+tokens = vertcat(tokens{:});
+tokens = vertcat(tokens{:});
+
+% Convert extracted tokens to numeric day values and check for correctness
+extracted_days = str2double(tokens);
+tbl_tall.Day = extracted_days;
+
+% Debugging info
+disp('Debugging info: First few rows of tbl_tall:');
+disp(head(tbl_tall));
+disp('Extracted days:');
+disp(extracted_days);
+
+% Ensure proper data types for key columns
+tbl_tall.Nesting = double(tbl_tall.Nesting);
+tbl_tall.Sex = categorical(tbl_tall.Sex);
+tbl_tall.Group = categorical(tbl_tall.Group);
+tbl_tall.ID = categorical(tbl_tall.ID);
+
+% Diagnostic: Display the first few rows of tbl_tall after Day assignment
+disp('First few rows of tbl_tall after Day assignment:');
+disp(head(tbl_tall));
+
+% Check for NaN values in key columns
+key_columns = {'Nesting', 'Sex', 'Group', 'Day', 'ID'};
+for col = key_columns
+    fprintf('Number of NaNs in %s: %d\n', col{1}, sum(ismissing(tbl_tall.(col{1}))));
+end
+
+% Remove rows with any missing values
+tbl_tall = rmmissing(tbl_tall);
+
+%% Linear mixed effects model
+if height(tbl_tall) > 0
+    lme = fitlme(tbl_tall, 'Nesting ~ Sex + Group + Day + Sex:Group:Day + (1|ID)');
+else
+    error('No usable observations remain after removing rows with missing values.');
+end
 
