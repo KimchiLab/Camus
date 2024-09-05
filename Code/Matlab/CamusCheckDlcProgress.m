@@ -1,6 +1,9 @@
-camus_dir = CamusDir();
+%% Add script directory/folder
+addpath(fileparts(matlab.desktop.editor.getActiveFilename));
+addpath(fileparts(mfilename('fullpath')));
 
 %% Check dir
+camus_dir = CamusDir();
 dir_sub = dir(camus_dir.data_parent);
 dir_sub = dir_sub([dir_sub.isdir]);
 % dir_sub = dir_sub(~contains({dir_sub.name}, '.'));
@@ -24,9 +27,16 @@ for i_sub = 1:numel(dir_sub)
     t_file = TimeCounter(numel(file_avi), 1, 'File');
     dir_sub_name = dir_sub(i_sub).name;
     parfor i_file = 1:numel(file_avi)
+    % for i_file = 1:numel(file_avi)
         % Check for csv file for each avi file
         [~, file_mat] = fileparts(file_avi(i_file).name);
-        file_dlc = dir(fullfile(camus_dir.data_parent, dir_sub_name, [file_mat 'DLC_*.csv']));
+
+        % For any DLC model:
+        % file_dlc = dir(fullfile(camus_dir.data_parent, dir_sub_name, [file_mat 'DLC_*.csv']));
+
+        % For specific DLC model:
+        file_dlc = dir(fullfile(camus_dir.data_parent, dir_sub_name, [file_mat 'DLC_resnet50_CamusDec22shuffle7_950000.csv']));
+
         mask_dlc(i_file) = numel(file_dlc) > 0;
 
         % %% Check frames in each avi file: VERY SLOW!!!
