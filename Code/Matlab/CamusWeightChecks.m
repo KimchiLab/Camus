@@ -18,52 +18,84 @@ tbl_camus = readtable(fullfile(dir_colony, file_colony), 'Sheet', 'Camus Weight 
 
 tbl_camus = tbl_camus(strcmpi(tbl_camus.DataCompleted, 'Yes'), :);
 
-%% Plot weights or Nesting 
-%col_weight = startsWith(tbl_camus.Properties.VariableNames, 'Weight_g_');
-col_nesting = startsWith(tbl_camus.Properties.VariableNames, 'NestDay');
-%plot(tbl_camus{:, col_weight}'); X
-%data = tbl_camus{:, col_weight};
-data = tbl_camus{:, col_nesting};
-x_coords = 0:3;
-plotset = struct;
-plotset.groups = tbl_camus.Sex;
-plotset.groups = tbl_camus(:, {'Sex', 'Group'});
-% plotset.groups = tbl_camus.Run;
-plotset.flag_legend = true;
-plotset.plot_raster = false;
-plotset.plot_individual = false;
-plotset.frac_raster_vert = 0;
-% plotset.colors = {'red'; 'purple'; 'darkgreen'; 'darkblue'};
-plotset.colors = {ColorPicker('tab10red'); ColorPicker('tab10orange'); ColorPicker('tab10blue'); ColorPicker('tab10cyan')};
-plotset.plot_var = true;
-plotset.flag_legend_n = true;
+%% Identify Weight Columns
+col_weight = startsWith(tbl_camus.Properties.VariableNames, 'Weight_g_');
 
-clf;
-% PlotRastersImagePethStruct(temp_data);
-[grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
-axis(grid_peth, 'tight');
-xlabel('Days');
-ylabel('Weight (g)');
-set(gca, 'XTick', 0:numel(col_weight));
-set(gca, 'FontSize', 12);
+% Check if there are any weight columns to process
+if any(col_weight)
 
-% Add axis labels
-xlabel('Time (days)');
-ylabel('Nest Score(Scale 1-5)');
-% Force MATLAB to update the figure and display the axis labels
-drawnow;
+    % Extract data for plotting
+    data = tbl_camus{:, col_weight};
+    x_coords = 0:(size(data, 2) - 1);
+
+    % Set up plotting parameters
+    plotset = struct;
+    plotset.groups = tbl_camus(:, {'Sex', 'Group'});
+    plotset.flag_legend = true;
+    plotset.plot_raster = false;
+    plotset.plot_individual = false;
+    plotset.frac_raster_vert = 0;
+    plotset.colors = {ColorPicker('tab10red'); ColorPicker('tab10orange'); ColorPicker('tab10blue'); ColorPicker('tab10cyan')};
+    plotset.plot_var = false; % Disable line error plotting
+    plotset.flag_legend_n = true;
+
+    % Clear figure and plot data
+    plotset.flag_legend = false; % Disable the default legend creation
+    clf;
+    set(gca, 'FontSize', 24);
+    xlabel('Days', 'FontSize', 30); % Set font size for X-axis label
+    ylabel('Weight (g)', 'FontSize', 30); % Set font size for Y-axis label
+    set(gca, 'XTick', 0:numel(x_coords));
+    drawnow;
+
+    % Get unique combinations of Sex and Group
+    [unique_combinations, ~, hash_combo] = unique(tbl_camus(:, {'Sex', 'Group'}), 'rows');
+    for i_combo = 1:size(unique_combinations, 1)
+        unique_combinations.n(i_combo) = sum(hash_combo==i_combo);
+    end
+
+    hold on;
+
+    % Plot error bars only at data points for each combination
+    for i = 1:height(unique_combinations)
+        % Find data corresponding to each Sex-Group combination
+        combination_idx = (hash_combo == i);
+        group_data = data(combination_idx, :);
+
+        % Calculate means and standard errors for the combination
+        mean_values = mean(group_data, 1, 'omitnan');
+        sem_values = std(group_data, 0, 1, 'omitnan') ./ sqrt(sum(~isnan(group_data), 1));
+
+        % Plot the error bars only at data points
+        h = errorbar(x_coords+(i-2.5)/40, mean_values, sem_values, 'o-', 'Color', plotset.colors{i}, 'MarkerFaceColor', plotset.colors{i});
+        h.LineWidth = 2;
+    end
+
+    % Create custom legend
+    legend_labels = strcat(string(unique_combinations.Sex), '-', string(unique_combinations.Group), ' (n=', string(unique_combinations.n), ')');
+    legend_font_size = 14; % Set desired font size
+
+    % Create colored text objects for legend
+    for i = 1:height(unique_combinations)
+        % Display colored text for each legend item
+        text('String', legend_labels{i}, 'Color', plotset.colors{i}, 'FontSize', legend_font_size, ...
+            'Units', 'normalized', 'Position', [0.05, 0.95 - 0.05 * i]); % Adjust position as needed
+    end
+
+    axis([-0.1 3.1 min(data(:)) max(data(:)) + 5]); % Adjust y-axis limits based on the data range
+end
 
 
-%% Stack weights to go from wide to tall table
- tbl_tall = stack(tbl_camus, tbl_camus.Properties.VariableNames(col_nesting), "NewDataVariableName", "Nesting");
- tokens = regexpi(string(tbl_tall.Nesting_Indicator), 'NestDay_(\d*)', 'tokens');
- tokens = vertcat(tokens{:});
- % tokens = vertcat(tokens{:});
- tbl_tall.Day = str2double(tokens);
- % tbl_tall.Run = categorical(tbl_tall.Run);
-
-
-%% Linear mixed effects model
-%lme = fitlme(tbl_tall, 'Weight ~ Sex + Group + Day + Sex:Group:Day + (1|ID)')
-
-lme = fitlme(tbl_tall, 'Nesting ~ Sex + Group + Day + Sex:Group:Day + (1|ID)')
+% % Stack weights to go from wide to tall table
+%  tbl_tall = stack(tbl_camus, tbl_camus.Properties.VariableNames(col_weight), "NewDataVariableName", "Nesting");
+%  tokens = regexpi(string(tbl_tall.Nesting_Indicator), 'NestDay_(\d*)', 'tokens');
+%  tokens = vertcat(tokens{:});
+%  tokens = vertcat(tokens{:});
+%  tbl_tall.Day = str2double(tokens);
+%  tbl_tall.Run = categorical(tbl_tall.Run);
+% 
+% 
+% % Linear mixed effects model
+% lme = fitlme(tbl_tall, 'Weight ~ Sex + Group + Day + Sex:Group:Day + (1|ID)')
+% 
+% lme = fitlme(tbl_tall, 'Nesting ~ Sex + Group + Day + Sex:Group:Day + (1|ID)')
