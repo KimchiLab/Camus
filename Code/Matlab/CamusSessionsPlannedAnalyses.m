@@ -75,23 +75,23 @@ end
 % col_bin_data(strcmpi(col_bin_data, 'bin_dts_frame')) = [];
 % col_bin_data = {'bin_NestCircleArea'};
 col_bin_data = {
-    'bin_Velocity'           
+    % 'bin_Velocity'           
     'bin_Feeding'            
-    'bin_Drinking'           
-    'bin_NestletPresent'   
+    % 'bin_Drinking'           
+    % 'bin_NestletPresent'   
     'bin_NestletPresentMasked'
-    'bin_NestletLikelihood'
-    'bin_TouchNestlet'       
-    'bin_NestletVelocityMasked'
-    'bin_NestPresent'        
-    'bin_NestPresentNumPoint'
+    % 'bin_NestletLikelihood'
+    % 'bin_TouchNestlet'       
+    % 'bin_NestletVelocityMasked'
+    % 'bin_NestPresent'        
+    % 'bin_NestPresentNumPoint'
     'bin_NestLikelihood'     
-    'bin_TouchNest'          
-    'bin_NestVelocity'       
-    'bin_NestCircleDiam'     
-    'bin_NestCircleArea'     
-    'bin_NestEllipseMaxDiam' 
-    'bin_NestEllipseArea'    
+    % 'bin_TouchNest'          
+    % 'bin_NestVelocity'       
+    % 'bin_NestCircleDiam'     
+    % 'bin_NestCircleArea'     
+    % 'bin_NestEllipseMaxDiam' 
+    % 'bin_NestEllipseArea'    
 };
 
 %% Define bin duration of interest
