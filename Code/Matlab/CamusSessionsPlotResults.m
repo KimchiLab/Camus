@@ -87,12 +87,13 @@ plotset.legend_loc = 'NorthEast';
 plotset.x_lim = [hours(0) hours(hour_limit(2))];
 % plotset.plot_var = false;
 plotset.plot_var = true;
-plotset.font_size = 8;
+plotset.font_size = 14;
+% plotset.font_size = 8;
 plotset.text_raster_fontsize = 8;
 % plotset.line_width = 0.5;
 plotset.line_width = 1;
 % plotset.boundaries = [0.7 0.9 0.75 0.9];
-plotset.boundaries = [0.13 0.97, 0.06 0.95];
+plotset.boundaries = [0.13 0.97, 0.08 0.95];
 plotset.margins = [0.02 0.02 0.02];
 plotset.frac_raster_vert = 0.4;
 plotset.c_lim_percentile = 5; % Percentile for color limits
@@ -100,9 +101,9 @@ plotset.c_lim_percentile = 5; % Percentile for color limits
 % plotset.smooth_win = 30;
 
 % If you want to display mouse IDs next to each row:
-plotset.flag_text_raster_labels = true;
+% plotset.flag_text_raster_labels = true;
+plotset.flag_text_raster_labels = false;
 plotset.text_raster_labels = tbl_sub.MouseID;
-plotset.text_raster_fontsize = 8;
 
 
 %% Prep/reformat data

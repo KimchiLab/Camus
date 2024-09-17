@@ -75,17 +75,17 @@ end
 % col_bin_data(strcmpi(col_bin_data, 'bin_dts_frame')) = [];
 % col_bin_data = {'bin_NestCircleArea'};
 col_bin_data = {
-    % 'bin_Velocity'           
-    'bin_Feeding'            
+    'bin_Velocity'           
+    % 'bin_Feeding'            
     % 'bin_Drinking'           
     % 'bin_NestletPresent'   
-    'bin_NestletPresentMasked'
+    % 'bin_NestletPresentMasked'
     % 'bin_NestletLikelihood'
     % 'bin_TouchNestlet'       
     % 'bin_NestletVelocityMasked'
     % 'bin_NestPresent'        
     % 'bin_NestPresentNumPoint'
-    'bin_NestLikelihood'     
+    % 'bin_NestLikelihood'     
     % 'bin_TouchNest'          
     % 'bin_NestVelocity'       
     % 'bin_NestCircleDiam'     
@@ -104,6 +104,15 @@ dur_bin_new = minutes(30); % To rebin
 % dur_bin_new = hours(2); % To rebin
 % dur_bin_new = hours(4); % To rebin
 % dur_bin_new = hours(6); % To rebin
+
+%% Abbreviate fields if needed
+% Temporarily abbreviate/shorten text field
+tbl_db.SubstanceAbbrev = tbl_db.Substance;
+str_shorten = {'LPS', 'Scop'};
+for i_short = 1:numel(str_shorten)
+    mask_string = startsWith(tbl_db.Substance, str_shorten{i_short});
+    tbl_db.SubstanceAbbrev(mask_string) = repmat(str_shorten(i_short), sum(mask_string), 1);
+end
 
 %% Go through each planned analysis
 for i_plan = 1:size(tbl_plan, 1)
