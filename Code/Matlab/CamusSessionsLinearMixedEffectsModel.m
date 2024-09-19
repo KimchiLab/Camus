@@ -12,8 +12,8 @@ if exist(fullfile_log, 'file')
 end
 
 % Choose which file to load
-% filename_load = tbl_log.Filename{end}; % Loads last merged file
-filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file
+ filename_load = tbl_log.Filename{end}; % Loads last merged file
+% filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -47,7 +47,7 @@ for i_cat = 1:numel(cat_count)
 end
 
 % Convert doses to text
-tbl_sub.DoseText = mat2cell(StringFromVariousDataTypes(tbl_sub.Dose_mg_kg_), ones(size(tbl_sub, 1), 1), 3);
+% tbl_sub.DoseText = mat2cell(StringFromVariousDataTypes(tbl_sub.Dose_mg_kg_), ones(size(tbl_sub, 1), 1), 3);
 
 % Make working copy of current version of original table
 tbl_db = tbl_sub;
@@ -63,7 +63,9 @@ end
 % col_bin_data = {'bin_Velocity'};
 % col_bin_data = {'bin_Feeding'};
 % col_bin_data = {'bin_Drinking'};
-col_bin_data = {'bin_NestPresent'};
+% col_bin_data = {'bin_NestPresent'};
+% col_bin_data = {'bin_NestletPresentMasked'};
+ col_bin_data = {'bin_NestLikelihood'}
 
 % col_bin_data = {'bin_Velocity', 'bin_TouchNestlet', 'bin_TouchNest'};
 % col_bin_data = {'bin_TouchNestlet', 'bin_TouchNest', 'bin_NestletPresent', 'bin_NestPresent'};
@@ -74,8 +76,8 @@ col_bin_data = {'bin_NestPresent'};
 % dur_bin_new = dur_bin;
 % dur_bin_new = minutes(1); % To rebin
 % dur_bin_new = minutes(10); % To rebin
-% dur_bin_new = minutes(30); % To rebin
-dur_bin_new = hours(1); % To rebin
+ dur_bin_new = minutes(30); % To rebin
+% dur_bin_new = hours(1); % To rebin
 % dur_bin_new = hours(2); % To rebin
 % dur_bin_new = hours(4); % To rebin
 % dur_bin_new = hours(6); % To rebin
@@ -158,8 +160,8 @@ for i_mouse = 1:size(data, 1)
         tbl_lme.Sex{i_row} = tbl_restrict.Sex{i_mouse};
         tbl_lme.MouseID{i_row} = tbl_restrict.MouseID{i_mouse};
         tbl_lme.MouseID{i_row} = tbl_restrict.MouseID{i_mouse};
-        % tbl_lme.Genotype{i_row} = tbl_restrict.Genotype{i_mouse};
-        % tbl_lme.Substance{i_row} = tbl_restrict.Substance{i_mouse};
+        tbl_lme.Genotype{i_row} = tbl_restrict.Genotype{i_mouse};
+        tbl_lme.Substance{i_row} = tbl_restrict.Substance{i_mouse};
         tbl_lme.Duration(i_row) = x_coords(i_bin);
         tbl_lme.Day(i_row) = ceil(days(x_coords(i_bin)));
     end
@@ -170,6 +172,17 @@ tbl_lme.LightDark(tbl_lme.DurMod < hours(11)) = {'Dark'};
 tbl_lme.LightDark(tbl_lme.DurMod >= hours(23)) = {'Dark'};
 warning('on', 'MATLAB:table:RowsAddedExistingVars');
 
-% mdl = fitlme(tbl_lme, 'Value ~ Sex + LightDark + Day + Sex:LightDark:Day + (1|MouseID)')
-mdl = fitlme(tbl_lme, 'Value ~ Sex + LightDark + Day + (1|MouseID)')
+% Create a categorical variable for Day 1 
+tbl_lme.IsDay1 = categorical(tbl_lme.Day == 1, [true, false], {'Day1', 'OtherDays'});
 
+% mdl = fitlme(tbl_lme, 'Value ~ Sex + LightDark + Day + Sex:LightDark:Day + (1|MouseID)')
+% mdl = fitlme(tbl_lme, 'Value ~ Sex + LightDark + Day + (1|MouseID)')
+% mdl_sex_interaction = fitlme(tbl_lme, 'Value ~ Sex * (LightDark + Day) + (1|MouseID)');
+% mdl_interactions = fitlme(tbl_lme, ...
+  %  'Value ~ Genotype * Substance * Day + (1|MouseID)');
+% Fit the model with a specific interaction term for Day 1
+mdl_interactions = fitlme(tbl_lme, ...
+    'Value ~ Genotype * Substance * IsDay1 + (1|MouseID)');
+
+%% Export to R
+writetable(tbl_lme, fullfile(camus_dir.analysis, 'TableLmeForR-Description'));
