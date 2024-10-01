@@ -108,7 +108,7 @@ for (file_path in file_list) {
       cat("ANOVA Result:\n")
       print(anova_result)
       cat("\n\nLME Model Summary (with p-values):\n")
-      print(summary(lme_model))
+      printCoefmat(coef(summary(lme_model)), digits = 4, signif.stars = TRUE)
     })
     
     writeLines(model_summary, output_file_path)
@@ -129,4 +129,3 @@ for (file_path in file_list) {
 close(log_file)
 
 # End of script
-
