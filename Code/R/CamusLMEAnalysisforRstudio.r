@@ -17,6 +17,9 @@ file_list <- list.files(path = data_directory, pattern = "^TableLmeForR.*\\.txt$
 log_file_path <- file.path(output_directory, "analysis_log.txt")
 log_file <- file(log_file_path, open = "wt")
 
+# Set contrasts if needed
+options(contrasts = c("contr.sum", "contr.poly")) # Changes summary results, rather than ANOVA. needed for type III tests. https://rcompanion.org/rcompanion/d_04.html . # key to getting lmerTest::anova() and summary() to agree is to ensure that the global contrasts in R are changed by inputing. https://stats.stackexchange.com/questions/249884/conflicting-results-of-summary-and-anova-for-a-mixed-model-with-interactions
+
 # Step 4: Loop over each file to perform the analysis
 for (file_path in file_list) {
   
@@ -24,7 +27,7 @@ for (file_path in file_list) {
   base_file_name <- basename(file_path)
   
   # Step 5: Write status to log
-  writeLines(paste("Starting analysis for file:", base_file_name), log_file)
+  write(paste("Starting analysis for file:", base_file_name), log_file)
   
   # Step 6: Try-catch block for error handling
   tryCatch({
@@ -35,7 +38,7 @@ for (file_path in file_list) {
     data$MouseID <- as.factor(data$MouseID)
     data$Genotype <- as.factor(data$Genotype)
     data$Substance <- as.factor(data$Substance)
-    data$Day <- as.factor(data$Day)  # Convert 'Day' to a factor if it represents categorical time points
+    # data$Day <- as.factor(data$Day)  # Convert 'Day' to a factor if it represents categorical time points
     
     # Check if 'Sex' column exists in the data and convert to factor if present
     if ("Sex" %in% colnames(data)) {
@@ -48,7 +51,8 @@ for (file_path in file_list) {
     sex_levels <- if ("Sex" %in% colnames(data)) length(unique(data$Sex)) else 0
     
     # Step 8: Construct the model formula based on the available levels
-    model_formula <- "Value ~ "
+    data$Value_log = log(data$Value)
+    model_formula <- "Value_log ~ "
     interactions <- c()
     
     if (genotype_levels > 1) {
@@ -83,18 +87,22 @@ for (file_path in file_list) {
     }
     
     # Step 11: Create a dynamic output file path
-    output_file_path <- file.path(output_directory, paste0("lme_model_summary_", base_file_name, ".txt"))
+    output_file_path <- file.path(output_directory, paste0("lme_model_summary_", base_file_name))
     
     # Step 12: Use capture.output to save the model summary to the specified network location
     model_summary <- capture.output(summary(lme_model))
-    writeLines(model_summary, output_file_path)
+    write(model_summary, output_file_path, append=TRUE)
     
-    # Step 13: Write success message to the log
-    writeLines(paste("Analysis completed and saved for file:", base_file_name), log_file)
+    # Use capture.output to save the model summary to the specified network location
+    anova_summary <- capture.output(anova(lme_model))
+    write(anova_summary, output_file_path, append=TRUE)
+
+    # Write success message to the log
+    write(paste("Analysis completed and saved for file:", base_file_name), log_file)
     
   }, error = function(e) {
-    # Step 14: Write error messages to the log file
-    writeLines(paste("Error in file:", base_file_name, ":", e$message), log_file)
+    # Write error messages to the log file
+    write(paste("Error in file:", base_file_name, ":", e$message), log_file)
   })
   
   # Print a message to indicate completion of analysis for the current file
