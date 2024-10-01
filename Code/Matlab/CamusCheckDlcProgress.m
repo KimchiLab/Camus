@@ -85,7 +85,10 @@ fprintf('%d/%d (%.3f)\n', sum(tbl_sub.NumCsvAny), sum(tbl_sub.NumAvi), sum(tbl_s
 fprintf('%d/%d (%.3f)\n', sum(tbl_sub.NumCsvSpec), sum(tbl_sub.NumAvi), sum(tbl_sub.NumCsvSpec) / sum(tbl_sub.NumAvi));
 
 tbl_sub.NumToProcessSpec = tbl_sub.NumAvi - tbl_sub.NumCsvSpec;
-% tbl_sub(:, {'SubName', 'NumAvi', 'NumCsvSpec', 'NumToProcessSpec'})
+
+mask_missing_spec = tbl_sub.NumCsvSpec < tbl_sub.NumAvi;
+tbl_sub(mask_missing_spec, {'SubName', 'NumAvi', 'NumCsvSpec', 'NumToProcessSpec'})
+
 
 %% Save table
 file_save = fullfile(camus_dir.data_parent, sprintf('TblCamusCheckDlc-%s', DateTimestamp()));
