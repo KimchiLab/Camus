@@ -12,8 +12,8 @@ options(contrasts = c("contr.sum", "contr.poly")) # Changes summary results, rat
 
 # Camus Injection Data Tall/Long Table
 rm(list=ls())
-# filename ="TableLmeForR-Saline-Genotype-Velocity.txt"
-filename ="TableLmeForR-Saline-Genotype-Nesting.txt"
+filename ="TableLmeForR-Saline-Genotype-Velocity.txt"
+# filename ="TableLmeForR-Saline-Genotype-Nesting.txt"
 alldata = read.csv(filename)
 file_prefix = substr(filename, 0, nchar(filename)-4);
 
@@ -53,6 +53,7 @@ alldata <- within(alldata, {
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
   CircPhase <- factor(CircPhase, levels = c("Dark", "Light"))
+  DayFactor <- factor(Day, levels = c("1", "2", "3"))
 })
 
 ### Explore data
@@ -104,11 +105,13 @@ boxplot(RespLog ~ Sex * CircPhase, col=c("red","blue", "pink", "cyan"), data = s
 boxplot(RespLog ~ Genotype * CircPhase, col=c("red","blue", "pink", "cyan"), data = subdata, notch=TRUE)
 boxplot(RespLog ~ Sex * Genotype * CircPhase, col=c("pink","cyan", "red","blue"), data = subdata, notch=TRUE, cex.axis=0.7)
 boxplot(RespLog ~ Substance * CircPhase, col=c("gray","blue", "red","pink", "purple"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ Genotype * CircPhase * DayFactor, col=c("blue","red", "cyan", "pink"), data = subdata, notch=TRUE, cex.axis=0.7)
 
 
 
 ### LMEM Model
-model_log <- lmer(RespLog ~ Genotype * CircPhase * Day + (1|MouseID), data = subdata)
+# model_log <- lmer(RespLog ~ Genotype * CircPhase * Day + (1|MouseID), data = subdata)
+model_log <- lmer(RespLog ~ Genotype * CircPhase * DayFactor + (1|MouseID), data = subdata)
 anova(model_log) # Type III default from lmerTest
 
 # Check model fit diagnostics: Log much more normal
@@ -133,14 +136,15 @@ qqnorm(residuals(model))
 ### Plot results
 # emm_specs = emmeans(model_log, specs = ~(Sex*Genotype*Substance), type = "response", pbkrtest.limit = 20000)
 # emm_specs = emmeans(model_log, specs = ~(Substance*DurMin), type = "response", pbkrtest.limit = 20000)
-emm_specs = emmeans(model_log, specs = ~(Sex*CircPhase), type = "response", pbkrtest.limit = 20000)
-emm_specs = emmeans(model_log, specs = ~(Genotype*Sex*CircPhase), type = "response", pbkrtest.limit = 20000)
+# emm_specs = emmeans(model_log, specs = ~(Sex*CircPhase), type = "response", pbkrtest.limit = 20000)
+# emm_specs = emmeans(model_log, specs = ~(Sex*CircPhase), type = "response", pbkrtest.limit = 20000)
+emm_specs = emmeans(model_log, specs = ~(Genotype*CircPhase*DayFactor), type = "response", pbkrtest.limit = 20000)
 # plot(emm_specs)
 # plot(emm_specs, comparisons = TRUE, by = "Substance")
 # plot(emm_specs, comparisons = TRUE, by = "Genotype")
 plot(emm_specs, comparisons = TRUE, by = "CircPhase")
 
-g = emmip(model_log, Sex ~ CircPhase, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 20000)
+g = emmip(model_log, Day ~ CircPhase * Genotype, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 20000)
 colors = c("red", "blue", "brown", "pink")
 # g = emmip(model_log, ~ Substance * DurMin, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 20000)
 # g = emmip(model_log, Substance ~ Genotype * Sex, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 20000)
@@ -156,18 +160,33 @@ g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = ele
 
 # Post-hoc tests:
 # emm_specs = emmeans(model_log, specs = ~(Sex*CircPhase), type = "response", pbkrtest.limit = 25000)
-emm_specs = emmeans(model_log, specs = ~(Sex*CircPhase*Genotype), type = "response", pbkrtest.limit = 25000)
+emm_specs = emmeans(model_log, specs = ~(Genotype*CircPhase*DayFactor), type = "response", pbkrtest.limit = 25000)
 plot(emm_specs)
 emm_specs
-FD = c(1, 0, 0, 0)
-MD = c(0, 1, 0, 0)
-FL = c(0, 0, 1, 0)
-ML = c(0, 0, 0, 1)
-FD_FL = c(1, 0, -1, 0)
-MD_ML = c(0, 1, 0, -1)
-post_hoc_c = contrast(emm_specs, method = list("FD-FL" = FD-FL, "MD-ML" = MD-ML,
-                                               "FD-MD" = FD-MD, "FL-ML" = FL-ML, 
-                                               "FD_FL-MD_ML" = FD_FL-MD_ML), adjust = "sidak")
+# FD = c(1, 0, 0, 0)
+# MD = c(0, 1, 0, 0)
+# FL = c(0, 0, 1, 0)
+# ML = c(0, 0, 0, 1)
+
+# FD = c(1, 0, 0, 0)
+# WD = c(0, 1, 0, 0)
+# FL = c(0, 0, 1, 0)
+# WL = c(0, 0, 0, 1)
+
+WD1 = c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FD1 = c(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WL1 = c(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FL1 = c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0)
+WD2 = c(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)
+FD2 = c(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)
+WL2 = c(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+FL2 = c(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0)
+WD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
+FD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0)
+WL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+FL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+post_hoc_c = contrast(emm_specs, method = list("FL1-WL1" = FL1-WL1, "FL2-WL2" = FL2-WL2, "FL3-WL3" = FL3-WL3
+                                              ), adjust = "sidak")
 post_hoc_c
 
 
