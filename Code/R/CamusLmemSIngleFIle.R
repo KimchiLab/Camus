@@ -12,10 +12,11 @@ options(contrasts = c("contr.sum", "contr.poly")) # Changes summary results, rat
 
 # Camus Injection Data Tall/Long Table
 rm(list=ls())
+
+
+### Velocity
 filename ="TableLmeForR-Saline-Genotype-Velocity.txt"
-# filename ="TableLmeForR-Saline-Genotype-Nesting.txt"
 alldata = read.csv(filename)
-file_prefix = substr(filename, 0, nchar(filename)-4);
 
 # Rename injections if needed
 target = "LPS: Salmonella L5886"
@@ -49,79 +50,264 @@ if (sum(substance == target)) {
 alldata <- within(alldata, {
   MouseID <- factor(MouseID)
   Sex <- factor(Sex, levels = c("F", "M"))
-  Genotype <- factor(Genotype, levels = genotype)
+  Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  CircPhase <- factor(CircPhase, levels = c("Dark", "Light"))
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
   DayFactor <- factor(Day, levels = c("1", "2", "3"))
 })
 
 ### Explore data
 alldata$Resp = alldata$Value
 alldata$RespLog = log10(alldata$Resp)
-alldata$CircPhase = alldata$LightDark 
-hist(alldata$Resp)
-hist(alldata$RespLog)
-boxplot(Resp ~ Sex, col=c("red","blue"), data = alldata, notch=TRUE)  
-boxplot(RespLog ~ Sex, col=c("red","blue"), data = alldata, notch=TRUE)
-boxplot(RespLog ~ Genotype, col=c("gray","purple"), data = alldata, notch=TRUE)
-boxplot(RespLog ~ CircPhase, col=c("blue", "cyan"), data = alldata, notch=TRUE)
-boxplot(RespLog ~ Substance, col=c("gray","blue", "red","pink", "purple"), data = alldata, notch=TRUE)
-boxplot(RespLog ~ Sex * Genotype, col=c("pink", "cyan", "red","blue"), data = alldata, notch=TRUE)
-boxplot(RespLog ~ Sex * CircPhase, col=c("red","blue", "pink", "cyan"), data = alldata, notch=TRUE)
-boxplot(RespLog ~ Genotype * CircPhase, col=c("red","blue", "pink", "cyan"), data = alldata, notch=TRUE)
-boxplot(RespLog ~ Sex * Genotype * CircPhase, col=c("pink","cyan", "red","blue"), data = alldata, notch=TRUE, cex.axis=0.7)
-boxplot(RespLog ~ Substance * CircPhase, col=c("gray","blue", "red","pink", "purple"), data = alldata, notch=TRUE, cex.axis=0.5)
 
 ### Restrict data
 subdata = alldata
-mask = rep(TRUE, length(subdata$MouseID))
-# mask = mask & subdata$LightDark == 'Dark'
-# mask = mask & subdata$LightDark == 'Light'
-# mask = mask & subdata$Substance != 'LPS:Salmonella'
-# mask = mask & subdata$Substance != 'LPS:EColi'
-# mask = mask & subdata$Substance != 'None'
-# mask = mask & (subdata$Substance == 'Saline' | subdata$Substance == 'Scopolamine')
-# mask = mask & subdata$DurMin <= 24*60 # Just first # hours * minutes
-# mask = mask & subdata$Substance == 'None'
-# mask = mask & subdata$Genotype == 'WT'
-# mask = mask & subdata$Genotype == '5xFAD'
-subdata = subdata[mask, ]
-
-# Count number of sessions
-nrow(subdata %>% distinct(MouseID, .keep_all=TRUE))
-# nrow(subdata %>% distinct(MouseID, Age_moEst_, .keep_all=TRUE))
 
 # Plot Restricted data
-hist(subdata$Resp)
-hist(subdata$RespLog)
-boxplot(Resp ~ Sex, col=c("red","blue"), data = subdata, notch=TRUE)  
-boxplot(RespLog ~ Sex, col=c("red","blue"), data = subdata, notch=TRUE)
-boxplot(RespLog ~ Genotype, col=c("gray","purple"), data = subdata, notch=TRUE)
-boxplot(RespLog ~ CircPhase, col=c("blue", "cyan"), data = subdata, notch=TRUE)
-boxplot(RespLog ~ Substance, col=c("gray","blue", "red","pink", "purple"), data = subdata, notch=TRUE)
-boxplot(RespLog ~ Sex * Genotype, col=c("pink", "cyan", "red","blue"), data = subdata, notch=TRUE)
-boxplot(RespLog ~ Sex * CircPhase, col=c("red","blue", "pink", "cyan"), data = subdata, notch=TRUE)
-boxplot(RespLog ~ Genotype * CircPhase, col=c("red","blue", "pink", "cyan"), data = subdata, notch=TRUE)
-boxplot(RespLog ~ Sex * Genotype * CircPhase, col=c("pink","cyan", "red","blue"), data = subdata, notch=TRUE, cex.axis=0.7)
-boxplot(RespLog ~ Substance * CircPhase, col=c("gray","blue", "red","pink", "purple"), data = subdata, notch=TRUE, cex.axis=0.5)
-boxplot(RespLog ~ Genotype * CircPhase * DayFactor, col=c("blue","red", "cyan", "pink"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(RespLog ~ Genotype * LightDark , col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ LightDark , col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ Genotype * LightDark, col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.5)
 
+### LMEM Model
+model_log <- lmer(RespLog ~ LightDark*Day + (1|MouseID), data = subdata)
+anova(model_log) # Type III default from lmerTest
+
+model_log <- lmer(RespLog ~ LightDark + Genotype + Genotype:LightDark + (1|MouseID), data = subdata)
+anova(model_log) # Type III default from lmerTest
+
+
+
+
+
+### Nesting
+filename ="TableLmeForR-Saline-Genotype-Nesting.txt"
+alldata = read.csv(filename)
+
+# Rename injections if needed
+target = "LPS: Salmonella L5886"
+alldata$Substance[alldata$Substance == target] = "LPS:Salmonella"
+target = "LPS: E.Coli L2630"
+alldata$Substance[alldata$Substance == target] = "LPS:Ecoli"
+
+# Reorder Genotype so WT -> Other order for plotting
+genotype = unique(alldata$Genotype)
+if (sum(genotype == "WT")) {
+  idx_wt = which(genotype == "WT")
+  genotype = c(genotype[idx_wt],genotype[1:idx_wt-1],genotype[idx_wt+1:length(genotype)])
+  genotype = genotype[!is.na(genotype)]
+}
+# Reorder substances so None -> Saline -> Other order for plotting. Sort in reverse order of final desired
+substance = unique(alldata$Substance)
+target = "Saline"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+target = "None"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+
+# Preprocess data/convert to appropriate types/units
+alldata <- within(alldata, {
+  MouseID <- factor(MouseID)
+  Sex <- factor(Sex, levels = c("F", "M"))
+  Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
+  Substance <- factor(Substance, levels = substance)
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+})
+
+### Explore data
+alldata$Resp = alldata$Value
+hist(alldata$Resp)
+
+### Restrict data
+subdata = alldata
+# Plot Restricted data
+hist(subdata$Resp)
+boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(Resp ~ Genotype * LightDark * Day, col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.7)
 
 
 ### LMEM Model
-# model_log <- lmer(RespLog ~ Genotype * CircPhase * Day + (1|MouseID), data = subdata)
-model_log <- lmer(RespLog ~ Genotype * CircPhase * DayFactor + (1|MouseID), data = subdata)
+# Not transformed
+model <- lmer(Resp ~ LightDark*Day + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
+
+model <- lmer(Resp ~ LightDark*Day + Genotype + Genotype:LightDark:Day + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
+
+
+
+
+
+
+### LPS: Velocity
+filename ="TableLmeForR-SalLPS-WT-Velocity.txt"
+alldata = read.csv(filename)
+
+# Rename injections if needed
+target = "LPS: Salmonella L5886"
+alldata$Substance[alldata$Substance == target] = "LPS:Salmonella"
+target = "LPS: E.Coli L2630"
+alldata$Substance[alldata$Substance == target] = "LPS:Ecoli"
+
+# Reorder Genotype so WT -> Other order for plotting
+genotype = unique(alldata$Genotype)
+if (sum(genotype == "WT")) {
+  idx_wt = which(genotype == "WT")
+  genotype = c(genotype[idx_wt],genotype[1:idx_wt-1],genotype[idx_wt+1:length(genotype)])
+  genotype = genotype[!is.na(genotype)]
+}
+# Reorder substances so None -> Saline -> Other order for plotting. Sort in reverse order of final desired
+substance = unique(alldata$Substance)
+target = "Saline"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+target = "None"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+
+# Preprocess data/convert to appropriate types/units
+alldata <- within(alldata, {
+  MouseID <- factor(MouseID)
+  Sex <- factor(Sex, levels = c("F", "M"))
+  Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
+  Substance <- factor(Substance, levels = substance)
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+})
+
+### Explore data
+alldata$Resp = alldata$Value
+alldata$RespLog = log10(alldata$Resp)
+
+### Restrict data
+subdata = alldata
+
+# Plot Restricted data
+boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(RespLog ~ Substance * LightDark * Day, col=c("gray30", "green4", "gray70", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ Substance * LightDark, col=c("gray30", "green4", "gray70", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
+
+### LMEM Model
+model_log <- lmer(RespLog ~ LightDark*Day + (1|MouseID), data = subdata)
 anova(model_log) # Type III default from lmerTest
+
+model_log <- lmer(RespLog ~ LightDark*Day + Substance + Substance:LightDark:Day + (1|MouseID), data = subdata)
+anova(model_log) # Type III default from lmerTest
+
+
+
+
+
+
+### LPS: Nesting
+filename ="TableLmeForR-Saline-Genotype-Nesting.txt"
+alldata = read.csv(filename)
+
+# Rename injections if needed
+target = "LPS: Salmonella L5886"
+alldata$Substance[alldata$Substance == target] = "LPS:Salmonella"
+target = "LPS: E.Coli L2630"
+alldata$Substance[alldata$Substance == target] = "LPS:Ecoli"
+
+# Reorder Genotype so WT -> Other order for plotting
+genotype = unique(alldata$Genotype)
+if (sum(genotype == "WT")) {
+  idx_wt = which(genotype == "WT")
+  genotype = c(genotype[idx_wt],genotype[1:idx_wt-1],genotype[idx_wt+1:length(genotype)])
+  genotype = genotype[!is.na(genotype)]
+}
+# Reorder substances so None -> Saline -> Other order for plotting. Sort in reverse order of final desired
+substance = unique(alldata$Substance)
+target = "Saline"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+target = "None"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+
+# Preprocess data/convert to appropriate types/units
+alldata <- within(alldata, {
+  MouseID <- factor(MouseID)
+  Sex <- factor(Sex, levels = c("F", "M"))
+  Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
+  Substance <- factor(Substance, levels = substance)
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+})
+
+### Explore data
+alldata$Resp = alldata$Value
+hist(alldata$Resp)
+
+### Restrict data
+subdata = alldata
+# Plot Restricted data
+hist(subdata$Resp)
+boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(Resp ~ Genotype * LightDark * Day, col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.7)
+
+
+### LMEM Model
+# Not transformed
+model <- lmer(Resp ~ LightDark*Day + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
+
+model <- lmer(Resp ~ LightDark*Day + Genotype + Genotype:LightDark:Day + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
+
+
+
+
+
+
+### Scop: Velocity
+
+### Scop: Nesting
+
+
+
+
+
+
+
+### Prior code
 
 # Check model fit diagnostics: Log much more normal
 plot(fitted(model_log), residuals(model_log))
 hist(residuals(model_log))
 qqnorm(residuals(model_log))
 
+
 # Not transformed
-model <- lmer(Resp ~ Genotype * CircPhase * Day + (1|MouseID), data = subdata)
+model <- lmer(Resp ~ LightDark*Day + (1|MouseID), data = subdata)
 anova(model) # Type III default from lmerTest
+
+model <- lmer(Resp ~ LightDark*Day + Genotype + Genotype:LightDark:Day + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
+
 # Check model fit diagnostics: Log much more normal
 plot(fitted(model), residuals(model))
 hist(residuals(model))
@@ -136,20 +322,20 @@ qqnorm(residuals(model))
 ### Plot results
 # emm_specs = emmeans(model_log, specs = ~(Sex*Genotype*Substance), type = "response", pbkrtest.limit = 20000)
 # emm_specs = emmeans(model_log, specs = ~(Substance*DurMin), type = "response", pbkrtest.limit = 20000)
-# emm_specs = emmeans(model_log, specs = ~(Sex*CircPhase), type = "response", pbkrtest.limit = 20000)
-# emm_specs = emmeans(model_log, specs = ~(Sex*CircPhase), type = "response", pbkrtest.limit = 20000)
-emm_specs = emmeans(model_log, specs = ~(Genotype*CircPhase*DayFactor), type = "response", pbkrtest.limit = 20000)
+# emm_specs = emmeans(model_log, specs = ~(Sex*LightDark), type = "response", pbkrtest.limit = 20000)
+# emm_specs = emmeans(model_log, specs = ~(Sex*LightDark), type = "response", pbkrtest.limit = 20000)
+emm_specs = emmeans(model_log, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 20000)
 # plot(emm_specs)
 # plot(emm_specs, comparisons = TRUE, by = "Substance")
 # plot(emm_specs, comparisons = TRUE, by = "Genotype")
-plot(emm_specs, comparisons = TRUE, by = "CircPhase")
+plot(emm_specs, comparisons = TRUE, by = "LightDark")
 
-g = emmip(model_log, Day ~ CircPhase * Genotype, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 20000)
+g = emmip(model_log, Day ~ LightDark * Genotype, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 20000)
 colors = c("red", "blue", "brown", "pink")
 # g = emmip(model_log, ~ Substance * DurMin, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 20000)
 # g = emmip(model_log, Substance ~ Genotype * Sex, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 20000)
 # g = emmip(model_log, Genotype ~ Substance, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 20000)
-g = emmip(model_log, Genotype ~ Sex * CircPhase, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 20000)
+g = emmip(model_log, Genotype ~ Sex * LightDark, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 20000)
 colors = c("black", "purple")
 g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
 
@@ -159,8 +345,8 @@ g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = ele
 # g + theme_pubr() + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
 
 # Post-hoc tests:
-# emm_specs = emmeans(model_log, specs = ~(Sex*CircPhase), type = "response", pbkrtest.limit = 25000)
-emm_specs = emmeans(model_log, specs = ~(Genotype*CircPhase*DayFactor), type = "response", pbkrtest.limit = 25000)
+# emm_specs = emmeans(model_log, specs = ~(Sex*LightDark), type = "response", pbkrtest.limit = 25000)
+emm_specs = emmeans(model_log, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 25000)
 plot(emm_specs)
 emm_specs
 # FD = c(1, 0, 0, 0)
@@ -186,7 +372,7 @@ FD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0)
 WL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
 FL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 post_hoc_c = contrast(emm_specs, method = list("FL1-WL1" = FL1-WL1, "FL2-WL2" = FL2-WL2, "FL3-WL3" = FL3-WL3
-                                              ), adjust = "sidak")
+), adjust = "sidak")
 post_hoc_c
 
 
@@ -709,3 +895,5 @@ post_hoc_c
 # 
 # # Save data
 # save.image(file = paste0(file_prefix, ".Rdata"))
+
+
