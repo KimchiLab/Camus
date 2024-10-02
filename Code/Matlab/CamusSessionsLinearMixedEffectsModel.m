@@ -60,12 +60,12 @@ if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
 end
 
 % Define what columns should be analyzed/plotted
-% col_bin_data = {'bin_Velocity'};
+ col_bin_data = {'bin_Velocity'};
 % col_bin_data = {'bin_Feeding'};
 % col_bin_data = {'bin_Drinking'};
 % col_bin_data = {'bin_NestPresent'};
 % col_bin_data = {'bin_NestletPresentMasked'};
- col_bin_data = {'bin_NestLikelihood'}
+% col_bin_data = {'bin_NestLikelihood'}
 
 % col_bin_data = {'bin_Velocity', 'bin_TouchNestlet', 'bin_TouchNest'};
 % col_bin_data = {'bin_TouchNestlet', 'bin_TouchNest', 'bin_NestletPresent', 'bin_NestPresent'};
@@ -171,18 +171,18 @@ tbl_lme.LightDark = repmat({'Light'}, size(tbl_lme, 1), 1);
 tbl_lme.LightDark(tbl_lme.DurMod < hours(11)) = {'Dark'};
 tbl_lme.LightDark(tbl_lme.DurMod >= hours(23)) = {'Dark'};
 warning('on', 'MATLAB:table:RowsAddedExistingVars');
-
+ 
 % Create a categorical variable for Day 1 
 tbl_lme.IsDay1 = categorical(tbl_lme.Day == 1, [true, false], {'Day1', 'OtherDays'});
 
 % mdl = fitlme(tbl_lme, 'Value ~ Sex + LightDark + Day + Sex:LightDark:Day + (1|MouseID)')
-% mdl = fitlme(tbl_lme, 'Value ~ Sex + LightDark + Day + (1|MouseID)')
+ % mdl = fitlme(tbl_lme, 'Value ~ Substance + LightDark + Day + (1|MouseID)')
 % mdl_sex_interaction = fitlme(tbl_lme, 'Value ~ Sex * (LightDark + Day) + (1|MouseID)');
-% mdl_interactions = fitlme(tbl_lme, ...
-  %  'Value ~ Genotype * Substance * Day + (1|MouseID)');
-% Fit the model with a specific interaction term for Day 1
 mdl_interactions = fitlme(tbl_lme, ...
-    'Value ~ Genotype * Substance * IsDay1 + (1|MouseID)');
+   'Value ~ Genotype * Substance * Day + (1|MouseID)');
+% Fit the model with a specific interaction term for Day 1
+% %mdl_interactions = fitlme(tbl_lme, ...
+    % 'Value ~ Genotype * Substance * IsDay1 + (1|MouseID)');
 
 %% Export to R
-writetable(tbl_lme, fullfile(camus_dir.analysis, 'TableLmeForR-Description'));
+writetable(tbl_lme, fullfile(camus_dir.analysis, 'TableLmeForR-SalLPS-Genotype-Velocity'));
