@@ -415,6 +415,71 @@ anova(model) # Type III default from lmerTest
 
 
 
+#LPS Genotype 5xFAD interaction - Velocity 
+
+
+filename ="TableLmeForR-SalLPS-Genotype-Velocity.txt"
+alldata = read.csv(filename)
+
+# Rename injections if needed
+target = "LPS: Salmonella L5886"
+alldata$Substance[alldata$Substance == target] = "LPS:Salmonella"
+target = "LPS: E.Coli L2630"
+alldata$Substance[alldata$Substance == target] = "LPS:Ecoli"
+
+# Reorder Genotype so WT -> Other order for plotting
+genotype = unique(alldata$Genotype)
+if (sum(genotype == "WT")) {
+  idx_wt = which(genotype == "WT")
+  genotype = c(genotype[idx_wt],genotype[1:idx_wt-1],genotype[idx_wt+1:length(genotype)])
+  genotype = genotype[!is.na(genotype)]
+}
+# Reorder substances so None -> Saline -> Other order for plotting. Sort in reverse order of final desired
+substance = unique(alldata$Substance)
+target = "Saline"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+target = "None"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+
+# Preprocess data/convert to appropriate types/units
+alldata <- within(alldata, {
+  MouseID <- factor(MouseID)
+  Sex <- factor(Sex, levels = c("F", "M"))
+  Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
+  Substance <- factor(Substance, levels = substance)
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+})
+
+### Explore data
+alldata$Resp = alldata$Value
+alldata$RespLog = log10(alldata$Resp)
+
+### Restrict data
+subdata = alldata
+
+# Plot Restricted data
+boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(RespLog ~ Substance * LightDark * Day, col=c("gray30", "green4", "gray70", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ Genotype * LightDark * Day, col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
+# boxplot(RespLog ~ Substance * Genotype *  LightDark, col=c("gray30", "red3","green4", "gray70", "red1", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
+
+### LMEM Model
+model_log <- lmer(RespLog ~ LightDark*Day + (1|MouseID), data = subdata)
+anova(model_log) # Type III default from lmerTest
+
+model_log <- lmer(RespLog ~ LightDark*Day + Substance + Substance:LightDark:Day + (1|MouseID), data = subdata)
+anova(model_log) # Type III default from lmerTest
 
 
 
