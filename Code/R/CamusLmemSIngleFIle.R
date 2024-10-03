@@ -77,11 +77,18 @@ anova(model_log) # Type III default from lmerTest
 model_log <- lmer(RespLog ~ LightDark*DayFactor + Genotype + Genotype:LightDark:DayFactor + (1|MouseID), data = subdata)
 anova(model_log) # Type III default from lmerTest
 
+file_name <- paste0("Saline_Genotype_Velocity", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
 ### Plot model estimate results
 emm_specs = emmeans(model_log, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
-g = emmip(model_log, Genotype ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, width = 0.8, pbkrtest.limit = 30000)
+g = emmip( model_log, Genotype ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15,size =20, pbkrtest.limit = 30000
+           ) 
 colors = c("gray37", "red")
-g + 
+final_plot <- g + 
   theme_pubr() +  # Apply a clean publication-style theme
   scale_color_manual(values = colors) +  # Custom color palette
   theme(
@@ -101,7 +108,14 @@ g +
     color = "Genotype"  # Legend title
   ) + 
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  # Add some space above and below data points for clarity
-
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   # Width in inches
+  height = 8,   # Height in inches
+  dpi = 600     # Set a high DPI for better quality
+)
 
 
 ### Posthoc tests
@@ -125,8 +139,6 @@ post_hoc_c = contrast(emm_specs, method = list(
   "FD3-WD3" = FD3-WD3,  "FL3-WL3" = FL3-WL3
 ), adjust = "sidak")
 post_hoc_c
-
-
 
 
 
@@ -197,12 +209,18 @@ anova(model) # Type III default from lmerTest
 model <- lmer(Resp ~ LightDark*DayFactor + Genotype + Genotype:LightDark:DayFactor + (1|MouseID), data = subdata)
 anova(model) # Type III default from lmerTest
 
+# Define file name for saving the plot
+file_name <- paste0("Saline_Genotype_Nesting_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
 
 ### Plot model estimate results
 emm_specs = emmeans(model, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model, Genotype ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, width = 0.8, pbkrtest.limit = 30000)
 colors = c("gray37", "red")
-g + 
+final_plot <- g + 
   theme_pubr() +  # Apply a clean publication-style theme
   scale_color_manual(values = colors) +  # Custom color palette
   theme(
@@ -222,6 +240,16 @@ g +
     color = "Genotype"  # Legend title
   ) + 
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
+
+# Save the plot using ggsave
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   # Width in inches
+  height = 8,   # Height in inches
+  dpi = 600     # Set a high DPI for better quality
+)
 
 ### Posthoc tests
 emm_specs = emmeans(model, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
@@ -314,11 +342,47 @@ anova(model_log) # Type III default from lmerTest
 model_log <- lmer(RespLog ~ LightDark*DayFactor + Substance + Substance:LightDark:DayFactor + (1|MouseID), data = subdata)
 anova(model_log) # Type III default from lmerTest
 
+# Save plot
+file_name <- paste0("SalLPS_WT_Velocity_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
 ### Plot model estimate results
 emm_specs = emmeans(model_log, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
-g = emmip(model_log, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
-colors = c("gray", "green4")
-g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+g = emmip(model_log, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000) 
+
+colors = c("gray30", "green4")
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Velocity (Log au)",  
+    color = "Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
 
 ### Posthoc tests
 emm_specs = emmeans(model_log, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
@@ -411,12 +475,48 @@ anova(model) # Type III default from lmerTest
 model <- lmer(Resp ~ LightDark*DayFactor + Substance + Substance:LightDark:DayFactor + (1|MouseID), data = subdata)
 anova(model) # Type III default from lmerTest
 
+# Save plot
+file_name <- paste0("SalLPS_WT_Nesting_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
 
 ### Plot model estimate results
 emm_specs = emmeans(model, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
-colors = c("gray", "green4")
-g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+colors = c("gray30", "green4")
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Nesting (au)",  
+    color = "Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
+
 
 ### Posthoc tests
 emm_specs = emmeans(model, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
@@ -439,8 +539,6 @@ post_hoc_c = contrast(emm_specs, method = list(
   "LD3-SD3" = LD3-SD3,  "LL3-SL3" = LL3-SL3
 ), adjust = "sidak")
 post_hoc_c
-
-
 
 
 
@@ -496,6 +594,13 @@ alldata$RespLog = log10(alldata$Resp)
 ### Restrict data
 subdata = alldata
 
+# Save plot
+file_name <- paste0("SalScop_WT_Velocity_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
 # Plot Restricted data
 boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
 boxplot(RespLog ~ Substance * LightDark * Day, col=c("gray30", "blue4", "gray70", "blue1"), data = subdata, notch=TRUE, cex.axis=0.5)
@@ -513,8 +618,36 @@ anova(model_log) # Type III default from lmerTest
 ### Plot model estimate results
 emm_specs = emmeans(model_log, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model_log, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
-colors = c("gray", "blue3")
-g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+colors = c("gray30", "blue3")
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),  
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Velocity (Log au)",  
+    color = "Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
 
 ### Posthoc tests
 emm_specs = emmeans(model_log, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
@@ -590,6 +723,14 @@ hist(alldata$Resp)
 
 ### Restrict data
 subdata = alldata
+
+# Save plot
+file_name <- paste0("SalScop_WT_Nesting_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
 # Plot Restricted data
 hist(subdata$Resp)
 boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
@@ -610,8 +751,36 @@ anova(model) # Type III default from lmerTest
 ### Plot model estimate results
 emm_specs = emmeans(model, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
-colors = c("gray", "blue3")
-g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+colors = c("gray30", "blue3")
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),  
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Nesting (au)",  
+    color = "Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
 
 ### Posthoc tests
 emm_specs = emmeans(model, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
@@ -690,6 +859,13 @@ alldata$RespLog = log10(alldata$Resp)
 ### Restrict data
 subdata = alldata
 
+# Save plot
+file_name <- paste0("SalLPS_Genotype_Velocity_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
 # Plot Restricted data
 boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
 boxplot(RespLog ~ Substance * LightDark * Day, col=c("gray30", "green4", "gray70", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
@@ -710,7 +886,35 @@ anova(model_log) # Type III default from lmerTest
 emm_specs = emmeans(model_log, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model_log, Genotype * Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
 colors = col=c("gray30", "red3","green4", "orange2")
-g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),  
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Velocity (Log au)",  
+    color = "Genotype * Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
 
 ### Posthoc tests
 emm_specs = emmeans(model_log, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
@@ -815,6 +1019,13 @@ alldata$RespLog = log10(alldata$Resp)
 ### Restrict data
 subdata = alldata
 
+# Save plot
+file_name <- paste0("SalLPS_Genotype_Nesting_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
 # Plot Restricted data
 boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
 boxplot(Resp ~ Substance * LightDark * Day, col=c("gray30", "green4", "gray70", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
@@ -835,7 +1046,35 @@ anova(model) # Type III default from lmerTest
 emm_specs = emmeans(model, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model, Genotype * Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
 colors = col=c("gray30", "red3","green4", "orange2")
-g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),  
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Nesting (au)",  
+    color = "Genotype * Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
 
 ### Posthoc tests
 emm_specs = emmeans(model, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
@@ -929,6 +1168,13 @@ alldata$RespLog = log10(alldata$Resp)
 ### Restrict data
 subdata = alldata
 
+# Save plot
+file_name <- paste0("SalScop_Genotype_Velocity_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
 # Plot Restricted data
 boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
 boxplot(RespLog ~ Substance * LightDark * Day, col=c("gray30", "blue4", "gray70", "blue1"), data = subdata, notch=TRUE, cex.axis=0.5)
@@ -948,8 +1194,40 @@ anova(model_log) # Type III default from lmerTest
 ### Plot model estimate results
 emm_specs = emmeans(model_log, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model_log, Genotype * Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
+colors = col=c("gray30", "blue1","red3", "purple")
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),  
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Velocity (Log au)",  
+    color = "Genotype * Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
+
 colors = col=c("gray30", "red3","blue1", "purple")
 g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+
 
 ### Posthoc tests
 emm_specs = emmeans(model_log, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
@@ -1047,6 +1325,13 @@ alldata$RespLog = log10(alldata$Resp)
 ### Restrict data
 subdata = alldata
 
+# Save plot
+file_name <- paste0("SalScop_Genotype_Nesting_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
 # Plot Restricted data
 boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
 boxplot(Resp ~ Substance * LightDark * Day, col=c("gray30", "blue4", "gray70", "blue1"), data = subdata, notch=TRUE, cex.axis=0.5)
@@ -1066,6 +1351,36 @@ anova(model) # Type III default from lmerTest
 ### Plot model estimate results
 emm_specs = emmeans(model, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model, Genotype * Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
+colors = col=c("gray30", "blue1","red3", "purple")
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),  
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Nesting (au)",  
+    color = "Genotype * Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
 colors = col=c("gray30", "red3","blue1", "purple")
 g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
 
