@@ -107,30 +107,29 @@ for i_short = 1:numel(str_shorten)
     tbl_db.SubstanceAbbrev(mask_string) = repmat(str_shorten(i_short), sum(mask_string), 1);
 end
 
-%% Create global tall table for possible Linear Mixed Effects Model in R
-tbl_lme = table;
-i_row = 0;
-warning('off', 'MATLAB:table:RowsAddedExistingVars');
-for i_mouse = 1:size(data, 1)
-    for i_bin = 1:size(data, 2)
-        i_row = i_row + 1;
-        tbl_lme.Value(i_row) = data(i_mouse, i_bin);
-        tbl_lme.Sex{i_row} = tbl_restrict.Sex{i_mouse};
-        tbl_lme.MouseID{i_row} = tbl_restrict.MouseID{i_mouse};
-        tbl_lme.MouseID{i_row} = tbl_restrict.MouseID{i_mouse};
-        % tbl_lme.Genotype{i_row} = tbl_restrict.Genotype{i_mouse};
-        % tbl_lme.Substance{i_row} = tbl_restrict.Substance{i_mouse};
-        tbl_lme.Duration(i_row) = x_coords(i_bin);
-        tbl_lme.Day(i_row) = ceil(days(x_coords(i_bin)));
-    end
-end
-tbl_lme.DurMod = mod(tbl_lme.Duration, hours(24));
-tbl_lme.LightDark = repmat({'Light'}, size(tbl_lme, 1), 1);
-tbl_lme.LightDark(tbl_lme.DurMod < hours(11)) = {'Dark'};
-tbl_lme.LightDark(tbl_lme.DurMod >= hours(23)) = {'Dark'};
-warning('on', 'MATLAB:table:RowsAddedExistingVars');
-
-
+% %% Create global tall table for possible Linear Mixed Effects Model in R
+% tbl_lme = table;
+% i_row = 0;
+% warning('off', 'MATLAB:table:RowsAddedExistingVars');
+% for i_mouse = 1:size(data, 1)
+%     for i_bin = 1:size(data, 2)
+%         i_row = i_row + 1;
+%         tbl_lme.Value(i_row) = data(i_mouse, i_bin);
+%         tbl_lme.Sex{i_row} = tbl_restrict.Sex{i_mouse};
+%         tbl_lme.MouseID{i_row} = tbl_restrict.MouseID{i_mouse};
+%         tbl_lme.MouseID{i_row} = tbl_restrict.MouseID{i_mouse};
+%         % tbl_lme.Genotype{i_row} = tbl_restrict.Genotype{i_mouse};
+%         % tbl_lme.Substance{i_row} = tbl_restrict.Substance{i_mouse};
+%         tbl_lme.Duration(i_row) = x_coords(i_bin);
+%         tbl_lme.Day(i_row) = ceil(days(x_coords(i_bin)));
+%     end
+% end
+% tbl_lme.DurMod = mod(tbl_lme.Duration, hours(24));
+% tbl_lme.LightDark = repmat({'Light'}, size(tbl_lme, 1), 1);
+% tbl_lme.LightDark(tbl_lme.DurMod < hours(11)) = {'Dark'};
+% tbl_lme.LightDark(tbl_lme.DurMod >= hours(23)) = {'Dark'};
+% warning('on', 'MATLAB:table:RowsAddedExistingVars');
+% 
 
 %% Load and Parse planned analyses
 file_plan_xls = 'PlannedCamusAnalyses.xlsx';
