@@ -721,12 +721,6 @@ post_hoc_c
 
 
 
-
-
-
-
-
-
 #LPS Genotype 5xFAD interaction - Nesting
 
 
@@ -780,19 +774,64 @@ alldata$RespLog = log10(alldata$Resp)
 subdata = alldata
 
 # Plot Restricted data
-boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
-boxplot(RespLog ~ Substance * LightDark * Day, col=c("gray30", "green4", "gray70", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
-boxplot(RespLog ~ Genotype * LightDark * Day, col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.5)
-boxplot(RespLog ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
-# boxplot(RespLog ~ Substance * Genotype *  LightDark, col=c("gray30", "red3","green4", "gray70", "red1", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(Resp ~ Substance * LightDark * Day, col=c("gray30", "green4", "gray70", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ Genotype * LightDark * Day, col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ Substance * Genotype *LightDark * DayFactor, 
+        col=c("gray30", "green4","red3", "pink"), 
+        data = subdata, notch=TRUE, cex.axis=0.5)
 
 ### LMEM Model
-model_log <- lmer(RespLog ~ LightDark*Day + (1|MouseID), data = subdata)
-anova(model_log) # Type III default from lmerTest
+model <- lmer(Resp ~ LightDark*DayFactor + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
 
-model_log <- lmer(RespLog ~ LightDark*Day + Substance + Substance:LightDark:Day + (1|MouseID), data = subdata)
-anova(model_log) # Type III default from lmerTest
+model <- lmer(Resp ~ LightDark*DayFactor + Substance*Genotype + Substance:Genotype:LightDark:DayFactor + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
 
+### Plot model estimate results
+emm_specs = emmeans(model, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+g = emmip(model, Genotype * Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
+colors = col=c("gray30", "red3","green4", "orange2")
+g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+
+### Posthoc tests
+emm_specs = emmeans(model, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs
+WSD1 = c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSD1 = c(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLD1 = c(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLD1 = c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WSL1 = c(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSL1 = c(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLL1 = c(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLL1 = c(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WSD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WSL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0)
+WSD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)
+FSD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)
+WLD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+FLD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0)
+WSL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
+FSL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0)
+WLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+FLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
+
+post_hoc_c = contrast(emm_specs, method = list(
+  "FLD1-FSD1" = FLD1-FSD1,  "FLD1-WLD1" = FLD1-WLD1,
+  "FLL1-FSL1" = FLL1-FSL1,  "FLL1-WLL1" = FLL1-WLL1,
+  "FLD2-FSD2" = FLD2-FSD2,  "FLD2-WLD2" = FLD2-WLD2,
+  "FLL2-FSL2" = FLL2-FSL2,  "FLL2-WLL2" = FLL2-WLL2,
+  "FLD3-FSD3" = FLD3-FSD3,  "FLD3-WLD3" = FLD3-WLD3,
+  "FLL3-FSL3" = FLL3-FSL3,  "FLL3-WLL3" = FLL3-WLL3
+), adjust = "sidak")
+post_hoc_c
 
 
 
@@ -854,14 +893,66 @@ boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, no
 boxplot(RespLog ~ Substance * LightDark * Day, col=c("gray30", "blue4", "gray70", "blue1"), data = subdata, notch=TRUE, cex.axis=0.5)
 boxplot(RespLog ~ Genotype * LightDark * Day, col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.5)
 boxplot(RespLog ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
-boxplot(RespLog ~ Substance * Genotype *  LightDark, col=c("gray30", "red3","blue4", "gray70", "red1", "blue1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ Substance * Genotype *LightDark * DayFactor, 
+        col=c("gray30", "blue1","red3", "purple"), 
+        data = subdata, notch=TRUE, cex.axis=0.5)
 
 ### LMEM Model
-model_log <- lmer(RespLog ~ LightDark*Day + (1|MouseID), data = subdata)
+model_log <- lmer(RespLog ~ LightDark*DayFactor + (1|MouseID), data = subdata)
 anova(model_log) # Type III default from lmerTest
 
-model_log <- lmer(RespLog ~ LightDark*Day + Substance + Substance:LightDark:Day + (1|MouseID), data = subdata)
+model_log <- lmer(RespLog ~ LightDark*DayFactor + Substance*Genotype + Substance:Genotype:LightDark:DayFactor + (1|MouseID), data = subdata)
 anova(model_log) # Type III default from lmerTest
+
+### Plot model estimate results
+emm_specs = emmeans(model_log, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+g = emmip(model_log, Genotype * Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
+colors = col=c("gray30", "blue1","red3", "purple")
+g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+
+### Posthoc tests
+emm_specs = emmeans(model_log, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs
+WSD1 = c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSD1 = c(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLD1 = c(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLD1 = c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WSL1 = c(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSL1 = c(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLL1 = c(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLL1 = c(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WSD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WSL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0)
+WSD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)
+FSD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)
+WLD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+FLD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0)
+WSL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
+FSL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0)
+WLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+FLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
+
+post_hoc_c = contrast(emm_specs, method = list(
+  "FLD1-FSD1" = FLD1-FSD1,  "FLD1-WLD1" = FLD1-WLD1,
+  "FLL1-FSL1" = FLL1-FSL1,  "FLL1-WLL1" = FLL1-WLL1,
+  "FLD2-FSD2" = FLD2-FSD2,  "FLD2-WLD2" = FLD2-WLD2,
+  "FLL2-FSL2" = FLL2-FSL2,  "FLL2-WLL2" = FLL2-WLL2,
+  "FLD3-FSD3" = FLD3-FSD3,  "FLD3-WLD3" = FLD3-WLD3,
+  "FLL3-FSL3" = FLL3-FSL3,  "FLL3-WLL3" = FLL3-WLL3
+), adjust = "sidak")
+post_hoc_c
+
+
+
+
+
+
 
 
 #Scopolamine Genotype 5xFAD interaction - Nesting  
@@ -917,18 +1008,66 @@ alldata$RespLog = log10(alldata$Resp)
 subdata = alldata
 
 # Plot Restricted data
-boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
-boxplot(RespLog ~ Substance * LightDark * Day, col=c("gray30", "blue4", "gray70", "blue1"), data = subdata, notch=TRUE, cex.axis=0.5)
-boxplot(RespLog ~ Genotype * LightDark * Day, col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.5)
-boxplot(RespLog ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
-boxplot(RespLog ~ Substance * Genotype *  LightDark, col=c("gray30", "red3","blue4", "yellow", "gray70", "red1", "blue1","pink" ), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(Resp ~ Substance * LightDark * Day, col=c("gray30", "blue4", "gray70", "blue1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ Genotype * LightDark * Day, col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ Substance * Genotype *LightDark * DayFactor, 
+        col=c("gray30", "blue1","red3", "purple"), 
+        data = subdata, notch=TRUE, cex.axis=0.5)
 
 ### LMEM Model
-model_log <- lmer(RespLog ~ LightDark*Day + (1|MouseID), data = subdata)
-anova(model_log) # Type III default from lmerTest
+model <- lmer(Resp ~ LightDark*DayFactor + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
 
-model_log <- lmer(RespLog ~ LightDark*Day + Substance + Substance:LightDark:Day + (1|MouseID), data = subdata)
-anova(model_log) # Type III default from lmerTest
+model <- lmer(Resp ~ LightDark*DayFactor + Substance*Genotype + Substance:Genotype:LightDark:DayFactor + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
+
+### Plot model estimate results
+emm_specs = emmeans(model, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+g = emmip(model, Genotype * Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
+colors = col=c("gray30", "blue1","red3", "purple")
+g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+
+### Posthoc tests
+emm_specs = emmeans(model, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs
+WSD1 = c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSD1 = c(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLD1 = c(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLD1 = c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WSL1 = c(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSL1 = c(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLL1 = c(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLL1 = c(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WSD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLD2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WSL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FSL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+WLL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+FLL2 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0)
+WSD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)
+FSD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)
+WLD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+FLD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0)
+WSL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
+FSL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0)
+WLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+FLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
+
+post_hoc_c = contrast(emm_specs, method = list(
+  "FLD1-FSD1" = FLD1-FSD1,  "FLD1-WLD1" = FLD1-WLD1,
+  "FLL1-FSL1" = FLL1-FSL1,  "FLL1-WLL1" = FLL1-WLL1,
+  "FLD2-FSD2" = FLD2-FSD2,  "FLD2-WLD2" = FLD2-WLD2,
+  "FLL2-FSL2" = FLL2-FSL2,  "FLL2-WLL2" = FLL2-WLL2,
+  "FLD3-FSD3" = FLD3-FSD3,  "FLD3-WLD3" = FLD3-WLD3,
+  "FLL3-FSL3" = FLL3-FSL3,  "FLL3-WLL3" = FLL3-WLL3
+), adjust = "sidak")
+post_hoc_c
+
+
 
 
 ### Prior code
