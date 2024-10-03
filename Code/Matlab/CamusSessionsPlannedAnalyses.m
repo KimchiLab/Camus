@@ -174,6 +174,7 @@ for i_plan = 1:size(tbl_plan, 1)
         end
         % AND logic between fields
         mask = mask & mask_field_restrict;
+        % fprintf('Temp mask: %d sessions\n', sum(mask));
     end
     fprintf('Post-restrict: %d sessions\n', sum(mask));
     tbl_restrict = tbl_db(mask, :);
@@ -197,11 +198,10 @@ for i_plan = 1:size(tbl_plan, 1)
 
     % Plot/Analyze restricted sessions
     str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
-    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data);
+    colors = split(tbl_plan.Colors{i_plan}, ';');
+    % h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
+    h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
-
-    % Linear Mixed Effects Model
-    1;
 
 end
 fprintf('\n');

@@ -47,6 +47,9 @@ end
 if ~CheckValidStructField(plotset, 'legend_loc')
     plotset.legend_loc = 'NorthWest';
 end
+if ~CheckValidStructField(plotset, 'legend_font_size')
+    plotset.legend_font_size = 10;
+end
 if ~CheckValidStructField(plotset, 'flag_legend')
     plotset.flag_legend = false;
 end
@@ -491,7 +494,7 @@ if plotset.flag_legend
         temp_text = cellstr(y_tick_labels);
     end
     % plotset.h_legend = legend(h_line(idx), temp_text, 'Location', plotset.legend_loc, 'Box', 'off');
-    [plotset.h_legend, plotset.h_legend_icons, plotset.h_legend_plots, plotset.h_legend_text] = legend(h_line(idx), temp_text, 'Location', plotset.legend_loc, 'Box', 'off', 'Interpreter', 'none');
+    [plotset.h_legend, plotset.h_legend_icons, plotset.h_legend_plots, plotset.h_legend_text] = legend(h_line(idx), temp_text, 'Location', plotset.legend_loc, 'Box', 'off', 'Interpreter', 'none', 'FontSize', plotset.legend_font_size);
 else
     plotset.h_legend = [];
 end

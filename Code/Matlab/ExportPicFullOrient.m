@@ -15,7 +15,7 @@
 % http://www.mathworks.com/support/solutions/data/1-19LQF.html?solution=1-19LQF
 % http://www.sccn.ucsd.edu/eeglab/printfig.html
 
-function ExportPicFullOrient(save_name, paper_orient, paper_size)
+function ExportPicFullOrient(save_name, paper_orient, paper_size, str_res)
 
 % get(gcf, 'PaperOrientation')
 
@@ -60,6 +60,11 @@ if nargin < 1 || isempty(save_name)
     end
 end
 
+if ~exist('str_res', 'var')
+    str_res= '-r150';
+end
+
+
 warning('off', 'MATLAB:print:DeprecatedOptionAdobecset');
 % Some features below only work in earlier versions of Matlab
 [str_ver, str_date] = version;
@@ -78,7 +83,8 @@ end
 
 % get(gcf, 'PaperOrientation')
 
-print('-dpng', '-noui', '-painters', [save_name '.png']);
+print('-dpng', '-noui', '-painters', str_res, [save_name '.png']);
+% print('-dsvg', '-noui', '-painters', [save_name '.svg']);
 
 % If no filename was given, then "run" the temp file: will open whatever program is associated with ps files
 if nargin < 1 || strcmp(save_name(end-3:end), 'temp')
