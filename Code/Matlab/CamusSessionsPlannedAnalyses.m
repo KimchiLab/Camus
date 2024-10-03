@@ -101,7 +101,7 @@ dur_bin_new = minutes(30); % To rebin
 %% Abbreviate fields if needed
 % Temporarily abbreviate/shorten text field
 tbl_db.SubstanceAbbrev = tbl_db.Substance;
-str_shorten = {'LPS', 'Scop'};
+str_shorten = {'LPS', 'Scop', 'Sal'};
 for i_short = 1:numel(str_shorten)
     mask_string = startsWith(tbl_db.Substance, str_shorten{i_short});
     tbl_db.SubstanceAbbrev(mask_string) = repmat(str_shorten(i_short), sum(mask_string), 1);

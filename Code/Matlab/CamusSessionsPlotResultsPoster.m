@@ -92,7 +92,7 @@ plotset.text_raster_fontsize = 8;
 % plotset.line_width = 0.5;
 plotset.line_width = 1;
 % plotset.boundaries = [0.7 0.9 0.75 0.9];
-plotset.boundaries = [0.15 0.97, 0.08 0.95];
+plotset.boundaries = [0.18 0.97, 0.08 0.95];
 plotset.margins = [0.02 0.02 0.02];
 plotset.frac_raster_vert = 0.4;
 plotset.c_lim_percentile = 5; % Percentile for color limits
@@ -194,7 +194,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
     [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
     
     % Adjust font sizes
-    grid_raster.YAxis.FontSize = 18;
+    grid_raster.YAxis.FontSize = 16;
     grid_peth.YLabel.FontSize = 24;
     grid_peth.YLabel.FontWeight = 'bold';
     
@@ -214,7 +214,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
     plotset.h_legend.FontSize = plotset.font_size;
 
     % X Axis: Ticks & label
-    xlabel(grid_peth, 'Time of session (h:mm)') 
+    xlabel(grid_peth, 'Time of session (hr)') 
     grid_peth.XAxis.TickLabelFormat = 'hh:mm';
     set(grid_raster, 'TickDir','out');
     try
