@@ -92,7 +92,7 @@ plotset.text_raster_fontsize = 8;
 % plotset.line_width = 0.5;
 plotset.line_width = 1;
 % plotset.boundaries = [0.7 0.9 0.75 0.9];
-plotset.boundaries = [0.13 0.97, 0.08 0.95];
+plotset.boundaries = [0.15 0.97, 0.08 0.95];
 plotset.margins = [0.02 0.02 0.02];
 plotset.frac_raster_vert = 0.4;
 plotset.c_lim_percentile = 5; % Percentile for color limits
@@ -101,7 +101,7 @@ plotset.c_lim_percentile = 5; % Percentile for color limits
 
 plotset.line_width_sep = 3;
 plotset.line_color_sep = [1, 0, 0];
-plotset.legend_font_size = 12;
+plotset.legend_font_size = 16;
 
 % If you want to display mouse IDs next to each row:
 % plotset.flag_text_raster_labels = true;
@@ -194,7 +194,8 @@ for i_col_bin_data = 1:numel(col_bin_data)
     [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
     
     % Adjust font sizes
-    grid_peth.YLabel.FontSize = 18;
+    grid_raster.YAxis.FontSize = 18;
+    grid_peth.YLabel.FontSize = 24;
     grid_peth.YLabel.FontWeight = 'bold';
     
     % Plot Title

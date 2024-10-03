@@ -199,6 +199,7 @@ for i_plan = 1:size(tbl_plan, 1)
     % Plot/Analyze restricted sessions
     str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
     colors = split(tbl_plan.Colors{i_plan}, ';');
+    % h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
 
