@@ -79,9 +79,30 @@ anova(model_log) # Type III default from lmerTest
 
 ### Plot model estimate results
 emm_specs = emmeans(model_log, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
-g = emmip(model_log, Genotype ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
-colors = c("gray", "red")
-g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+g = emmip(model_log, Genotype ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, width = 0.8, pbkrtest.limit = 30000)
+colors = c("gray37", "red")
+g + 
+  theme_pubr() +  # Apply a clean publication-style theme
+  scale_color_manual(values = colors) +  # Custom color palette
+  theme(
+    strip.text.x = element_text(size = 18),  # Increase facet labels size
+    axis.title.x = element_blank(),  # Remove x-axis label
+    axis.title.y = element_text(size = 20, face = "bold"),  # Update y-axis label size and style
+    axis.text = element_text(size = 16),  # Increase axis labels size
+    legend.title = element_text(size = 18, face = "bold"),  # Increase legend title size
+    legend.text = element_text(size = 16),  # Increase legend text size
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray37'),  # Add dashed grid lines
+    panel.grid.minor = element_blank()  # Remove minor grid lines for a cleaner look
+  ) + 
+  labs(
+    title = NULL,  # Remove the title
+    x = NULL,  # Remove x-axis label
+    y = "Velocity (Log au)",  # Update y-axis label
+    color = "Genotype"  # Legend title
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  # Add some space above and below data points for clarity
+
+
 
 ### Posthoc tests
 emm_specs = emmeans(model_log, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
@@ -175,10 +196,29 @@ anova(model) # Type III default from lmerTest
 
 
 ### Plot model estimate results
-emm_specs = emmeans(model_log, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
-g = emmip(model, Genotype ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
-colors = c("gray", "red")
-g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
+emm_specs = emmeans(model, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+g = emmip(model, Genotype ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, width = 0.8, pbkrtest.limit = 30000)
+colors = c("gray37", "red")
+g + 
+  theme_pubr() +  # Apply a clean publication-style theme
+  scale_color_manual(values = colors) +  # Custom color palette
+  theme(
+    strip.text.x = element_text(size = 18),  # Increase facet labels size
+    axis.title.x = element_blank(),  # Remove x-axis label
+    axis.title.y = element_text(size = 20, face = "bold"),  # Update y-axis label size and style
+    axis.text = element_text(size = 16),  # Increase axis labels size
+    legend.title = element_text(size = 18, face = "bold"),  # Increase legend title size
+    legend.text = element_text(size = 16),  # Increase legend text size
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray37'),  # Add dashed grid lines
+    panel.grid.minor = element_blank()  # Remove minor grid lines for a cleaner look
+  ) + 
+  labs(
+    title = NULL,  # Remove the title
+    x = NULL,  # Remove x-axis label
+    y = "Nesting (au)",  # Update y-axis label to "Nesting (au)"
+    color = "Genotype"  # Legend title
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
 
 ### Posthoc tests
 emm_specs = emmeans(model, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
