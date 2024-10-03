@@ -170,6 +170,9 @@ boxplot(Resp ~ Genotype * LightDark * Day, col=c("gray30", "red3", "gray70", "re
 model <- lmer(Resp ~ LightDark*DayFactor + (1|MouseID), data = subdata)
 anova(model) # Type III default from lmerTest
 
+model <- lmer(Resp ~ LightDark*DayFactor + Genotype + Genotype:DayFactor + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
+
 model <- lmer(Resp ~ LightDark*DayFactor + Genotype + Genotype:LightDark:DayFactor + (1|MouseID), data = subdata)
 anova(model) # Type III default from lmerTest
 
@@ -698,12 +701,12 @@ WLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
 FLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
 
 post_hoc_c = contrast(emm_specs, method = list(
-  "FLD1-FSD1" = FLD1-FSD1,  "FLD1-WLD1" = FLD1-WLD1,
-  "FLL1-FSL1" = FLL1-FSL1,  "FLL1-WLL1" = FLL1-WLL1,
-  "FLD2-FSD2" = FLD2-FSD2,  "FLD2-WLD2" = FLD2-WLD2,
-  "FLL2-FSL2" = FLL2-FSL2,  "FLL2-WLL2" = FLL2-WLL2,
-  "FLD3-FSD3" = FLD3-FSD3,  "FLD3-WLD3" = FLD3-WLD3,
-  "FLL3-FSL3" = FLL3-FSL3,  "FLL3-WLL3" = FLL3-WLL3
+  "FLD1-FSD1" = FLD1-FSD1,  "FLD1-WLD1" = FLD1-WLD1, "WLD1-WSD1" = WLD1-WSD1,
+  "FLL1-FSL1" = FLL1-FSL1,  "FLL1-WLL1" = FLL1-WLL1, "WLL1-WSL1" = WLL1-WSL1,
+  "FLD2-FSD2" = FLD2-FSD2,  "FLD2-WLD2" = FLD2-WLD2, "WLD2-WSD2" = WLD2-WSD2,
+  "FLL2-FSL2" = FLL2-FSL2,  "FLL2-WLL2" = FLL2-WLL2, "WLD2-WSD2" = WLL2-WSL2,
+  "FLD3-FSD3" = FLD3-FSD3,  "FLD3-WLD3" = FLD3-WLD3, "WLD3-WLS3" = WLD3-WSD3,
+  "FLL3-FSL3" = FLL3-FSL3,  "FLL3-WLL3" = FLL3-WLL3, "WLD3-WSD3" = WLL3-WSL3
 ), adjust = "sidak")
 post_hoc_c
 
@@ -823,12 +826,12 @@ WLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
 FLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
 
 post_hoc_c = contrast(emm_specs, method = list(
-  "FLD1-FSD1" = FLD1-FSD1,  "FLD1-WLD1" = FLD1-WLD1,
-  "FLL1-FSL1" = FLL1-FSL1,  "FLL1-WLL1" = FLL1-WLL1,
-  "FLD2-FSD2" = FLD2-FSD2,  "FLD2-WLD2" = FLD2-WLD2,
-  "FLL2-FSL2" = FLL2-FSL2,  "FLL2-WLL2" = FLL2-WLL2,
-  "FLD3-FSD3" = FLD3-FSD3,  "FLD3-WLD3" = FLD3-WLD3,
-  "FLL3-FSL3" = FLL3-FSL3,  "FLL3-WLL3" = FLL3-WLL3
+  "FLD1-FSD1" = FLD1-FSD1,  "FLD1-WLD1" = FLD1-WLD1, "WLD1-WSD1" = WLD1-WSD1,
+  "FLL1-FSL1" = FLL1-FSL1,  "FLL1-WLL1" = FLL1-WLL1, "WLL1-WSL1" = WLL1-WSL1,
+  "FLD2-FSD2" = FLD2-FSD2,  "FLD2-WLD2" = FLD2-WLD2, "WLD2-WSD2" = WLD2-WSD2,
+  "FLL2-FSL2" = FLL2-FSL2,  "FLL2-WLL2" = FLL2-WLL2, "WLD2-WSD2" = WLL2-WSL2,
+  "FLD3-FSD3" = FLD3-FSD3,  "FLD3-WLD3" = FLD3-WLD3, "WLD3-WLS3" = WLD3-WSD3,
+  "FLL3-FSL3" = FLL3-FSL3,  "FLL3-WLL3" = FLL3-WLL3, "WLD3-WSD3" = WLL3-WSL3
 ), adjust = "sidak")
 post_hoc_c
 
@@ -836,7 +839,6 @@ post_hoc_c
 
 
 #Scopolamine Genotype 5xFAD interaction - Velocity 
-
 
 filename ="TableLmeForR-SalScop-Genotype-Velocity.txt"
 alldata = read.csv(filename)
@@ -906,7 +908,7 @@ anova(model_log) # Type III default from lmerTest
 ### Plot model estimate results
 emm_specs = emmeans(model_log, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model_log, Genotype * Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
-colors = col=c("gray30", "blue1","red3", "purple")
+colors = col=c("gray30", "red3","blue1", "purple")
 g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
 
 ### Posthoc tests
@@ -938,12 +940,12 @@ WLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
 FLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
 
 post_hoc_c = contrast(emm_specs, method = list(
-  "FLD1-FSD1" = FLD1-FSD1,  "FLD1-WLD1" = FLD1-WLD1,
-  "FLL1-FSL1" = FLL1-FSL1,  "FLL1-WLL1" = FLL1-WLL1,
-  "FLD2-FSD2" = FLD2-FSD2,  "FLD2-WLD2" = FLD2-WLD2,
-  "FLL2-FSL2" = FLL2-FSL2,  "FLL2-WLL2" = FLL2-WLL2,
-  "FLD3-FSD3" = FLD3-FSD3,  "FLD3-WLD3" = FLD3-WLD3,
-  "FLL3-FSL3" = FLL3-FSL3,  "FLL3-WLL3" = FLL3-WLL3
+  "FLD1-FSD1" = FLD1-FSD1,  "FLD1-WLD1" = FLD1-WLD1, "WLD1-WSD1" = WLD1-WSD1,
+  "FLL1-FSL1" = FLL1-FSL1,  "FLL1-WLL1" = FLL1-WLL1, "WLL1-WSL1" = WLL1-WSL1,
+  "FLD2-FSD2" = FLD2-FSD2,  "FLD2-WLD2" = FLD2-WLD2, "WLD2-WSD2" = WLD2-WSD2,
+  "FLL2-FSL2" = FLL2-FSL2,  "FLL2-WLL2" = FLL2-WLL2, "WLD2-WSD2" = WLL2-WSL2,
+  "FLD3-FSD3" = FLD3-FSD3,  "FLD3-WLD3" = FLD3-WLD3, "WLD3-WLS3" = WLD3-WSD3,
+  "FLL3-FSL3" = FLL3-FSL3,  "FLL3-WLL3" = FLL3-WLL3, "WLD3-WSD3" = WLL3-WSL3
 ), adjust = "sidak")
 post_hoc_c
 
@@ -955,7 +957,6 @@ post_hoc_c
 
 
 #Scopolamine Genotype 5xFAD interaction - Nesting  
-
 
 filename ="TableLmeForR-SalScop-Genotype-Nesting.txt"
 alldata = read.csv(filename)
@@ -1012,7 +1013,7 @@ boxplot(Resp ~ Substance * LightDark * Day, col=c("gray30", "blue4", "gray70", "
 boxplot(Resp ~ Genotype * LightDark * Day, col=c("gray30", "red3", "gray70", "red1"), data = subdata, notch=TRUE, cex.axis=0.5)
 boxplot(Resp ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
 boxplot(Resp ~ Substance * Genotype *LightDark * DayFactor, 
-        col=c("gray30", "blue1","red3", "purple"), 
+        colors = col=c("gray30", "red3","blue1", "purple")
         data = subdata, notch=TRUE, cex.axis=0.5)
 
 ### LMEM Model
@@ -1025,7 +1026,7 @@ anova(model) # Type III default from lmerTest
 ### Plot model estimate results
 emm_specs = emmeans(model, specs = ~(Genotype*Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model, Genotype * Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
-colors = col=c("gray30", "blue1","red3", "purple")
+colors = col=c("gray30", "red3","blue1", "purple")
 g + theme_pubr()  + scale_color_manual(values=colors) + theme(strip.text.x = element_text(size=18))
 
 ### Posthoc tests
@@ -1057,12 +1058,12 @@ WLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
 FLL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
 
 post_hoc_c = contrast(emm_specs, method = list(
-  "FLD1-FSD1" = FLD1-FSD1,  "FLD1-WLD1" = FLD1-WLD1,
-  "FLL1-FSL1" = FLL1-FSL1,  "FLL1-WLL1" = FLL1-WLL1,
-  "FLD2-FSD2" = FLD2-FSD2,  "FLD2-WLD2" = FLD2-WLD2,
-  "FLL2-FSL2" = FLL2-FSL2,  "FLL2-WLL2" = FLL2-WLL2,
-  "FLD3-FSD3" = FLD3-FSD3,  "FLD3-WLD3" = FLD3-WLD3,
-  "FLL3-FSL3" = FLL3-FSL3,  "FLL3-WLL3" = FLL3-WLL3
+  "FLD1-FSD1" = FLD1-FSD1,  "FLD1-WLD1" = FLD1-WLD1, "WLD1-WSD1" = WLD1-WSD1,
+  "FLL1-FSL1" = FLL1-FSL1,  "FLL1-WLL1" = FLL1-WLL1, "WLL1-WSL1" = WLL1-WSL1,
+  "FLD2-FSD2" = FLD2-FSD2,  "FLD2-WLD2" = FLD2-WLD2, "WLD2-WSD2" = WLD2-WSD2,
+  "FLL2-FSL2" = FLL2-FSL2,  "FLL2-WLL2" = FLL2-WLL2, "WLD2-WSD2" = WLL2-WSL2,
+  "FLD3-FSD3" = FLD3-FSD3,  "FLD3-WLD3" = FLD3-WLD3, "WLD3-WLS3" = WLD3-WSD3,
+  "FLL3-FSL3" = FLL3-FSL3,  "FLL3-WLL3" = FLL3-WLL3, "WLD3-WSD3" = WLL3-WSL3
 ), adjust = "sidak")
 post_hoc_c
 
