@@ -53,8 +53,7 @@ alldata <- within(alldata, {
   Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
 })
 
 ### Explore data
@@ -151,7 +150,7 @@ alldata <- within(alldata, {
   Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
 })
 
 ### Explore data
@@ -248,7 +247,7 @@ alldata <- within(alldata, {
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
 })
 
 ### Explore data
@@ -344,7 +343,7 @@ alldata <- within(alldata, {
   Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
 })
 
 ### Explore data
@@ -444,7 +443,7 @@ alldata <- within(alldata, {
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
 })
 
 ### Explore data
@@ -539,7 +538,7 @@ alldata <- within(alldata, {
   Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
 })
 
 ### Explore data
@@ -638,7 +637,7 @@ alldata <- within(alldata, {
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
 })
 
 ### Explore data
@@ -769,7 +768,7 @@ alldata <- within(alldata, {
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
 })
 
 ### Explore data
@@ -839,7 +838,7 @@ alldata <- within(alldata, {
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
 })
 
 ### Explore data
@@ -906,7 +905,7 @@ alldata <- within(alldata, {
   Substance <- factor(Substance, levels = substance)
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
   LightDark <- factor(LightDark, levels = c("Dark", "Light"))
-  DayFactor <- factor(Day, levels = c("1", "2", "3"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
 })
 
 ### Explore data
