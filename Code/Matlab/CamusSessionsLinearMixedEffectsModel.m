@@ -60,7 +60,7 @@ if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
 end
 
 % Define what columns should be analyzed/plotted
- col_bin_data = {'bin_Velocity'};
+  col_bin_data = {'bin_Velocity'};
 % col_bin_data = {'bin_Feeding'};
 % col_bin_data = {'bin_Drinking'};
 % col_bin_data = {'bin_NestPresent'};
@@ -81,6 +81,15 @@ end
 % dur_bin_new = hours(2); % To rebin
 % dur_bin_new = hours(4); % To rebin
 % dur_bin_new = hours(6); % To rebin
+
+%% Abbreviate fields if needed
+% Temporarily abbreviate/shorten text field
+tbl_db.SubstanceAbbrev = tbl_db.Substance;
+str_shorten = {'LPS', 'Scop', 'Sal'};
+for i_short = 1:numel(str_shorten)
+    mask_string = startsWith(tbl_db.Substance, str_shorten{i_short});
+    tbl_db.SubstanceAbbrev(mask_string) = repmat(str_shorten(i_short), sum(mask_string), 1);
+end
 
 
 %% Go through each planned analysis
@@ -185,4 +194,4 @@ mdl_interactions = fitlme(tbl_lme, ...
     % 'Value ~ Genotype * Substance * IsDay1 + (1|MouseID)');
 
 %% Export to R
-writetable(tbl_lme, fullfile(camus_dir.analysis, 'TableLmeForR-SalLPS-Genotype-Velocity'));
+writetable(tbl_lme, fullfile(camus_dir.analysis, 'TableLmeForR-SalScop-5xFAD-Velocity'));
