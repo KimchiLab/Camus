@@ -621,7 +621,7 @@ output_path <- file.path(
 emm_specs = emmeans(model_log, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model_log, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000) 
 
-colors = c("gray30", "green4")
+colors = c("red3", "orange2")
 final_plot <- g + 
   theme_pubr() +  
   scale_color_manual(values = colors) +  
@@ -754,7 +754,7 @@ output_path <- file.path(
 ### Plot model estimate results
 emm_specs = emmeans(model, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
-colors = c("gray30", "green4")
+colors = c("red3", "orange2")
 final_plot <- g + 
   theme_pubr() +  
   scale_color_manual(values = colors) +  
@@ -1150,7 +1150,7 @@ anova(model_log) # Type III default from lmerTest
 ### Plot model estimate results
 emm_specs = emmeans(model_log, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model_log, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
-colors = c("gray30", "blue3")
+colors = c("red3", "purple")
 final_plot <- g + 
   theme_pubr() +  
   scale_color_manual(values = colors) +  
@@ -1205,7 +1205,7 @@ post_hoc_c
 
 
 
-### Scop: Nesting
+### 5xFAD Scop: Nesting
 filename ="TableLmeForR-SalScop-5xFAD-Nesting.txt"
 alldata = read.csv(filename)
 
@@ -1281,7 +1281,7 @@ anova(model) # Type III default from lmerTest
 ### Plot model estimate results
 emm_specs = emmeans(model, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip(model, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
-colors = c("gray30", "blue3")
+colors = c("red3", "purple")
 final_plot <- g + 
   theme_pubr() +  
   scale_color_manual(values = colors) +  
