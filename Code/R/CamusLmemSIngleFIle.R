@@ -544,6 +544,277 @@ post_hoc_c
 
 
 
+
+
+### 5xFAD LPS: Velocity
+filename ="TableLmeForR-SalLPS-5xFAD-Velocity.txt"
+alldata = read.csv(filename)
+
+# Rename injections if needed
+target = "LPS: Salmonella L5886"
+alldata$Substance[alldata$Substance == target] = "LPS:Salmonella"
+target = "LPS: E.Coli L2630"
+alldata$Substance[alldata$Substance == target] = "LPS:Ecoli"
+
+# Reorder Genotype so WT -> Other order for plotting
+genotype = unique(alldata$Genotype)
+if (sum(genotype == "WT")) {
+  idx_wt = which(genotype == "WT")
+  genotype = c(genotype[idx_wt],genotype[1:idx_wt-1],genotype[idx_wt+1:length(genotype)])
+  genotype = genotype[!is.na(genotype)]
+}
+# Reorder substances so None -> Saline -> Other order for plotting. Sort in reverse order of final desired
+substance = unique(alldata$Substance)
+target = "Saline"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+target = "None"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+
+# Preprocess data/convert to appropriate types/units
+alldata <- within(alldata, {
+  MouseID <- factor(MouseID)
+  Sex <- factor(Sex, levels = c("F", "M"))
+  Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
+  Substance <- factor(Substance, levels = substance)
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
+})
+
+### Explore data
+alldata$Resp = alldata$Value
+alldata$RespLog = log10(alldata$Resp)
+
+### Restrict data
+subdata = alldata
+
+# Plot Restricted data
+boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(RespLog ~ Substance * LightDark * Day, col=c("gray30", "green4", "gray70", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ Substance * LightDark, col=c("gray30", "green4", "gray70", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
+
+### LMEM Model
+# model_log <- lmer(RespLog ~ LightDark*Day + (1|MouseID), data = subdata)
+model_log <- lmer(RespLog ~ LightDark*DayFactor + (1|MouseID), data = subdata)
+anova(model_log) # Type III default from lmerTest
+
+model_log <- lmer(RespLog ~ LightDark*DayFactor + Substance + Substance:LightDark:DayFactor + (1|MouseID), data = subdata)
+anova(model_log) # Type III default from lmerTest
+
+# Save plot
+file_name <- paste0("SalLPS_5xFAD_Velocity_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
+### Plot model estimate results
+emm_specs = emmeans(model_log, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+g = emmip(model_log, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000) 
+
+colors = c("gray30", "green4")
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Velocity (Log au)",  
+    color = "Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
+
+### Posthoc tests
+emm_specs = emmeans(model_log, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs
+SD1 = c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+LD1 = c(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+SL1 = c(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+LL1 = c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0)
+SD2 = c(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)
+LD2 = c(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)
+SL2 = c(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+LL2 = c(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0)
+SD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
+LD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0)
+SL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+LL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
+post_hoc_c = contrast(emm_specs, method = list(
+  "LD1-SD1" = LD1-SD1,  "LL1-SL1" = LL1-SL1, 
+  "LD2-SD2" = LD2-SD2,  "LL2-SL2" = LL2-SL2, 
+  "LD3-SD3" = LD3-SD3,  "LL3-SL3" = LL3-SL3
+), adjust = "sidak")
+post_hoc_c
+
+
+
+
+
+
+### 5xFAD LPS: Nesting
+filename ="TableLmeForR-SalLPS-5xFAD-Nesting.txt"
+alldata = read.csv(filename)
+
+# Rename injections if needed
+target = "LPS: Salmonella L5886"
+alldata$Substance[alldata$Substance == target] = "LPS:Salmonella"
+target = "LPS: E.Coli L2630"
+alldata$Substance[alldata$Substance == target] = "LPS:Ecoli"
+
+# Reorder Genotype so WT -> Other order for plotting
+genotype = unique(alldata$Genotype)
+if (sum(genotype == "WT")) {
+  idx_wt = which(genotype == "WT")
+  genotype = c(genotype[idx_wt],genotype[1:idx_wt-1],genotype[idx_wt+1:length(genotype)])
+  genotype = genotype[!is.na(genotype)]
+}
+# Reorder substances so None -> Saline -> Other order for plotting. Sort in reverse order of final desired
+substance = unique(alldata$Substance)
+target = "Saline"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+target = "None"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+
+# Preprocess data/convert to appropriate types/units
+alldata <- within(alldata, {
+  MouseID <- factor(MouseID)
+  Sex <- factor(Sex, levels = c("F", "M"))
+  Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
+  Substance <- factor(Substance, levels = substance)
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
+})
+
+### Explore data
+alldata$Resp = alldata$Value
+hist(alldata$Resp)
+
+### Restrict data
+subdata = alldata
+# Plot Restricted data
+hist(subdata$Resp)
+boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(Resp ~ Substance * LightDark * Day, col=c("gray30", "green4", "gray70", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ Substance * LightDark, col=c("gray30", "green4", "gray70", "green1"), data = subdata, notch=TRUE, cex.axis=0.5)
+
+
+### LMEM Model
+# Not transformed
+model <- lmer(Resp ~ LightDark*Day + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
+
+model <- lmer(Resp ~ LightDark*DayFactor + Substance + Substance:LightDark:DayFactor + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
+
+# Save plot
+file_name <- paste0("SalLPS_5xFAD_Nesting_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
+
+### Plot model estimate results
+emm_specs = emmeans(model, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+g = emmip(model, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
+colors = c("gray30", "green4")
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Nesting (au)",  
+    color = "Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
+
+
+### Posthoc tests
+emm_specs = emmeans(model, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs
+SD1 = c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+LD1 = c(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+SL1 = c(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+LL1 = c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0)
+SD2 = c(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)
+LD2 = c(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)
+SL2 = c(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+LL2 = c(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0)
+SD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
+LD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0)
+SL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+LL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
+post_hoc_c = contrast(emm_specs, method = list(
+  "LD1-SD1" = LD1-SD1,  "LL1-SL1" = LL1-SL1, 
+  "LD2-SD2" = LD2-SD2,  "LL2-SL2" = LL2-SL2, 
+  "LD3-SD3" = LD3-SD3,  "LL3-SL3" = LL3-SL3
+), adjust = "sidak")
+post_hoc_c
+
+
+
+
+
+
+
+
 ### Scop: Velocity
 filename ="TableLmeForR-SalScop-WT-Velocity.txt"
 alldata = read.csv(filename)
@@ -670,8 +941,6 @@ post_hoc_c = contrast(emm_specs, method = list(
   "LD3-SD3" = LD3-SD3,  "LL3-SL3" = LL3-SL3
 ), adjust = "sidak")
 post_hoc_c
-
-
 
 
 
@@ -803,6 +1072,269 @@ post_hoc_c = contrast(emm_specs, method = list(
   "LD3-SD3" = LD3-SD3,  "LL3-SL3" = LL3-SL3
 ), adjust = "sidak")
 post_hoc_c
+
+
+
+
+### 5xFAD Scop: Velocity
+filename ="TableLmeForR-SalScop-5xFAD-Velocity.txt"
+alldata = read.csv(filename)
+
+# Rename injections if needed
+target = "LPS: Salmonella L5886"
+alldata$Substance[alldata$Substance == target] = "LPS:Salmonella"
+target = "LPS: E.Coli L2630"
+alldata$Substance[alldata$Substance == target] = "LPS:Ecoli"
+
+# Reorder Genotype so WT -> Other order for plotting
+genotype = unique(alldata$Genotype)
+if (sum(genotype == "WT")) {
+  idx_wt = which(genotype == "WT")
+  genotype = c(genotype[idx_wt],genotype[1:idx_wt-1],genotype[idx_wt+1:length(genotype)])
+  genotype = genotype[!is.na(genotype)]
+}
+# Reorder substances so None -> Saline -> Other order for plotting. Sort in reverse order of final desired
+substance = unique(alldata$Substance)
+target = "Saline"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+target = "None"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+
+# Preprocess data/convert to appropriate types/units
+alldata <- within(alldata, {
+  MouseID <- factor(MouseID)
+  Sex <- factor(Sex, levels = c("F", "M"))
+  Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
+  Substance <- factor(Substance, levels = substance)
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
+})
+
+### Explore data
+alldata$Resp = alldata$Value
+alldata$RespLog = log10(alldata$Resp)
+
+### Restrict data
+subdata = alldata
+
+# Save plot
+file_name <- paste0("SalScop_5xFAD_Velocity_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
+# Plot Restricted data
+boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(RespLog ~ Substance * LightDark * Day, col=c("gray30", "blue4", "gray70", "blue1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ Substance * LightDark, col=c("gray30", "blue4", "gray70", "blue1"), data = subdata, notch=TRUE, cex.axis=0.5)
+
+### LMEM Model
+# model_log <- lmer(RespLog ~ LightDark*Day + (1|MouseID), data = subdata)
+model_log <- lmer(RespLog ~ LightDark*DayFactor + (1|MouseID), data = subdata)
+anova(model_log) # Type III default from lmerTest
+
+model_log <- lmer(RespLog ~ LightDark*DayFactor + Substance + Substance:LightDark:DayFactor + (1|MouseID), data = subdata)
+anova(model_log) # Type III default from lmerTest
+
+### Plot model estimate results
+emm_specs = emmeans(model_log, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+g = emmip(model_log, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
+colors = c("gray30", "blue3")
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),  
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Velocity (Log au)",  
+    color = "Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
+
+### Posthoc tests
+emm_specs = emmeans(model_log, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs
+SD1 = c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+LD1 = c(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+SL1 = c(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+LL1 = c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0)
+SD2 = c(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)
+LD2 = c(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)
+SL2 = c(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+LL2 = c(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0)
+SD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
+LD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0)
+SL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+LL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
+post_hoc_c = contrast(emm_specs, method = list(
+  "LD1-SD1" = LD1-SD1,  "LL1-SL1" = LL1-SL1, 
+  "LD2-SD2" = LD2-SD2,  "LL2-SL2" = LL2-SL2, 
+  "LD3-SD3" = LD3-SD3,  "LL3-SL3" = LL3-SL3
+), adjust = "sidak")
+post_hoc_c
+
+
+
+### Scop: Nesting
+filename ="TableLmeForR-SalScop-5xFAD-Nesting.txt"
+alldata = read.csv(filename)
+
+# Rename injections if needed
+target = "LPS: Salmonella L5886"
+alldata$Substance[alldata$Substance == target] = "LPS:Salmonella"
+target = "LPS: E.Coli L2630"
+alldata$Substance[alldata$Substance == target] = "LPS:Ecoli"
+
+# Reorder Genotype so WT -> Other order for plotting
+genotype = unique(alldata$Genotype)
+if (sum(genotype == "WT")) {
+  idx_wt = which(genotype == "WT")
+  genotype = c(genotype[idx_wt],genotype[1:idx_wt-1],genotype[idx_wt+1:length(genotype)])
+  genotype = genotype[!is.na(genotype)]
+}
+# Reorder substances so None -> Saline -> Other order for plotting. Sort in reverse order of final desired
+substance = unique(alldata$Substance)
+target = "Saline"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+target = "None"
+if (sum(substance == target)) {
+  idx_sub = which(substance == target)
+  substance = c(substance[idx_sub],substance[1:idx_sub-1],substance[idx_sub+1:length(substance)])
+  substance = substance[!is.na(substance)]
+}
+
+# Preprocess data/convert to appropriate types/units
+alldata <- within(alldata, {
+  MouseID <- factor(MouseID)
+  Sex <- factor(Sex, levels = c("F", "M"))
+  Genotype <- factor(Genotype, levels = c("WT", "5xFAD"))
+  Substance <- factor(Substance, levels = substance)
+  LightDark <- factor(LightDark, levels = c("Dark", "Light"))
+  DayFactor <- factor(Day, order=TRUE, levels = c("1", "2", "3"))
+})
+
+### Explore data
+alldata$Resp = alldata$Value
+hist(alldata$Resp)
+
+### Restrict data
+subdata = alldata
+
+# Save plot
+file_name <- paste0("SalScop_5xFAD_Nesting_", Sys.Date(), ".jpeg")
+output_path <- file.path(
+  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Fig\\SfnDeliriumPosterFigures2024", 
+  file_name
+)
+
+# Plot Restricted data
+hist(subdata$Resp)
+boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(Resp ~ Substance * LightDark * Day, col=c("gray30", "blue4", "gray70", "blue1"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ LightDark , col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ Substance * LightDark, col=c("gray30", "blue4", "gray70", "blue1"), data = subdata, notch=TRUE, cex.axis=0.5)
+
+
+### LMEM Model
+# Not transformed
+model <- lmer(Resp ~ LightDark*Day + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
+
+model <- lmer(Resp ~ LightDark*DayFactor + Substance + Substance:LightDark:DayFactor + (1|MouseID), data = subdata)
+anova(model) # Type III default from lmerTest
+
+
+### Plot model estimate results
+emm_specs = emmeans(model, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+g = emmip(model, Substance ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, pbkrtest.limit = 30000)
+colors = c("gray30", "blue3")
+final_plot <- g + 
+  theme_pubr() +  
+  scale_color_manual(values = colors) +  
+  theme(
+    strip.text.x = element_text(size = 18),  
+    axis.title.x = element_blank(),  
+    axis.title.y = element_text(size = 20, face = "bold"),  
+    axis.text = element_text(size = 16),  
+    legend.title = element_text(size = 18, face = "bold"),  
+    legend.text = element_text(size = 16),  
+    panel.grid.major = element_line(size = 0.5, linetype = 'dashed', color = 'gray'),  
+    panel.grid.minor = element_blank()  
+  ) + 
+  labs(
+    title = NULL,  
+    x = NULL,  
+    y = "Nesting (au)",  
+    color = "Substance"  
+  ) + 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+
+ggsave(
+  filename = output_path,
+  plot = final_plot,
+  device = "jpeg",
+  width = 12,   
+  height = 8,   
+  dpi = 600     
+)
+
+### Posthoc tests
+emm_specs = emmeans(model, specs = ~(Substance*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs
+SD1 = c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+LD1 = c(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+SL1 = c(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+LL1 = c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0)
+SD2 = c(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)
+LD2 = c(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)
+SL2 = c(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)
+LL2 = c(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0)
+SD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)
+LD3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0)
+SL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)
+LL3 = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)
+post_hoc_c = contrast(emm_specs, method = list(
+  "LD1-SD1" = LD1-SD1,  "LL1-SL1" = LL1-SL1, 
+  "LD2-SD2" = LD2-SD2,  "LL2-SL2" = LL2-SL2, 
+  "LD3-SD3" = LD3-SD3,  "LL3-SL3" = LL3-SL3
+), adjust = "sidak")
+post_hoc_c
+
+
 
 
 
