@@ -14,7 +14,7 @@ options(contrasts = c("contr.sum", "contr.poly")) # Changes summary results, rat
 rm(list=ls())
 
 
-### Velocity
+### Genotype x Velocity
 filename ="TableLmeForR-Saline-Genotype-Velocity.txt"
 print(filename)
 alldata = read.csv(filename)
@@ -145,7 +145,7 @@ post_hoc_c
 
 
 
-### Nesting
+### Genotype x Nesting
 filename ="TableLmeForR-Saline-Genotype-Nesting.txt"
 print(filename)
 alldata = read.csv(filename)
@@ -205,9 +205,6 @@ boxplot(Resp ~ Genotype * LightDark * Day, col=c("gray30", "red3", "gray70", "re
 model <- lmer(Resp ~ LightDark*DayFactor + (1|MouseID), data = subdata)
 anova(model) # Type III default from lmerTest
 
-model <- lmer(Resp ~ LightDark*DayFactor + Genotype + Genotype:DayFactor + (1|MouseID), data = subdata)
-anova(model) # Type III default from lmerTest
-
 model <- lmer(Resp ~ LightDark*DayFactor + Genotype + Genotype:LightDark:DayFactor + (1|MouseID), data = subdata)
 anova(model) # Type III default from lmerTest
 
@@ -220,6 +217,7 @@ output_path <- file.path(
 
 ### Plot model estimate results
 emm_specs = emmeans(model, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
+# plot(emm_specs, comparisons = TRUE, by = "Genotype")
 g = emmip(model, Genotype ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15, width = 0.8, pbkrtest.limit = 30000)
 colors = c("gray37", "red")
 final_plot <- g + 
@@ -280,7 +278,8 @@ post_hoc_c
 
 
 
-### LPS: Velocity
+
+### WT X LPS: Velocity
 filename ="TableLmeForR-SalLPS-WT-Velocity.txt"
 print(filename)
 alldata = read.csv(filename)
@@ -413,8 +412,7 @@ post_hoc_c
 
 
 
-
-### LPS: Nesting
+### WT X LPS: Nesting
 filename ="TableLmeForR-SalLPS-WT-Nesting.txt"
 print(filename)
 alldata = read.csv(filename)
@@ -819,7 +817,7 @@ post_hoc_c
 
 
 
-### Scop: Velocity
+### WT x Scopolamine: Velocity
 filename ="TableLmeForR-SalScop-WT-Velocity.txt"
 print(filename)
 alldata = read.csv(filename)
@@ -969,6 +967,7 @@ if (sum(genotype == "WT")) {
 }
 # Reorder substances so None -> Saline -> Other order for plotting. Sort in reverse order of final desired
 substance = unique(alldata$Substance)
+
 target = "Saline"
 if (sum(substance == target)) {
   idx_sub = which(substance == target)
