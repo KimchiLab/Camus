@@ -208,9 +208,9 @@ for i_col_bin_data = 1:numel(col_bin_data)
     else
         temp_title = '';
     end
-    temp_title = sprintf('%sData:%s', temp_title, name_data);
-    % h_title = title(grid_raster, temp_title);
-    % set(h_title, 'FontSize', plotset.font_size * 1.5);
+    % temp_title = sprintf('%sData:%s', temp_title, name_data);
+    h_title = title(grid_raster, temp_title);
+    set(h_title, 'FontSize', plotset.font_size * 0.8);
     plotset.h_legend.FontSize = plotset.font_size;
 
     % X Axis: Ticks & label
@@ -247,10 +247,15 @@ for i_col_bin_data = 1:numel(col_bin_data)
     for i_patch = 1:numel(dt_on)
         h_patch(i_patch) = patch(grid_peth, [repmat(dt_on(i_patch), 1, 2), repmat(dt_off(i_patch), 1, 2)], [y_lim(1), repmat(y_lim(2), 1, 2), y_lim(1)], ColorPicker('lightgray'));
         set(h_patch(i_patch), 'EdgeColor', 'none');
-        h_patch(i_patch).FaceAlpha = 0.5;
+        h_patch(i_patch).FaceAlpha = 0.7;
     end
     
     % Move patches "underneath"
+    ch = grid_peth.Children;
+    % Last thing added will be on top, move to bottom
+    idx_sort = [(numel(h_patch)+1):numel(ch), 1:numel(h_patch)];
+    grid_peth.Children = ch(idx_sort);
+    % Now move lines above patches
     ch = grid_peth.Children;
     ch_type = get(ch, 'type');
     [~, idx_sort] = sort(ch_type);
