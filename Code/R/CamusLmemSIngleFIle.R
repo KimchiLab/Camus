@@ -84,6 +84,11 @@ output_path <- file.path(
   file_name
 )
 
+# Check model fit diagnostics: Log much more normal
+hist(residuals(model_log))
+qqnorm(residuals(model_log))
+plot(fitted(model_log), residuals(model_log))
+
 ### Plot model estimate results
 emm_specs = emmeans(model_log, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
 g = emmip( model_log, Genotype ~ LightDark * DayFactor, CIs = TRUE, dodge = 0.15,size =20, pbkrtest.limit = 30000
@@ -117,7 +122,7 @@ ggsave(
   height = 8,   # Height in inches
   dpi = 600     # Set a high DPI for better quality
 )
-
+final_plot
 
 ### Posthoc tests
 emm_specs = emmeans(model_log, specs = ~(Genotype*LightDark*DayFactor), type = "response", pbkrtest.limit = 30000)
@@ -208,6 +213,13 @@ anova(model) # Type III default from lmerTest
 model <- lmer(Resp ~ LightDark*DayFactor + Genotype + Genotype:LightDark:DayFactor + (1|MouseID), data = subdata)
 anova(model) # Type III default from lmerTest
 
+# Check model fit diagnostics
+hist(residuals(model))
+qqnorm(residuals(model))
+plot(fitted(model), residuals(model))
+# If analyze microarray data: would look similar to nest: floor & ceiling
+
+
 # Define file name for saving the plot
 file_name <- paste0("Saline_Genotype_Nesting_", Sys.Date(), ".jpeg")
 output_path <- file.path(
@@ -240,6 +252,7 @@ final_plot <- g +
     color = "Genotype"  # Legend title
   ) + 
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
+final_plot
 
 # Save the plot using ggsave
 ggsave(
