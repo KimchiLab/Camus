@@ -120,9 +120,9 @@ else:
     else:
         subfolders = [dir_video_parent]
 
-    for i, subfolder in enumerate(reversed(subfolders)):
+    for i, subfolder in enumerate(subfolders):
         if str(subfolder).find('Prob') >= 0 or str(subfolder).find('Archive') >= 0 or str(subfolder).find('Summary') >= 0 or str(subfolder).find('TEST') >= 0:  # Skip ProbSessions and Archive folders
-            print(f'Skipping {subfolder}')
+            print(f'\nSubFolder {i+1}/{len(subfolders)}: Skipping {subfolder}')
         else:
             print(f'\nSubFolder {i+1}/{len(subfolders)}: {subfolder}')
             for vtype in ['.avi']:
@@ -134,3 +134,5 @@ else:
                     # deeplabcut.create_video_with_all_detections(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Multi animal
                     # deeplabcut.create_labeled_video(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save, draw_skeleton=True) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Single animal, https://github.com/DeepLabCut/DeepLabCut/blob/main/docs/standardDeepLabCut_UserGuide.md
                     deeplabcut.create_labeled_video(config_path, [subfolder], videotype=vtype, shuffle=shuffle, destfolder=dir_dlc_save) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Single animal, https://github.com/DeepLabCut/DeepLabCut/blob/main/docs/standardDeepLabCut_UserGuide.md
+
+print("Done")
