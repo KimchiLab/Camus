@@ -97,7 +97,8 @@ fprintf('Saved as %s\n', file_save);
 
 
 %% Reload data if needed
-file_mat = 'TblCamusCheckDlc-20240528-124133.mat';
+% file_mat = 'TblCamusCheckDlc-20240528-124133.mat';
+file_mat = file_save;
 load(fullfile(camus_dir.data_parent, file_mat));
 
 %% Look at frame number discrepancies
@@ -132,7 +133,6 @@ writetable(tbl_check, fullfile(camus_dir.data_parent, file_save));
 fprintf('Saved as %s in %s\n', file_save, camus_dir.data_parent);
 
 %% Go through files
-% for i_row = 2
 t_row = TimeCounter(size(tbl_check, 1));
 for i_row = 1:size(tbl_check, 1)
     [~, file_mask] = fileparts(tbl_check.FileAvi{i_row});
@@ -140,8 +140,7 @@ for i_row = 1:size(tbl_check, 1)
     dir_temp = dir(file_mask);
     % fprintf('delete %s\n', file_mask);
     if numel(dir_temp)
-        % Delete DLC data for flagged files?
-        % delete(file_mask); %%% CAREFUL--DO NOT DO THIS LIGHTLY!!!
+        % Delete DLC data for flagged files? % delete(file_mask); %%% CAREFUL--DO NOT DO THIS!!! better to rename or move/archive
     end
     t_row = t_row.UpdateStep();
 end
