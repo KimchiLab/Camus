@@ -212,7 +212,7 @@ def get_all_camera_status():  # No super simple way to provide return DataFrame 
     if str_temp in df.columns:
         df = df.drop(columns=[str_temp])
     df.insert(df.shape[1], str_temp, "Not found")
-        
+    
     # Find CamusInfo device paths among the currently connected camera device paths
     for i, temp_path in enumerate(format_device_paths):
         temp_match = df['DevicePath'] == temp_path.upper()
@@ -241,6 +241,7 @@ def format_windows_device_paths(device_paths: list) -> list:
         temp_format = re.findall("\\\\\\\\\\?\\\(.*)#{", temp_path)
         temp_format = temp_format[0]
         temp_format = temp_format.replace("#", "\\")
+        temp_format = temp_format.upper()
         format_device_paths.append(temp_format) # Diff is lowercase vs uppercase, and # -> \
     return format_device_paths
 
