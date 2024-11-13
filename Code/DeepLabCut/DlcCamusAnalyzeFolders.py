@@ -22,7 +22,7 @@ import random
 
 # Options via command line interface
 parser = argparse.ArgumentParser(description = "Camus DeepLabCut command line options")
-parser.add_argument("-p", "--project", help="Project path/path to config.yaml file? (default=%(default)s)", action="store", default=r"C:\DLC\Camus-S-2023-12-22")
+parser.add_argument("-p", "--project", help="Project path/path to config.yaml file? (default=%(default)s)", action="store", default=r"\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22")
 parser.add_argument("-l", "--filelist", help="List of files to process, specified in a text file (default=%(default)s)", action="store", default="")
 parser.add_argument("-f", "--folder", help="Folder to process, can be at same level of project folder, otherwise specify fully (default=%(default)s)", action="store", default="VideosToProcess")
 parser.add_argument("-s", "--subfolder", help="Subfolders? Flag for whether to process videos in subfolders from a parent directory (default=%(default)s)", action="store", default='Y')
@@ -79,9 +79,11 @@ if file_list:
         list_files = sorted(list_files, key=lambda x: random.random())    
     else: # Original file order
         list_files = list_files
-    
+
     for vtype in ['.avi']:
-        deeplabcut.analyze_videos(config_path, list_files, shuffle=shuffle, videotype=vtype, save_as_csv=flag_csv, auto_track=True, n_tracks=n_tracks, batchsize=num_batch, gputouse=idx_gpu)  # https://github.com/DeepLabCut/DeepLabCut/blob/main/deeplabcut/gui/tabs/analyze_videos.py
+        deeplabcut.analyze_videos(config_path, list_files, shuffle=shuffle, videotype=vtype, save_as_csv=flag_csv, auto_track=True, n_tracks=n_tracks, batchsize=num_batch, gputouse=idx_gpu)  # Will save intermediate files in same folder the avi is
+        if flag_createvideo:
+            deeplabcut.create_labeled_video(config_path, list_files, videotype=vtype, shuffle=shuffle) # Create a video labeled with all the detections stored in a '*_full.pickle' file.  # Single animal, https://github.com/DeepLabCut/DeepLabCut/blob/main/docs/standardDeepLabCut_UserGuide.md
 else:
     # Folder with files to analyze: Better to do this from a local directory?, server could be slow for large amounts of data?
     if '\\' in dir_folder_to_process or ':' in dir_folder_to_process:
