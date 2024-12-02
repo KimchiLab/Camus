@@ -12,9 +12,10 @@ if exist(fullfile_log, 'file')
 end
 
 % Choose which file to load
-filename_load = tbl_log.Filename{end}; % Loads last merged file
+% filename_load = tbl_log.Filename{end}; % Loads last merged file
 % filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file 
 % filename_load = 'CamusSessionsDbBinFeatures-20240730-194646.mat';
+filename_load = 'CamusSessionsDbBinFeatures-20241112-202726.mat';
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -42,7 +43,7 @@ end
 
 % Add Age categories
 tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
-[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 5, 8, 24]);
+[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 3, 6, 9, 12, 24]);
 for i_cat = 1:numel(cat_count)
     tbl_sub.AgeBin(cat_temp == i_cat) = {sprintf('%d-%dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
 end
