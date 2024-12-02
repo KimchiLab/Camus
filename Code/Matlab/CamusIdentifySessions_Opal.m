@@ -37,11 +37,10 @@ end
 
 %% Load session data
 warning('off', 'MATLAB:table:ModifiedAndSavedVarnames');
-% file_spreadsheet = 'MouseColony.xlsx';
 file_spreadsheet = 'CamusSessions_Opal.xlsx';
 opts = detectImportOptions(fullfile(dir_spreadsheet, file_spreadsheet), 'Sheet', 'Sessions');
 opts = setvartype(opts, "MouseID", "char");
-% opts = setvartype(opts, "Age_moEst_", "double");
+opts = setvartype(opts, "Age_moEst_", "double");
 opts = setvartype(opts, "DateSession", "datetime");
 opts = setvaropts(opts, 'DateSession', 'InputFormat', 'yyyy/MM/dd');
 opts = setvartype(opts, "Time", "datetime");
