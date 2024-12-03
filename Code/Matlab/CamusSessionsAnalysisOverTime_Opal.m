@@ -41,8 +41,8 @@ hour_limit = [-1 72];
 dur_bin = minutes(1); % Duration of bins for saving, can always be made longer later for plotting
 
 % Load previously processed files if they exist?
-% flag_load_prior = true;
-flag_load_prior = false;
+flag_load_prior = true;
+% flag_load_prior = false;
 
 %% Based on above parameters, identify sessions and video files
 [tbl_sub, tbl_session] = CamusIdentifySessions_Opal(camus_dir.spreadsheet, ...
@@ -68,9 +68,6 @@ dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even
 t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
 for i_row = 1:size(tbl_sub, 1)
     fprintf('%3d/%3d: %s: %s: %s\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, tbl_sub.Substance{i_row}, tbl_sub.DateSession(i_row))
-    if i_row == 21
-        disp('This iteration is buggy')
-    end
     [tbl_bin, tbl_file] = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
 
     % Redistribute features from binned table to parent table columns
