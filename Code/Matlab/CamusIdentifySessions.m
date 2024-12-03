@@ -37,7 +37,6 @@ end
 
 %% Load session data
 warning('off', 'MATLAB:table:ModifiedAndSavedVarnames');
-% file_spreadsheet = 'MouseColony.xlsx';
 file_spreadsheet = 'CamusSessions.xlsx';
 opts = detectImportOptions(fullfile(dir_spreadsheet, file_spreadsheet), 'Sheet', 'Sessions');
 opts = setvartype(opts, "MouseID", "char");
