@@ -3,16 +3,16 @@ cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory
 camus_dir = CamusDir();
 
 %% Set Parameters for which Sessions to Analyze
-name_lightdark = {}; % For all leave empty
+% name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark', 'Light'};
-% name_lightdark = {'Dark'};
+name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
-name_substance = {}; % For all leave empty
+% name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
 % name_substance = {'None', 'Sal'};
 % name_substance = {'Sal', 'Scop'};
-% name_substance = {'None'};
+name_substance = {'None'};
 
 name_mouse = {}; % For all mice leave empty
 % name_mouse = {'K0040', 'K0042'};
@@ -22,9 +22,9 @@ name_sex = {}; % For all mice leave empty
 name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
-name_strain = {}; % For all mice leave empty
-% name_strain = {'5xFAD x C57BL/6J'};
+% name_strain = {};
 % name_strain = {'B6;C3-Tg(Prnp-MAPT*P301S)PS19Vle/J (008169) x C57BL/6J'}; % For all mice leave empty
+name_strain = {'5xFAD x C57BL/6J'};
 
 % Age limits in months [min max]
 age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8
@@ -41,8 +41,8 @@ hour_limit = [-1 72];
 dur_bin = minutes(1); % Duration of bins for saving, can always be made longer later for plotting
 
 % Load previously processed files if they exist?
-% flag_load_prior = true;
-flag_load_prior = false;
+flag_load_prior = true;
+% flag_load_prior = false;
 
 %% Based on above parameters, identify sessions and video files
 [tbl_sub, tbl_session] = CamusIdentifySessions(camus_dir.spreadsheet, ...
@@ -67,7 +67,6 @@ dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even
 
 t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
 for i_row = 1:size(tbl_sub, 1)
-    fprintf('%3d/%3d: %s: %s: %s\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, tbl_sub.Substance{i_row}, tbl_sub.DateSession(i_row))
     [tbl_bin, tbl_file] = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
 
     % Redistribute features from binned table to parent table columns

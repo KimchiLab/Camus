@@ -121,7 +121,20 @@ for i_row = 1:size(tbl_sub, 1)
     end
     
     % Save complete session to extract features in next function
-    tbl_dlc = vertcat(cell_table{:}); % Out of memory with 64GB when doing multiple sessions simultaneously (>=36). Max would be 128 on current analysis machine: 4 x DDR DIMM sockets supporting up to 128 GB (32 GB single DIMM capacity) of system memory 
+    % check appropriate/uniform number of columns: Sometimes there are extra columns loaded by Matlab for unclear reasons. 
+    cell_size = cellfun(@size, cell_table, 'UniformOutput', false);
+    mat_size = vertcat(cell_size{:});
+    num_col = mat_size(:, 2);
+    if numel(unique(num_col)) > 1
+        mode_num_col = mode(num_col);
+        idx_outlier = find(num_col ~= mode_num_col);
+        for i_outlier = 1:numel(idx_outlier)
+            % Remove "ExtraVar columns"
+            mask_extra = startsWith(cell_table{idx_outlier(i_outlier)}.Properties.VariableNames, 'ExtraVar');
+            cell_table{idx_outlier(i_outlier)} = cell_table{idx_outlier(i_outlier)}(:, ~mask_extra);
+        end
+    end
+    tbl_dlc = vertcat(cell_table{:}); % Need to manually delete them for now? Out of memory with 64GB when doing multiple sessions simultaneously (>=36). Max would be 128 on current analysis machine: 4 x DDR DIMM sockets supporting up to 128 GB (32 GB single DIMM capacity) of system memory 
     clear cell_table;
     if numel(tbl_dlc)
         % Check quickly if enough  frames were found
