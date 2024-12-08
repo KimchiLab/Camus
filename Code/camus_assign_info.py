@@ -63,10 +63,10 @@ while idx_cam < len(df['DevicePath']):
 
     # Text display settings
     font = cv2.FONT_HERSHEY_SIMPLEX
-    org = (20, 20)
-    fontScale = 0.5
+    org = (20, 60)
+    fontScale = 2
     color = (0, 0, 255)  # Blue in BGR
-    thickness = 1  # Line thickness in pixels
+    thickness = 4  # Line thickness in pixels
     window_name = f'Camus Assign Camera Info: camera ({idx_cam+1}/{len(format_device_paths)}) {assigned_cam_num} : {temp_name} : {temp_path}'
     
     while True:
@@ -77,7 +77,7 @@ while idx_cam < len(df['DevicePath']):
         frame = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
         
         # Put text on image
-        frame = cv2.putText(frame, f'Assigned CameraNum= {assigned_cam_num}, DeviceName= {temp_name}', org, font, fontScale, color, thickness, cv2.LINE_AA)
+        frame = cv2.putText(frame, f"Assigned#= {assigned_cam_num}", org, font, fontScale, color, thickness, cv2.LINE_AA)
         
         # Show frame in window
         cv2.imshow(window_name, frame)
