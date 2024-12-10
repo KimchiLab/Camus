@@ -38,7 +38,7 @@ for i_mouse = 1:max(hash_mouseid)
 %     filename_server_csv = filename_server_csv(~contains(filename_server_csv, 'DLC', 'IgnoreCase', true));
 
     % Get datetimes for each file
-    tokens = regexpi(filename_server_avi, '^([A-Za-z\d]{1,5})_(\d{8})-(\d{6})_Cam(\d{1,3})', 'tokens');
+    tokens = regexpi(filename_server_avi, '^([A-Za-z\d]{1,6})_(\d{8})-(\d{6})_Cam(\d{1,3})', 'tokens');
     if isempty(tokens)
         fprintf('No video files found for ID %s!!!\n', mouseid{i_mouse});
         continue;

@@ -5,9 +5,11 @@ function [tbl_file, tbl_feature] = CamusSessionsFeatureExtraction(camus_dir, tbl
 current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', ...
     'Rearing', 'Feeding', 'Drinking', ...
     'NestletPresent', 'NestletLikelihood', 'NestletPresentMasked', ...
-    'NestletVelocity', 'NestletVelocityMasked', 'TouchNestlet', ...
-    'NestPresent', 'NestPresentNumPoint', 'NestLikelihood'};
-    % , 'NestVelocity', 'TouchNest', ...
+    'Nestlet_x', 'Nestlet_y', 'NestletVelocity', 'NestletVelocityMasked', 'TouchNestlet', ...
+    'NestPresent', 'NestPresentNumPoint', 'NestLikelihood', 'TouchNest', ...
+    };
+    % Commented out since these features are not used or validated yet
+    % 'NestPresent', 'NestPresentNumPoint', 'NestLikelihood', 'NestVelocity', 'TouchNest', ...
     % 'NestCircle_x', 'NestCircle_y', 'NestCircleDiam', 'NestCircleArea', ...
     % 'NestEllipseMaxDiam', 'NestEllipseArea', ...
     % 'Thigmotaxis'};
@@ -193,56 +195,58 @@ for i_row = 1:size(tbl_sub, 1)
     % Calculate the 'Nest Interaction' feature
     tbl_feature.TouchNest = (dist_head_nest < 65) & (dist_nosetip_nest_x < 10);
 
-%     % NestArea extraction: Circle method
-%     % Extract x and y coordinates of nest points
-%     nest_x = nan(size(tbl_dlc, 1), numel(nest_points));
-%     nest_y = nan(size(tbl_dlc, 1), numel(nest_points));
-%     for i_col = 1:numel(nest_points)
-%         [nest_x(:, i_col), nest_y(:, i_col)] = DlcJointPoint(tbl_dlc, nest_points{i_col}, p_thresh);
-%     end
-%     NestCircle_x = nan(size(tbl_dlc, 1), 1);
-%     NestCircle_y = nan(size(tbl_dlc, 1), 1);
-%     NestCircle_r = nan(size(tbl_dlc, 1), 1);
-%     parfor i_frame = 1:numel(NestCircle_r)
-%         temp_data = [nest_x(i_frame, :); nest_y(i_frame, :)];
-%         mask_notnan = ~isnan(temp_data);
-%         if sum(mask_notnan(1, :)) >= 3 % At least n points required to compute fit
-%             par = fit_circle_TaubinSVD([temp_data(1, mask_notnan(1, :)); temp_data(2, mask_notnan(2, :))]');
-%             if numel(par) == 3
-%                 NestCircle_x(i_frame) = par(1);
-%                 NestCircle_y(i_frame) = par(2);
-%                 NestCircle_r(i_frame) = par(3);
-%             end
-%         end
-%     end
-%     tbl_feature.NestCircle_x = NestCircle_x;
-%     tbl_feature.NestCircle_y = NestCircle_y;
-%     distance = (diff(NestCircle_x).^2 + diff(NestCircle_y).^2) .^ 0.5;  % in units of pixels
-%     tbl_feature.NestVelocity = [NaN; distance ./ seconds(diff(tbl_feature.dts_frame))];  % in units of pixels / sec;
-%     tbl_feature.NestCircleDiam = NestCircle_r * 2;
-%     tbl_feature.NestCircleArea = pi * (tbl_feature.NestCircleDiam/2).^2;
-% 
-%     % NestArea extraction: Ellipse method
-%     % Extract x and y coordinates of nest points
-%     nest_max_diam = nan(size(tbl_dlc, 1), 1);
-%     nest_a_diam = nan(size(tbl_dlc, 1), 1);
-%     nest_b_diam = nan(size(tbl_dlc, 1), 1);
-%     parfor i_frame = 1:size(tbl_dlc, 1)
-%         temp_data = [nest_x(i_frame, :); nest_y(i_frame, :)];
-%         mask_notnan = ~isnan(temp_data);
-%         if sum(mask_notnan(1, :)) >= 5 % At least n points required to compute fit
-%             ellipse_t = fit_ellipse(temp_data(1, mask_notnan(1, :)), temp_data(2, mask_notnan(2, :)));
-%             if numel(ellipse_t.long_axis) && ~isnan(ellipse_t.long_axis)
-%                 nest_max_diam(i_frame) = ellipse_t.long_axis;
-%                 nest_a_diam(i_frame) = ellipse_t.X0;
-%                 nest_b_diam(i_frame) = ellipse_t.Y0;
-%             end
-%         end
-%     end
-%     % Calculate the area of the ellipses
-%     tbl_feature.NestEllipseMaxDiam = nest_max_diam;
-%     tbl_feature.NestEllipseArea = pi * nest_a_diam .* nest_b_diam;
-% 
+    % Commented out since these features are not used or validated yet
+    % 'NestCircle_x', 'NestCircle_y', 'NestCircleDiam', 'NestCircleArea', ...
+    % % NestArea extraction: Circle method
+    % % Extract x and y coordinates of nest points
+    % nest_x = nan(size(tbl_dlc, 1), numel(nest_points));
+    % nest_y = nan(size(tbl_dlc, 1), numel(nest_points));
+    % for i_col = 1:numel(nest_points)
+    %     [nest_x(:, i_col), nest_y(:, i_col)] = DlcJointPoint(tbl_dlc, nest_points{i_col}, p_thresh);
+    % end
+    % NestCircle_x = nan(size(tbl_dlc, 1), 1);
+    % NestCircle_y = nan(size(tbl_dlc, 1), 1);
+    % NestCircle_r = nan(size(tbl_dlc, 1), 1);
+    % parfor i_frame = 1:numel(NestCircle_r)
+    %     temp_data = [nest_x(i_frame, :); nest_y(i_frame, :)];
+    %     mask_notnan = ~isnan(temp_data);
+    %     if sum(mask_notnan(1, :)) >= 3 % At least n points required to compute fit
+    %         par = fit_circle_TaubinSVD([temp_data(1, mask_notnan(1, :)); temp_data(2, mask_notnan(2, :))]');
+    %         if numel(par) == 3
+    %             NestCircle_x(i_frame) = par(1);
+    %             NestCircle_y(i_frame) = par(2);
+    %             NestCircle_r(i_frame) = par(3);
+    %         end
+    %     end
+    % end
+    % tbl_feature.NestCircle_x = NestCircle_x;
+    % tbl_feature.NestCircle_y = NestCircle_y;
+    % distance = (diff(NestCircle_x).^2 + diff(NestCircle_y).^2) .^ 0.5;  % in units of pixels
+    % tbl_feature.NestVelocity = [NaN; distance ./ seconds(diff(tbl_feature.dts_frame))];  % in units of pixels / sec;
+    % tbl_feature.NestCircleDiam = NestCircle_r * 2;
+    % tbl_feature.NestCircleArea = pi * (tbl_feature.NestCircleDiam/2).^2;
+    % 
+    % % NestArea extraction: Ellipse method
+    % % Extract x and y coordinates of nest points
+    % nest_max_diam = nan(size(tbl_dlc, 1), 1);
+    % nest_a_diam = nan(size(tbl_dlc, 1), 1);
+    % nest_b_diam = nan(size(tbl_dlc, 1), 1);
+    % parfor i_frame = 1:size(tbl_dlc, 1)
+    %     temp_data = [nest_x(i_frame, :); nest_y(i_frame, :)];
+    %     mask_notnan = ~isnan(temp_data);
+    %     if sum(mask_notnan(1, :)) >= 5 % At least n points required to compute fit
+    %         ellipse_t = fit_ellipse(temp_data(1, mask_notnan(1, :)), temp_data(2, mask_notnan(2, :)));
+    %         if numel(ellipse_t.long_axis) && ~isnan(ellipse_t.long_axis)
+    %             nest_max_diam(i_frame) = ellipse_t.long_axis;
+    %             nest_a_diam(i_frame) = ellipse_t.X0;
+    %             nest_b_diam(i_frame) = ellipse_t.Y0;
+    %         end
+    %     end
+    % end
+    % % Calculate the area of the ellipses
+    % tbl_feature.NestEllipseMaxDiam = nest_max_diam;
+    % tbl_feature.NestEllipseArea = pi * nest_a_diam .* nest_b_diam;
+
     % Rearing: When is mouse rearing: 
     % Head out of frame but lower body still in frame, esp at edge
     % Or head in frame but lower body not: standing up in center

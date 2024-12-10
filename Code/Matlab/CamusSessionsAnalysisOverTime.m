@@ -22,7 +22,8 @@ name_sex = {}; % For all mice leave empty
 name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
-% name_strain = {}; % For all mice leave empty
+% name_strain = {};
+% name_strain = {'B6;C3-Tg(Prnp-MAPT*P301S)PS19Vle/J (008169) x C57BL/6J'}; % For all mice leave empty
 name_strain = {'5xFAD x C57BL/6J'};
 
 % Age limits in months [min max]
@@ -66,7 +67,6 @@ dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even
 
 t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
 for i_row = 1:size(tbl_sub, 1)
-    fprintf('%3d/%3d: %s: %s: %s\n', i_row, size(tbl_sub, 1), tbl_sub.MouseID{i_row}, tbl_sub.Substance{i_row}, tbl_sub.DateSession(i_row))
     [tbl_bin, tbl_file] = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
 
     % Redistribute features from binned table to parent table columns
