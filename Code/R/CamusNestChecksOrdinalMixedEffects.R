@@ -3,6 +3,9 @@ library(readxl)  # For reading Excel files
 library(dplyr)   # For data manipulation
 library(tidyr)   # For data reshaping
 library(ordinal) # For ordinal mixed effects modeling
+library(ggplot2) # For visualization
+library(emmeans)    
+
 
 # Load the data from Excel file
 MouseColony <- read_excel("R-Studio Kimchi Lab/MouseColony.xlsx", sheet = "Camus Nest Checks Images")
@@ -53,6 +56,27 @@ model <- clmm(
   link = "logit"            # Specify the link function
 )
 
-# Display the model summary
 summary(model)
+
+
+#Plotting relationship between variables 
+ggplot(MouseColony_long, aes(x = Day, fill = NestingScore)) +
+  geom_bar(position = "stack") +  # Change 'position' to 'stack'
+  facet_wrap(~ Group + Sex) +    # Facet by Group and Sex
+  theme_minimal() +
+  labs(
+    title = "Nesting Scores Stacked by Day",
+    x = "Day",
+    y = "Count",
+    fill = "Nesting Score"
+  ) +
+  theme(
+    text = element_text(size = 12),
+    strip.text = element_text(face = "bold")
+  )
+
+
+# Obtain marginal means 
+emms <- emmeans(model, ~ Day * Group * Sex)
+summary(emms)  # View the marginal means
 
