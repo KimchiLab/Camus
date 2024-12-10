@@ -3,16 +3,16 @@ cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory
 camus_dir = CamusDir();
 
 %% Set Parameters for which Sessions to Analyze
-name_lightdark = {}; % For all leave empty
+% name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Dark', 'Light'};
-% name_lightdark = {'Dark'};
+name_lightdark = {'Dark'};
 % name_lightdark = {'Light'};
 
-name_substance = {}; % For all leave empty
+% name_substance = {}; % For all leave empty
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
 % name_substance = {'None', 'Sal'};
 % name_substance = {'Sal', 'Scop'};
-% name_substance = {'None'};
+name_substance = {'None'};
 
 name_mouse = {}; % For all mice leave empty
 % name_mouse = {'K0040', 'K0042'};
@@ -22,8 +22,8 @@ name_sex = {}; % For all mice leave empty
 name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
-name_strain = {}; % For all mice leave empty
-% name_strain = {'5xFAD x C57BL/6J'};
+% name_strain = {}; % For all mice leave empty
+name_strain = {'5xFAD x C57BL/6J'};
 
 % Age limits in months [min max]
 age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise specify as number of months, e.g. = 8

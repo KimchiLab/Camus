@@ -12,9 +12,11 @@ if exist(fullfile_log, 'file')
 end
 
 % Choose which file to load
-filename_load = tbl_log.Filename{end}; % Loads last merged file
+% filename_load = tbl_log.Filename{end}; % Loads last merged file
 % filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file 
-% filename_load = 'CamusSessionsDbBinFeatures-20240730-194646.mat';
+% filename_load = 'CamusSessionsDbBinFeatures-20241203-225419.mat';
+filename_load = 'CamusSessionsDbBinFeatures-20241205-152900.mat';
+% filename_load = 'CamusSessionsDbBinFeatures-20241204-181920.mat'; % None sessions all for Camus 
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -42,7 +44,7 @@ end
 
 % Add Age categories
 tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
-[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 5, 8, 24]);
+[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 9, 12, 24]);
 for i_cat = 1:numel(cat_count)
     tbl_sub.AgeBin(cat_temp == i_cat) = {sprintf('%d-%dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
 end
@@ -69,9 +71,9 @@ tbl_db = tbl_sub;
 % col_bin_data = {'bin_NestCircleArea'};
 col_bin_data = {
     'bin_Velocity'           
-    % 'bin_Feeding'            
-    % 'bin_Drinking'           
-    % 'bin_NestletPresent'   
+    'bin_Feeding'            
+    'bin_Drinking'           
+    'bin_NestletPresent'   
     % 'bin_NestletPresentMasked'
     % 'bin_NestletLikelihood'
     % 'bin_TouchNestlet'       
@@ -92,8 +94,8 @@ col_bin_data = {
 % dur_bin_new = dur_bin;
 % dur_bin_new = minutes(1); % To rebin
 % dur_bin_new = minutes(10); % To rebin
-dur_bin_new = minutes(30); % To rebin
-% dur_bin_new = hours(1); % To rebin
+% dur_bin_new = minutes(30); % To rebin
+Rdur_bin_new = hours(1); % To rebin
 % dur_bin_new = hours(2); % To rebin
 % dur_bin_new = hours(4); % To rebin
 % dur_bin_new = hours(6); % To rebin
@@ -199,8 +201,8 @@ for i_plan = 1:size(tbl_plan, 1)
     % Plot/Analyze restricted sessions
     str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
     colors = split(tbl_plan.Colors{i_plan}, ';');
-    % h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
-    h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
+    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
+    % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
 
 end

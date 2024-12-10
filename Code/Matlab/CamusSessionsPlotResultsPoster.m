@@ -113,9 +113,9 @@ plotset.text_raster_labels = tbl_sub.MouseID;
 if ~exist('dur_bin_new', 'var')
     % Reformat bins if needed
     % dur_bin_new = minutes(1); % To rebin
-    dur_bin_new = minutes(10); % To rebin
+    % dur_bin_new = minutes(10); % To rebin
     % dur_bin_new = minutes(30); % To rebin
-    % dur_bin_new = hours(1); % To rebin
+    dur_bin_new = hours(1); % To rebin
     % dur_bin_new = hours(2); % To rebin
     % dur_bin_new = hours(4); % To rebin
 end
@@ -130,7 +130,7 @@ temp_bin_dur = minutes(10);
 bin_edges = duration(days(0):temp_bin_dur:days(1));
 % hist_start = histogram(timeofday(all_dts_start), bin_edges);
 [hist_val, hist_edges] = histcounts(timeofday(all_dts_start), bin_edges);
-[val_max, idx_max] = max(hist_val);
+[~, idx_max] = max(hist_val);
 mean_dts_start = hist_edges(idx_max) + temp_bin_dur/2;
 mean_dts_start.Format = 'hh:mm:ss';
 % mean_dts_start = mean(timeofday(dts_bin_center(:, 1)), 'omitnan');
