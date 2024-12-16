@@ -62,6 +62,9 @@ flag_load_prior = true;
 % end
 % fclose(fid);
 
+% %% Reverse tbl_sub?
+% tbl_sub = tbl_sub(end:-1:1, :);
+
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
 dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)
 
