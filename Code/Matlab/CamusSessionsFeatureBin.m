@@ -28,8 +28,8 @@ for i_row = 1:size(tbl_sub, 1)
                 % %%% Check that all planned current features are present
                 [~, tbl_feature] = CamusSessionsFeatureExtraction();
                 name_planned_feature = strcat('bin_', tbl_feature.Properties.VariableNames);
-                field_discrepant = setxor(tbl_bin.Properties.VariableNames, name_planned_feature);
-                if isempty(field_discrepant)
+                num_missing = sum(~ismember(name_planned_feature, tbl_bin.Properties.VariableNames));
+                if 0 == num_missing
                     return;
                 end
             end
