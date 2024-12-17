@@ -105,11 +105,11 @@ dur_bin_new = hours(1); % To rebin
 
 %% Abbreviate fields if needed
 % Temporarily abbreviate/shorten text field
-tbl_db.SubstanceAbbrev = tbl_db.Substance;
-str_shorten = {'LPS', 'Scop', 'Sal'};
+tbl_db.SubAbbrev = tbl_db.Substance;
+str_shorten = {'LPS', 'Scop', 'Sal', 'Poly I:C'};
 for i_short = 1:numel(str_shorten)
     mask_string = startsWith(tbl_db.Substance, str_shorten{i_short});
-    tbl_db.SubstanceAbbrev(mask_string) = repmat(str_shorten(i_short), sum(mask_string), 1);
+    tbl_db.SubAbbrev(mask_string) = repmat(str_shorten(i_short), sum(mask_string), 1);
 end
 
 % %% Create global tall table for possible Linear Mixed Effects Model in R
