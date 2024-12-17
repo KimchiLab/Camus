@@ -15,10 +15,11 @@ end
 % filename_load = tbl_log.Filename{end}; % Loads last merged file
 % filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file 
 % filename_load = 'CamusSessionsDbBinFeatures-20241203-225419.mat';
-filename_load = 'CamusSessionsDbBinFeatures-20241205-152900.mat';
+% filename_load = 'CamusSessionsDbBinFeatures-20241205-152900.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20241204-181920.mat'; % None sessions all for Camus 
 % filename_load = 'CamusSessionsDbBinFeatures-20240730-194646.mat';
-filename_load = 'CamusSessionsDbBinFeatures-20241112-202726.mat';
+% filename_load = 'CamusSessionsDbBinFeatures-20241112-202726.mat';
+filename_load = 'CamusSessionsDbBinFeatures-20241216-212204.mat'; % All dark sessions to date
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
