@@ -243,6 +243,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
     temp_filename = str_title;
     temp_filename = regexprep(temp_filename, '[ :=;,]', '_'); % makeValidName has 63 char limit
     temp_filename = regexprep(temp_filename, '\.', ''); % makeValidName has 63 char limit
+    temp_filename = regexprep(temp_filename, '/', ''); % makeValidName has 63 char limit
 
     % Save figure?
     camus_dir = CamusDir();
@@ -250,7 +251,6 @@ for i_col_bin_data = 1:numel(col_bin_data)
         temp_filename, ...
         matlab.lang.makeValidName(sprintf('Data: %s', name_data)), ...
         strrep(sprintf('%s', dur_bin_new), ' ', ''));
-    filename_fig = matlab.lang.makeValidName(filename_fig);
     % ExportPNG(fullfile(camus_dir.fig, filename_fig));
     ExportPicFullOrient(fullfile(camus_dir.fig, filename_fig));
 end
