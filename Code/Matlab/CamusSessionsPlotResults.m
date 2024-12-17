@@ -180,7 +180,9 @@ for i_col_bin_data = 1:numel(col_bin_data)
     end
     
     % Plot data
-    h_fig(i_col_bin_data) = figure('Windowstyle', 'docked');
+    % h_fig(i_col_bin_data) = figure('Windowstyle', 'docked');
+    h_fig(i_col_bin_data) = clf;
+    h_fig(i_col_bin_data).WindowStyle = 'docked';
     [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
     
     % Plot Title
@@ -244,6 +246,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
     temp_filename = regexprep(temp_filename, '[ :=;,]', '_'); % makeValidName has 63 char limit
     temp_filename = regexprep(temp_filename, '\.', ''); % makeValidName has 63 char limit
     temp_filename = regexprep(temp_filename, '/', ''); % makeValidName has 63 char limit
+    temp_filename = regexprep(temp_filename, '*', ''); % makeValidName has 63 char limit
 
     % Save figure?
     camus_dir = CamusDir();

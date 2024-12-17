@@ -19,7 +19,7 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20241204-181920.mat'; % None sessions all for Camus 
 % filename_load = 'CamusSessionsDbBinFeatures-20240730-194646.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20241112-202726.mat';
-filename_load = 'CamusSessionsDbBinFeatures-20241216-214319.mat'; % All dark sessions to date
+filename_load = 'CamusSessionsDbBinFeatures-20241217-091548.mat'; % All dark sessions to date
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
