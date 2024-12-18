@@ -15,9 +15,13 @@
 % http://www.mathworks.com/support/solutions/data/1-19LQF.html?solution=1-19LQF
 % http://www.sccn.ucsd.edu/eeglab/printfig.html
 
-function ExportPicFullOrient(save_name, paper_orient, paper_size, str_res)
+function ExportPicFullOrient(save_name, paper_orient, paper_size, str_res, flag_pdf)
 
 % get(gcf, 'PaperOrientation')
+
+if ~exist('flag_pdf', 'var')
+    flag_pdf = true;
+end
 
 if nargin < 2 
     paper_orient = 'l';
@@ -66,19 +70,21 @@ end
 
 
 warning('off', 'MATLAB:print:DeprecatedOptionAdobecset');
-% Some features below only work in earlier versions of Matlab
-[str_ver, str_date] = version;
-vec_date = datevec(str_date);
-if vec_date(1) <= 2013
-    print('-dpsc2', '-noui', '-adobecset', '-painters', [save_name '.ps']);
-elseif vec_date(1) <= 2016
-    %     set(gcf, 'PaperOrientation', 'landscape');
-    print('-dpsc2', '-noui', '-painters', [save_name '.ps']);
-else
-    %     set(gcf,'PaperPositionMode','manual'); % Better for R2017a+?
-    %     orient(gcf,'landscape'); % works better in R2017a than properties above
-    %     print('-dpsc2', '-noui', '-painters', '-fillpage', [save_name '.ps']); % "Restores" maximized window in R2018a
-    print('-dpdf', '-noui', '-painters', '-fillpage', [save_name '.pdf']);
+if flag_pdf
+    % Some features below only work in earlier versions of Matlab
+    [str_ver, str_date] = version;
+    vec_date = datevec(str_date);
+    if vec_date(1) <= 2013
+        print('-dpsc2', '-noui', '-adobecset', '-painters', [save_name '.ps']);
+    elseif vec_date(1) <= 2016
+        %     set(gcf, 'PaperOrientation', 'landscape');
+        print('-dpsc2', '-noui', '-painters', [save_name '.ps']);
+    else
+        %     set(gcf,'PaperPositionMode','manual'); % Better for R2017a+?
+        %     orient(gcf,'landscape'); % works better in R2017a than properties above
+        %     print('-dpsc2', '-noui', '-painters', '-fillpage', [save_name '.ps']); % "Restores" maximized window in R2018a
+        print('-dpdf', '-noui', '-painters', '-fillpage', [save_name '.pdf']);
+    end
 end
 
 % get(gcf, 'PaperOrientation')

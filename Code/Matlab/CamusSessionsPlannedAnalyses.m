@@ -47,7 +47,9 @@ end
 
 % Add Age categories
 tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
-[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 9, 12, 24]);
+% [cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 9, 12, 24]);
+[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [2, 7, 12]);
+tbl_sub.AgeBin = repmat("", size(tbl_sub, 1), 1);
 for i_cat = 1:numel(cat_count)
     tbl_sub.AgeBin(cat_temp == i_cat) = {sprintf('%d-%dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
 end
@@ -73,23 +75,23 @@ tbl_db = tbl_sub;
 % col_bin_data(strcmpi(col_bin_data, 'bin_dts_frame')) = [];
 % col_bin_data = {'bin_NestCircleArea'};
 col_bin_data = {
-    'bin_Velocity'           
-    'bin_Feeding'            
-    'bin_Drinking'           
-    'bin_NestletPresent'   
+    % 'bin_Feeding'            
+    % 'bin_Drinking'           
+    % 'bin_NestletPresent'   
     % 'bin_NestletPresentMasked'
     % 'bin_NestletLikelihood'
     % 'bin_TouchNestlet'       
     % 'bin_NestletVelocityMasked'
     % 'bin_NestPresent'        
     % 'bin_NestPresentNumPoint'
-    'bin_NestLikelihood'     
+    % 'bin_NestLikelihood'     
     % 'bin_TouchNest'          
     % 'bin_NestVelocity'       
     % 'bin_NestCircleDiam'     
     % 'bin_NestCircleArea'     
     % 'bin_NestEllipseMaxDiam' 
     % 'bin_NestEllipseArea'    
+    'bin_Velocity'           
 };
 
 %% Define bin duration of interest
@@ -204,7 +206,8 @@ for i_plan = 1:size(tbl_plan, 1)
     % Plot/Analyze restricted sessions
     str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
     colors = split(tbl_plan.Colors{i_plan}, ';');
-    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
+    h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
+    % h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
 

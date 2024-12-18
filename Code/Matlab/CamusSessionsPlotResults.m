@@ -93,7 +93,8 @@ plotset.text_raster_fontsize = 8;
 % plotset.line_width = 0.5;
 plotset.line_width = 1;
 % plotset.boundaries = [0.7 0.9 0.75 0.9];
-plotset.boundaries = [0.13 0.97, 0.08 0.95];
+% plotset.boundaries = [0.13 0.97, 0.08 0.95];
+plotset.boundaries = [0.18 0.99, 0.08 0.95];
 plotset.margins = [0.02 0.02 0.02];
 plotset.frac_raster_vert = 0.4;
 plotset.c_lim_percentile = 5; % Percentile for color limits
@@ -197,12 +198,14 @@ for i_col_bin_data = 1:numel(col_bin_data)
     end
     temp_title = sprintf('%sData:%s', temp_title, name_data);
     h_title = title(grid_raster, temp_title);
-    set(h_title, 'FontSize', plotset.font_size * 1.2);
+    set(h_title, 'FontSize', plotset.font_size * 1.0);
     plotset.h_legend.FontSize = plotset.font_size;
 
     % X Axis: Ticks & label
-    xlabel(grid_peth, 'Time of session (h:mm)') 
-    grid_peth.XAxis.TickLabelFormat = 'hh:mm';
+    xlabel(grid_peth, 'Time of session (hours)') 
+    grid_peth.XAxis.TickLabelFormat = 'h';
+    % xlabel(grid_peth, 'Time of session (h:mm)') 
+    % grid_peth.XAxis.TickLabelFormat = 'hh:mm';
     set(grid_raster, 'TickDir','out');
     try
         grid_raster.XAxis.TickLabelFormat = 'hh:mm';
@@ -254,6 +257,6 @@ for i_col_bin_data = 1:numel(col_bin_data)
         temp_filename, ...
         matlab.lang.makeValidName(sprintf('Data: %s', name_data)), ...
         strrep(sprintf('%s', dur_bin_new), ' ', ''));
-    % ExportPNG(fullfile(camus_dir.fig, filename_fig));
-    ExportPicFullOrient(fullfile(camus_dir.fig, filename_fig));
+    ExportPNG(fullfile(camus_dir.fig, filename_fig));
+    % ExportPicFullOrient(fullfile(camus_dir.fig, filename_fig));
 end
