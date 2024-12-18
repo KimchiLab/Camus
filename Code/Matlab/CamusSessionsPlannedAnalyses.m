@@ -75,16 +75,16 @@ tbl_db = tbl_sub;
 % col_bin_data(strcmpi(col_bin_data, 'bin_dts_frame')) = [];
 % col_bin_data = {'bin_NestCircleArea'};
 col_bin_data = {
-    % 'bin_Feeding'            
+    'bin_Feeding'            
     % 'bin_Drinking'           
     % 'bin_NestletPresent'   
     % 'bin_NestletPresentMasked'
-    % 'bin_NestletLikelihood'
+    'bin_NestletLikelihood'
     % 'bin_TouchNestlet'       
     % 'bin_NestletVelocityMasked'
     % 'bin_NestPresent'        
     % 'bin_NestPresentNumPoint'
-    % 'bin_NestLikelihood'     
+    'bin_NestLikelihood'     
     % 'bin_TouchNest'          
     % 'bin_NestVelocity'       
     % 'bin_NestCircleDiam'     
