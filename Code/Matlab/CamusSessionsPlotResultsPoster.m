@@ -209,8 +209,8 @@ for i_col_bin_data = 1:numel(col_bin_data)
         temp_title = '';
     end
     % temp_title = sprintf('%sData:%s', temp_title, name_data);
-    h_title = title(grid_raster, temp_title);
-    set(h_title, 'FontSize', plotset.font_size * 0.8);
+%     h_title = title(grid_raster, temp_title);
+%     set(h_title, 'FontSize', plotset.font_size * 0.8);
     plotset.h_legend.FontSize = plotset.font_size;
 
     % X Axis: Ticks & label
