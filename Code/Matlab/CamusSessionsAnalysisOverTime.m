@@ -66,7 +66,7 @@ flag_load_prior = true;
 % tbl_sub = tbl_sub(end:-1:1, :);
 
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
-dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)
+% dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)
 
 t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
 for i_row = 1:size(tbl_sub, 1)
