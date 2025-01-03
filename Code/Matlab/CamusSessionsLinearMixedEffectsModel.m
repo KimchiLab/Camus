@@ -12,8 +12,8 @@ if exist(fullfile_log, 'file')
 end
 
 % Choose which file to load
- filename_load = tbl_log.Filename{end}; % Loads last merged file
-% filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file
+ % filename_load = tbl_log.Filename{end}; % Loads last merged file
+filename_load = 'CamusSessionsDbBinFeatures-20250102-115308.mat'; % Specify file
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -41,7 +41,7 @@ end
 
 % Add Age categories
 tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
-[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 5, 8, 24]);
+[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 9, 17]);
 for i_cat = 1:numel(cat_count)
     tbl_sub.AgeBin(cat_temp == i_cat) = {sprintf('%d-%dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
 end
@@ -172,6 +172,7 @@ for i_mouse = 1:size(data, 1)
         tbl_lme.Genotype{i_row} = tbl_restrict.Genotype{i_mouse};
         tbl_lme.Substance{i_row} = tbl_restrict.Substance{i_mouse};
         tbl_lme.Duration(i_row) = x_coords(i_bin);
+        tbl_lme.AgeBin{i_row} = tbl_restrict.AgeBin{i_mouse};
         tbl_lme.Day(i_row) = ceil(days(x_coords(i_bin)));
     end
 end
@@ -194,4 +195,4 @@ mdl_interactions = fitlme(tbl_lme, ...
     % 'Value ~ Genotype * Substance * IsDay1 + (1|MouseID)');
 
 %% Export to R
-writetable(tbl_lme, fullfile(camus_dir.analysis, 'TableLmeForR-SalScop-5xFAD-Velocity'));
+writetable(tbl_lme, fullfile(camus_dir.analysis, 'TableLmeForR-None-5xFAD-Velocity'));
