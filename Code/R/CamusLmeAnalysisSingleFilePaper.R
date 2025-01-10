@@ -1,4 +1,7 @@
-# Load necessary libraries
+dev.off()
+rm(list = ls())
+
+#Load necessary libraries
 library(lme4)
 library(lmerTest)  # For p-values in lme4 models
 library(emmeans)
@@ -166,26 +169,26 @@ subdata$Resp <- subdata$Value
 subdata$RespLog <- log10(subdata$Resp)
 
 # Plot Restricted data
-boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
-boxplot(Resp ~ Sex * LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
-boxplot(Resp ~ LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
-boxplot(Resp ~ Sex * LightDark * Day, col=c("red2", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(RespLog ~ Sex * LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ Sex * LightDark * Day, col=c("red2", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
 
 # Linear Mixed-Effects Model
-model <- lmer(Resp ~ Sex * LightDark * DayFactor + (1 | MouseID), data = subdata)
-anova(model)  # Type III ANOVA
+model_log <- lmer(RespLog ~ Sex * LightDark * DayFactor + (1 | MouseID), data = subdata)
+anova(model_log)  # Type III ANOVA
 
 # Check model fit diagnostics
-hist(residuals(model))
-qqnorm(residuals(model))
-plot(fitted(model), residuals(model))
+hist(residuals(model_log))
+qqnorm(residuals(model_log))
+plot(fitted(model_log), residuals(model_log))
 
 # Emmeans for interaction effects
-emm_specs <- emmeans(model, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs <- emmeans(model_log, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
 
 # Interaction plot
 g <- emmip(
-  model,
+  model_log,
   Sex ~ LightDark * DayFactor,
   CIs = TRUE,
   dodge = 0.15,
@@ -211,7 +214,7 @@ final_plot <- g +
   labs(
     title = NULL,  # Remove the title
     x = NULL,  # Remove x-axis label
-    y = "Feeding (au)",  # Update y-axis label
+    y = "Feeding (Log au)",  # Update y-axis label
     color = "Sex"  # Legend title
   ) +
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  # Add some space above and below data points for clarity
@@ -233,7 +236,7 @@ ggsave(
 print(final_plot)
 
 # Generate emmeans for Sex x LightDark x DayFactor
-emm_specs <- emmeans(model, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs <- emmeans(model_log, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
 
 # Define contrast vectors for Sex x LightDark x DayFactor
 MD1 <- c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)  # Male Dark Day 1
@@ -292,26 +295,26 @@ subdata$Resp <- subdata$Value
 subdata$RespLog <- log10(subdata$Resp)
 
 # Plot Restricted data
-boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
-boxplot(Resp ~ Sex * LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
-boxplot(Resp ~ LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
-boxplot(Resp ~ Sex * LightDark * Day, col=c("red2", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(RespLog ~ Sex * LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(RespLog ~ Sex * LightDark * Day, col=c("red2", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
 
 # Linear Mixed-Effects Model
-model <- lmer(Resp ~ Sex * LightDark * DayFactor + (1 | MouseID), data = subdata)
-anova(model)  # Type III ANOVA
+model_log <- lmer(RespLog ~ Sex * LightDark * DayFactor + (1 | MouseID), data = subdata)
+anova(model_log)  # Type III ANOVA
 
 # Check model fit diagnostics
-hist(residuals(model))
-qqnorm(residuals(model))
-plot(fitted(model), residuals(model))
+hist(residuals(model_log))
+qqnorm(residuals(model_log))
+plot(fitted(model_log), residuals(model_log))
 
 # Emmeans for interaction effects
-emm_specs <- emmeans(model, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs <- emmeans(model_log, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
 
 # Interaction plot
 g <- emmip(
-  model,
+  model_log,
   Sex ~ LightDark * DayFactor,
   CIs = TRUE,
   dodge = 0.15,
@@ -337,7 +340,7 @@ final_plot <- g +
   labs(
     title = NULL,  # Remove the title
     x = NULL,  # Remove x-axis label
-    y = "Drinking (au)",  # Update y-axis label
+    y = "Velocity (Log au)",  # Update y-axis label
     color = "Sex"  # Legend title
   ) +
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  # Add some space above and below data points for clarity
@@ -359,7 +362,7 @@ ggsave(
 print(final_plot)
 
 # Generate emmeans for Sex x LightDark x DayFactor
-emm_specs <- emmeans(model, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs <- emmeans(model_log, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
 
 # Define contrast vectors for Sex x LightDark x DayFactor
 MD1 <- c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)  # Male Dark Day 1
@@ -461,7 +464,13 @@ boxplot(Resp ~ interaction(AgeBin, LightDark, DayFactor),
 # Linear Mixed-Effects Model
 tryCatch({
   model <- lmer(Resp ~ AgeBin * LightDark * DayFactor + (1 | MouseID), data = subdata)
+  
+  model_glmm <- glmer(Resp ~ AgeBin * LightDark * DayFactor + (1 | MouseID),
+                      family = beta(link = "log"), data = subdata)
+  summary(model_glmm)
+  
   print(anova(model))  # Type III ANOVA
+  print(anova(model_glmm))
 }, error = function(e) {
   print("Error in model fitting:")
   print(e)
@@ -474,6 +483,15 @@ if (exists("model")) {
   qqline(residuals(model))
   plot(fitted(model), residuals(model), main = "Fitted vs Residuals", xlab = "Fitted", ylab = "Residuals")
 }
+
+# Diagnostics model_glmm
+if (exists("model_glmm")) {
+  hist(residuals(model_glmm), main = "Residuals", xlab = "Residuals")
+  qqnorm(residuals(model_glmm))
+  qqline(residuals(model_glmm))
+  plot(fitted(model_glmm), residuals(model_glmm), main = "Fitted vs Residuals", xlab = "Fitted", ylab = "Residuals")
+}
+
 
 # Emmeans for interaction effects
 if (exists("model")) {
