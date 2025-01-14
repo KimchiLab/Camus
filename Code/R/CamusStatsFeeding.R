@@ -11,22 +11,23 @@ library(car)         # Residual diagnostics
 library(patchwork)   # Combining multiple plots
 
 # ---- Set Working Directory ----
-# Adjust the path to your specific analysis folder
 setwd(r"(\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Analysis)")
 
-# ---- Configure R Environment ----
-# Set contrasts for type III tests
-options(contrasts = c("contr.sum", "contr.poly"))
 
-# Clear workspace
-rm(list = ls())
+# ---- Configure R Environment ----
+options(contrasts = c("contr.sum", "contr.poly"))
+rm(list = ls())  # Clear workspace
+
+# ---- Set Analysis Variable ----
+# Specify the variable you want to analyze
+analysis_variable <- "Feeding"  # Change to "Drinking", etc., as needed
 
 # ---- Load and Preprocess Data ----
-filename <- "TableLmeForR-None-WT-Feeding.txt"
+filename <- paste0("TableLmeForR-None-WT-", analysis_variable, ".txt")
 cat("Loading data from:", filename, "\n")
 alldata <- read.csv(filename)
 
-# Preprocessing: Convert columns to factors and set levels
+# Preprocess data
 alldata <- within(alldata, {
   MouseID <- factor(MouseID)
   Sex <- factor(Sex, levels = c("F", "M"))
@@ -36,41 +37,97 @@ alldata <- within(alldata, {
   DayFactor <- factor(Day, order = TRUE, levels = c("1", "2", "3"))
 })
 
-# Filter data: Focus on 'None' substance and WT genotype
+# Filter data for analysis
 subdata <- alldata %>%
   filter(Substance == "None" & Genotype == "WT")
 
 # ---- Step 1: Visualize Raw Data ----
-ggplot(subdata, aes(x = DayFactor, y = Value, color = Sex)) +
+raw_plot <- ggplot(subdata, aes(x = DayFactor, y = Value, color = Sex)) +
   geom_boxplot() +
   facet_wrap(~LightDark) +
-  labs(title = "Raw Feeding Data", x = "Day", y = "Feeding Value") +
+  labs(
+    title = paste("Raw", analysis_variable, "Data"),
+    x = "Day",
+    y = paste(analysis_variable, "Value")
+  ) +
   theme_pubr()
 
+# Save the raw data plot
+ggsave(
+  filename = paste0(analysis_variable, "_Raw_Data_Plot.png"),
+  plot = raw_plot,
+  width = 10,
+  height = 7
+)
+print(raw_plot)
+
+
+
 # ---- Step 2: Define Transformations ----
-# Define the IHS transformation function
+
+# Function to apply the Inverse Hyperbolic Sine (IHS) transformation
+# - `y`: Response variable (must be positive)
+# - `theta`: Scaling parameter for the transformation
 ihs_transform <- function(y, theta) {
-  if (theta <= 0) stop("Theta must be greater than 0")
-  log(theta * y + sqrt((theta^2 * y^2) + 1)) / theta
+  if (theta <= 0) stop("Theta must be greater than 0")  # Validate theta
+  log(theta * y + sqrt((theta^2 * y^2) + 1)) / theta   # IHS formula
 }
 
-# Apply transformations
+# Function to optimize the theta value for the IHS transformation
+# - `theta`: Candidate theta value
+# - `data`: Dataset containing the response variable (RespShifted)
+optimize_theta <- function(theta, data) {
+  # Apply the IHS transformation to the response variable
+  response_ihs <- ihs_transform(data$RespShifted, theta)
+  
+  # Fit a Generalized Linear Mixed Model (GLMM) with the transformed response
+  model <- glmmTMB(
+    response_ihs ~ Sex * LightDark * DayFactor + (1 | MouseID),  # Fixed and random effects
+    family = beta_family(link = "logit"),  # Beta family for non-integer response
+    data = data
+  )
+  
+  # Return the negative log-likelihood of the model (minimizing this improves fit)
+  return(-logLik(model))
+}
+
+# ---- Step 2.1: Prepare Data for Transformation ----
+# Add a small constant to the response variable to ensure positivity
+# - Required for transformations like log and IHS
+subdata <- subdata %>%
+  mutate(RespShifted = Value + 0.001)  # Small constant added to avoid log(0)
+
+# ---- Step 2.2: Calculate Optimized Theta ----
+# Use the `optimize` function to find the theta that minimizes the negative log-likelihood
+# - `interval`: Range for theta values to search within (adjust if needed)
+# - `data`: The filtered dataset (subdata)
+opt_result <- optimize(
+  f = optimize_theta,       # Function to optimize
+  interval = c(0.01, 10),   # Search range for theta (adjustable for other datasets)
+  data = subdata            # Dataset for model fitting
+)
+
+# Extract the optimal theta value
+theta_optimal <- opt_result$minimum
+cat("Optimized Theta:", theta_optimal, "\n")  # Print the result
+
+# ---- Step 2.3: Apply Transformations ----
+# Transform the response variable using various methods, including the optimized IHS
+# - Can be adjusted or expanded for additional transformations
 subdata <- subdata %>%
   mutate(
-    RespShifted = Value + 0.001,  # Shift to ensure positivity
-    LogResp = log(RespShifted),  # Log transformation
-    SqrtResp = sqrt(RespShifted),  # Square root transformation
-    InvResp = 1 / RespShifted,  # Reciprocal transformation
-    LogitResp = log(RespShifted / (1 - RespShifted)),  # Logit transformation
-    IHSTransResp = ihs_transform(RespShifted, 9.99994448680631)  # Optimized IHS transformation
+    LogResp = log(RespShifted),                        # Log transformation
+    SqrtResp = sqrt(RespShifted),                      # Square root transformation
+    InvResp = 1 / RespShifted,                         # Reciprocal transformation
+    LogitResp = log(RespShifted / (1 - RespShifted)),  # Logit transformation (ensure range 0 < y < 1)
+    IHSTransResp = ihs_transform(RespShifted, theta_optimal)  # Optimized IHS transformation
   )
 
 # ---- Step 3: Visualize Transformed Data ----
-# Create histograms for each transformation
 histograms <- list(
   ggplot(subdata, aes(x = RespShifted)) +
     geom_histogram(bins = 30, fill = "skyblue", color = "black") +
-    labs(title = "Shifted Data", x = "RespShifted", y = "Count") +
+    labs(title = paste("Shifted Data -", analysis_variable), x = "RespShifted", y = "Count") +
     theme_minimal(),
   
   ggplot(subdata, aes(x = LogResp)) +
@@ -95,23 +152,22 @@ histograms <- list(
   
   ggplot(subdata, aes(x = IHSTransResp)) +
     geom_histogram(bins = 30, fill = "steelblue", color = "black") +
-    labs(title = "IHS Transformation", x = "IHSTransResp", y = "Count") +
+    labs(title = paste("IHS Transformation -", analysis_variable), x = "IHSTransResp", y = "Count") +
     theme_minimal()
 )
 
-# Combine histograms into a single figure
 combined_histograms <- wrap_plots(histograms, ncol = 2)
 
-# Save and display the combined histogram figure
+# Save the transformed data histograms
 ggsave(
-  filename = "Transformed_Data_Histograms.png",
+  filename = paste0(analysis_variable, "_Transformed_Data_Histograms.png"),
   plot = combined_histograms,
-  width = 14, height = 10
+  width = 14,
+  height = 10
 )
 print(combined_histograms)
 
 # ---- Step 4: Fit Models ----
-# Fit models for selected transformations
 models <- list(
   "Log" = glmmTMB(LogResp ~ Sex * LightDark * DayFactor + (1 | MouseID), family = gaussian(), data = subdata),
   "Sqrt" = glmmTMB(SqrtResp ~ Sex * LightDark * DayFactor + (1 | MouseID), family = gaussian(), data = subdata),
@@ -120,13 +176,12 @@ models <- list(
 )
 
 # ---- Step 5: Model Diagnostics ----
-# Residual diagnostics for each model
 for (name in names(models)) {
   model <- models[[name]]
   residuals <- resid(model, type = "pearson")
   fitted_vals <- predict(model, type = "response")
   
-  png(paste0(name, "_Diagnostics.png"), width = 800, height = 600)
+  png(paste0(analysis_variable, "_", name, "_Diagnostics.png"), width = 800, height = 600)
   par(mfrow = c(1, 3))
   hist(residuals, main = paste("Residuals Histogram (", name, ")", sep = ""), xlab = "Residuals")
   qqnorm(residuals, main = paste("QQ Plot (", name, ")", sep = ""))
@@ -138,9 +193,7 @@ for (name in names(models)) {
   dev.off()
 }
 
-
 # ---- Step 6: Compare Models ----
-# Compare AIC values
 aic_values <- sapply(models, AIC)  # Extract AIC values for each model
 aic_df <- data.frame(Model = names(aic_values), AIC = aic_values)  # Create a dataframe
 
@@ -153,11 +206,11 @@ aic_plot <- ggplot(aic_df, aes(x = reorder(Model, AIC), y = AIC)) +
   geom_bar(stat = "identity", fill = c("skyblue", "steelblue", "lightgreen", "gold")) +  # Highlight best model
   geom_text(aes(label = round(AIC, 2)), vjust = -0.5, size = 4) +  # Add AIC value labels
   labs(
-    title = "Model Comparison Based on AIC",
+    title = paste("Model Comparison Based on AIC -", analysis_variable),
     x = "Model",
     y = "AIC Value"
   ) +
-  theme_pubr() +  # Use a clean theme for publication-ready graphics
+  theme_pubr() +
   theme(
     axis.text.x = element_text(size = 12, angle = 45, hjust = 1),  # Rotate x-axis labels for readability
     axis.title = element_text(size = 14),
@@ -165,15 +218,56 @@ aic_plot <- ggplot(aic_df, aes(x = reorder(Model, AIC), y = AIC)) +
   )
 
 # Save and display the plot
-ggsave("Improved_AIC_Comparison.png", plot = aic_plot, width = 10, height = 7)
+ggsave(paste0(analysis_variable, "_Improved_AIC_Comparison.png"), plot = aic_plot, width = 10, height = 7)
 print(aic_plot)
 
+# ---- Step 7: Select Best Model and Perform Analysis ----
 
-# ---- Step 7: Save Results for GitHub ----
-# Save model summaries and AIC values
-save(
-  list = c("model_summaries", "aic_values"),
-  file = "C:/Users/fpn6121/OneDrive - Northwestern University/Shared Documents - Kimchi Lab/Animal Research/Camus System/Camus Paper/Statistics/Feeding/Feeding_Analysis_Results.RData"
+# Specify the model to analyze (e.g., "Log", "Sqrt", "Logit", "IHS")
+selected_model_name <- "IHS"  # Change this to the desired model name
+
+# Retrieve the selected model from the list
+selected_model <- models[[selected_model_name]]
+
+# Perform ANOVA-like analysis
+anova_results <- car::Anova(selected_model, type = "III")
+print(anova_results)
+
+# Save ANOVA results to a CSV file
+write.csv(as.data.frame(anova_results), 
+          paste0(analysis_variable, "_", selected_model_name, "_Model_ANOVA.csv"))
+
+# Compute Estimated Marginal Means (EMMeans)
+emm_results <- emmeans(selected_model, ~ Sex * LightDark * DayFactor)
+print(summary(emm_results))
+
+# Save EMMeans results to a CSV file
+write.csv(as.data.frame(emm_results), 
+          paste0(analysis_variable, "_", selected_model_name, "_Model_EMMeans.csv"))
+
+# Perform pairwise comparisons
+pairwise_contrasts <- contrast(emm_results, method = "pairwise", adjust = "sidak")
+print(pairwise_contrasts)
+
+# Save pairwise comparison results to a CSV file
+write.csv(as.data.frame(pairwise_contrasts), 
+          paste0(analysis_variable, "_", selected_model_name, "_Model_Pairwise_Comparisons.csv"))
+
+# ---- Visualize EMMeans ----
+interaction_plot <- plot(emm_results, comparisons = TRUE) +
+  labs(
+    title = paste("Interaction Effects (", selected_model_name, " Model) - ", analysis_variable, sep = ""), 
+    x = "Factors", 
+    y = "Estimated Marginal Means"
+  ) +
+  theme_pubr()
+
+# Save and display the interaction plot
+ggsave(
+  filename = paste0(analysis_variable, "_", selected_model_name, "_Model_Interaction_Plot.png"),
+  plot = interaction_plot,
+  width = 10,
+  height = 7
 )
-
+print(interaction_plot)
 
