@@ -51,17 +51,30 @@ boxplot(RespLog ~ Sex * LightDark , col=c("red3", "blue", "pink", "lightblue"), 
 boxplot(RespLog ~ LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
 boxplot(RespLog ~ Sex * LightDark * Day, col=c("red2", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
 
+boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(Resp ~ Sex * LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ Sex * LightDark * Day, col=c("red2", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+
+
 # Linear Mixed-Effects Model
-model_log <- lmer(RespLog ~ Sex * LightDark * DayFactor + (1 | MouseID), data = subdata)
+model_log <- lmer(Resp ~ Sex * LightDark * DayFactor + (1 | MouseID), data = subdata)
 anova(model_log)  # Type III ANOVA
 
+model <- lmer(Resp ~ Sex * LightDark * DayFactor + (1 | MouseID), data = subdata)
+anova(model)  # Type III ANOVA
+
 # Check model fit diagnostics
+hist(residuals(model))
+qqnorm(residuals(model))
+plot(fitted(model), residuals(model))
 hist(residuals(model_log))
 qqnorm(residuals(model_log))
 plot(fitted(model_log), residuals(model_log))
 
 # Emmeans for interaction effects
-emm_specs <- emmeans(model_log, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
+# emm_specs <- emmeans(model_log, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
+emm_specs <- emmeans(model, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
 
 # Interaction plot
 g <- emmip(
@@ -74,7 +87,7 @@ g <- emmip(
 )
 
 # Customize the plot
-colors <- c("blue", "pink")
+colors <- c("red", "blue")
 final_plot <- g +
   theme_pubr() +  # Apply a clean publication-style theme
   scale_color_manual(values = colors) +  # Custom color palette
@@ -99,7 +112,7 @@ final_plot <- g +
 # Save updated plot
 file_name <- paste0("None_WT_Sex_Velocity_", Sys.Date(), ".jpeg")
 output_path <- file.path(
-  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Final Camus Paper Analysis",
+  "\\\\fsmresfiles.fsm.northwestern.edu\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Final Camus Paper Analysis",
   file_name
 )
 ggsave(
@@ -111,6 +124,7 @@ ggsave(
   dpi = 600  # High DPI for better quality
 )
 print(final_plot)
+
 
 # Generate emmeans for Sex x LightDark x DayFactor
 emm_specs <- emmeans(model_log, specs = ~(Sex * LightDark * DayFactor), type = "response", pbkrtest.limit = 30000)
@@ -169,6 +183,11 @@ subdata$Resp <- subdata$Value
 subdata$RespLog <- log10(subdata$Resp)
 
 # Plot Restricted data
+boxplot(Resp ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
+boxplot(Resp ~ Sex * LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+boxplot(Resp ~ Sex * LightDark * Day, col=c("red2", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
+
 boxplot(RespLog ~ LightDark * Day, col=c("gray30", "gray70"), data = subdata, notch=TRUE, cex.axis=0.7)
 boxplot(RespLog ~ Sex * LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
 boxplot(RespLog ~ LightDark , col=c("red3", "blue", "pink", "lightblue"), data = subdata, notch=TRUE, cex.axis=0.5)
@@ -222,7 +241,7 @@ final_plot <- g +
 # Save updated plot
 file_name <- paste0("None_WT_Sex_Feeding_", Sys.Date(), ".jpeg")
 output_path <- file.path(
-  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Final Camus Paper Analysis",
+  "\\\\fsmresfiles.fsm.northwestern.edu\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Final Camus Paper Analysis",
   file_name
 )
 ggsave(
@@ -348,7 +367,7 @@ final_plot <- g +
 # Save updated plot
 file_name <- paste0("None_WT_Sex_Drinking_", Sys.Date(), ".jpeg")
 output_path <- file.path(
-  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Final Camus Paper Analysis",
+  "\\\\fsmresfiles.fsm.northwestern.edu\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Final Camus Paper Analysis",
   file_name
 )
 ggsave(
@@ -532,7 +551,7 @@ if (exists("model")) {
   # Save updated plot
   file_name <- paste0("None_WT_AgeBin_NestletPresentMasked_", Sys.Date(), ".jpeg")
   output_path <- file.path(
-    "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Final Camus Paper Analysis",
+    "\\\\fsmresfiles.fsm.northwestern.edu\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Final Camus Paper Analysis",
     file_name
   )
   ggsave(
@@ -720,7 +739,7 @@ if (exists("model")) {
   # Save updated plot
   file_name <- paste0("None_WT_AgeBin_NestLikelihood_", Sys.Date(), ".jpeg")
   output_path <- file.path(
-    "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Final Camus Paper Analysis",
+    "\\\\fsmresfiles.fsm.northwestern.edu\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Final Camus Paper Analysis",
     file_name
   )
   ggsave(
