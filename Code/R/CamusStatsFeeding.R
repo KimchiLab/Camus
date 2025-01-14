@@ -138,17 +138,36 @@ for (name in names(models)) {
   dev.off()
 }
 
+
 # ---- Step 6: Compare Models ----
 # Compare AIC values
-aic_values <- sapply(models, AIC)
-aic_df <- data.frame(Model = names(aic_values), AIC = aic_values)
+aic_values <- sapply(models, AIC)  # Extract AIC values for each model
+aic_df <- data.frame(Model = names(aic_values), AIC = aic_values)  # Create a dataframe
 
-# Save and display AIC comparison
-ggplot(aic_df, aes(x = reorder(Model, AIC), y = AIC)) +
-  geom_bar(stat = "identity", fill = "steelblue") +
-  labs(title = "AIC Comparison of Models", x = "Model", y = "AIC Value") +
-  theme_pubr()
-ggsave("AIC_Comparison.png")
+# Sort the dataframe by AIC for better visualization
+aic_df <- aic_df %>%
+  arrange(AIC)
+
+# Improved AIC comparison plot
+aic_plot <- ggplot(aic_df, aes(x = reorder(Model, AIC), y = AIC)) +
+  geom_bar(stat = "identity", fill = c("skyblue", "steelblue", "lightgreen", "gold")) +  # Highlight best model
+  geom_text(aes(label = round(AIC, 2)), vjust = -0.5, size = 4) +  # Add AIC value labels
+  labs(
+    title = "Model Comparison Based on AIC",
+    x = "Model",
+    y = "AIC Value"
+  ) +
+  theme_pubr() +  # Use a clean theme for publication-ready graphics
+  theme(
+    axis.text.x = element_text(size = 12, angle = 45, hjust = 1),  # Rotate x-axis labels for readability
+    axis.title = element_text(size = 14),
+    plot.title = element_text(size = 16, hjust = 0.5)
+  )
+
+# Save and display the plot
+ggsave("Improved_AIC_Comparison.png", plot = aic_plot, width = 10, height = 7)
+print(aic_plot)
+
 
 # ---- Step 7: Save Results for GitHub ----
 # Save model summaries and AIC values
