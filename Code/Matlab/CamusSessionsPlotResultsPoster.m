@@ -1,4 +1,4 @@
-function [h_fig, data, x_coords] = CamusSessionsPlotResultsPoster(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors)
+function [h_fig, data, x_coords] = CamusSessionsPlotResultsPoster(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors, col_sort)
 
 %% Define various groups & plot settings
 % Define basic plot settings
@@ -6,6 +6,10 @@ plotset = struct();
 
 % Define plotting groups: The plots will be split by the various values in this field
 plotset.groups = tbl_sub(:, col_group);
+plotset.mask_data = true(size(plotset.groups));
+if isstring(table2array(plotset.groups))
+    plotset.mask_data = sum(strlength(table2array(plotset.groups)) == 0, 2) == 0;
+end
 
 if ~exist('str_title', 'var')
     str_title = '';
@@ -26,6 +30,11 @@ if ~exist('colors', 'var')
 end
 plotset.colors = colors;
 plotset.colormap = ColormapViridis();
+
+if exist('col_sort', 'var') && numel(col_sort)
+    plotset.sort_vals = tbl_sub.(col_sort);
+    plotset.flag_sort = true;
+end
 
 % plotset.groups = '';
 % plotset.colors = {ColorPicker('darkblue')};
@@ -265,6 +274,8 @@ for i_col_bin_data = 1:numel(col_bin_data)
     temp_filename = str_title;
     temp_filename = regexprep(temp_filename, '[ :=;,]', '_'); % makeValidName has 63 char limit
     temp_filename = regexprep(temp_filename, '\.', ''); % makeValidName has 63 char limit
+    temp_filename = regexprep(temp_filename, '<', 'le'); % makeValidName has 63 char limit
+    temp_filename = regexprep(temp_filename, '>', 'ge'); % makeValidName has 63 char limit
 
     % Save figure?
     camus_dir = CamusDir();
