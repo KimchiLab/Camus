@@ -60,12 +60,12 @@ if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
 end
 
 % Define what columns should be analyzed/plotted
-  col_bin_data = {'bin_Velocity'};
+  % col_bin_data = {'bin_Velocity'};
 % col_bin_data = {'bin_Feeding'};
 % col_bin_data = {'bin_Drinking'};
 % col_bin_data = {'bin_NestPresent'};
 % col_bin_data = {'bin_NestletPresentMasked'};
-% col_bin_data = {'bin_NestLikelihood'}
+col_bin_data = {'bin_NestLikelihood'}
 
 % col_bin_data = {'bin_Velocity', 'bin_TouchNestlet', 'bin_TouchNest'};
 % col_bin_data = {'bin_TouchNestlet', 'bin_TouchNest', 'bin_NestletPresent', 'bin_NestPresent'};
@@ -195,4 +195,4 @@ mdl_interactions = fitlme(tbl_lme, ...
     % 'Value ~ Genotype * Substance * IsDay1 + (1|MouseID)');
 
 %% Export to R
-writetable(tbl_lme, fullfile(camus_dir.analysis, 'TableLmeForR-None-5xFAD-Velocity'));
+writetable(tbl_lme, fullfile(camus_dir.analysis, 'TableLmeForR-None-Genotype-NestLikelihood'));
