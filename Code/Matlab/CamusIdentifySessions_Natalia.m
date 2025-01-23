@@ -52,7 +52,9 @@ warning('on', 'MATLAB:table:ModifiedAndSavedVarnames');
 
 %% Find relevant sessions
 mask_include = true(size(tbl_session, 1), 1);
-mask_include = mask_include & tbl_session.Problem ~= 1;
+if isnumeric(tbl_session.Problem)
+    mask_include = mask_include & tbl_session.Problem ~= 1;
+end
 mask_include = mask_include & cellfun(@numel, tbl_session.MouseID);
 if exist('name_lightdark', 'var') && numel(name_lightdark)
     mask_include = mask_include & startsWith(tbl_session.LightDark, name_lightdark, 'IgnoreCase', true);
