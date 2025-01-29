@@ -99,7 +99,23 @@ for i_row = 1:size(tbl_sub, 1)
     
     % Movement/velocity
     distance = (diff(tbl_feature.MouseCenter_x).^2 + diff(tbl_feature.MouseCenter_y).^2) .^ 0.5;  % in units of pixels
-    tbl_feature.Velocity = [NaN; distance ./ seconds(diff(tbl_feature.dts_frame))];  % in units of pixels / sec;
+    diff_ts_frame = seconds(diff(tbl_feature.dts_frame));
+    idx_zero_diff = find(diff_ts_frame == 0);
+    if numel(idx_zero_diff)
+        fprintf('Duration between subsequent frames was 0 for %d frames, averaged out around surrounding frames\n', numel(idx_zero_diff))
+    end
+    for i_zero = 1:numel(idx_zero_diff)
+        if diff_ts_frame(idx_zero_diff(i_zero) - 1) > diff_ts_frame(idx_zero_diff(i_zero) + 1)
+            temp_val = diff_ts_frame(idx_zero_diff(i_zero) - 1);
+            diff_ts_frame(idx_zero_diff(i_zero) - 1) = temp_val / 2;
+            diff_ts_frame(idx_zero_diff(i_zero)) = temp_val / 2;
+        elseif diff_ts_frame(idx_zero_diff(i_zero) - 1) < diff_ts_frame(idx_zero_diff(i_zero) + 1)
+            temp_val = diff_ts_frame(idx_zero_diff(i_zero) + 1);
+            diff_ts_frame(idx_zero_diff(i_zero) + 1) = temp_val / 2;
+            diff_ts_frame(idx_zero_diff(i_zero)) = temp_val / 2;
+        end
+    end
+    tbl_feature.Velocity = [NaN; distance ./ diff_ts_frame];  % in units of pixels / sec;
     % velocity = distance ./ seconds(diff(tbl_sub.dts_frame{i_row}));  % in units of pixels / sec
     
     % % Plot velocity over time
@@ -159,7 +175,7 @@ for i_row = 1:size(tbl_sub, 1)
     tbl_feature.Nestlet_x = NestletSquareCenter_x;
     tbl_feature.Nestlet_y = NestletSquareCenter_y;
     distance = (diff(NestletSquareCenter_x).^2 + diff(NestletSquareCenter_y).^2) .^ 0.5;  % in units of pixels
-    tbl_feature.NestletVelocity = [NaN; distance ./ seconds(diff(tbl_feature.dts_frame))];  % in units of pixels / sec;
+    tbl_feature.NestletVelocity = [NaN; distance ./ diff_ts_frame];  % in units of pixels / sec;
     % Once Nestlet disappears it should not return, so mask out the rest of the record
     temp_smooth = movmean(tbl_feature.NestletLikelihood, 30*seconds(minutes(120))); % 30 = fps
     thresh_likelihood = 0.05;
