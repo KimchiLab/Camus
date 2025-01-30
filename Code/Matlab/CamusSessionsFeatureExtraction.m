@@ -223,7 +223,7 @@ for i_row = 1:size(tbl_sub, 1)
 
     % Distance to Nestlet
     tbl_feature.DistHeadToNest = dist_head_nest;
-    tbl_feature.DistBodyToNest = sqrt((MouseCenter_x - Nest_x).^2 + (MouseCenter_y - Nest_y).^2);
+    tbl_feature.DistBodyToNest = sqrt((tbl_feature.MouseCenter_x - Nest_x).^2 + (tbl_feature.MouseCenter_y - Nest_y).^2);
 
     % Commented out since these features are not used or validated yet
     % 'NestCircle_x', 'NestCircle_y', 'NestCircleDiam', 'NestCircleArea', ...
