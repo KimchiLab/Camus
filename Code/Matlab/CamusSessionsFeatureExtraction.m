@@ -5,9 +5,9 @@ function [tbl_file, tbl_feature] = CamusSessionsFeatureExtraction(camus_dir, tbl
 current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', ...
     'Rearing', 'Feeding', 'Drinking', ...
     'NestletPresent', 'NestletLikelihood', 'NestletPresentMasked', ...
-    'Nestlet_x', 'Nestlet_y', 'NestletVelocity', 'NestletVelocityMasked', 'TouchNestlet', ...
+    'Nestlet_x', 'Nestlet_y', 'NestletVelocity', 'NestletVelocityMasked', 'TouchNestlet', 'TouchNestletMasked', ...
     'NestPresent', 'NestPresentNumPoint', 'NestLikelihood', 'TouchNest', ...
-    'DistHeadToNestlet', 'DistHeadToNest', 'DistBodyToNest', ...
+    'DistHeadToNestlet', 'DistHeadToNestletMasked', 'DistHeadToNest', 'DistBodyToNest', ...
     };
     % Commented out since these features are not used or validated yet
     % 'NestPresent', 'NestPresentNumPoint', 'NestLikelihood', 'NestVelocity', 'TouchNest', ...
@@ -187,8 +187,8 @@ for i_row = 1:size(tbl_sub, 1)
     temp_smooth = movmean(tbl_feature.NestletLikelihood, 30*seconds(minutes(120))); % 30 = fps
     thresh_likelihood = 0.05;
     idx_gone = find(temp_smooth < thresh_likelihood, 1);
-    tbl_feature.NestletPresentMasked = tbl_feature.NestletPresent;
-    tbl_feature.NestletPresentMasked(idx_gone:end) = false;
+    tbl_feature.NestletPresentMasked = double(tbl_feature.NestletPresent); % so as to be able to have NaN
+    tbl_feature.NestletPresentMasked(idx_gone:end) = NaN;
     tbl_feature.NestletVelocityMasked = tbl_feature.NestletVelocity;
     tbl_feature.NestletVelocityMasked(idx_gone:end) = NaN;
 
@@ -199,9 +199,13 @@ for i_row = 1:size(tbl_sub, 1)
     dist_nosetip_nestlet_square_center_x = Nosetip_x - NestletSquareCenter_x;
     % Create a mask to identify frames where the mouse head is within 20 units of the NestletSquareCenter and the Nosetip is within 10 units of the NestletSquareCenter in the x-direction
     tbl_feature.TouchNestlet = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
+    tbl_feature.TouchNestletMasked = double(tbl_feature.TouchNestlet);
+    tbl_feature.TouchNestletMasked(idx_gone:end) = NaN;
 
     % Distance to Nestlet
     tbl_feature.DistHeadToNestlet = dist_head_nestlet_square_center;
+    tbl_feature.DistHeadToNestletMasked = tbl_feature.DistHeadToNestlet;
+    tbl_feature.DistHeadToNestletMasked(idx_gone:end) = NaN;
 
     % Nesting: When is nest made?
     % Define the nest points
