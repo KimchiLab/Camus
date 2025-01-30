@@ -187,8 +187,8 @@ for i_row = 1:size(tbl_sub, 1)
     temp_smooth = movmean(tbl_feature.NestletLikelihood, 30*seconds(minutes(120))); % 30 = fps
     thresh_likelihood = 0.05;
     idx_gone = find(temp_smooth < thresh_likelihood, 1);
-    tbl_feature.NestletPresentMasked = double(tbl_feature.NestletPresent); % so as to be able to have NaN
-    tbl_feature.NestletPresentMasked(idx_gone:end) = NaN;
+    tbl_feature.NestletPresentMasked = tbl_feature.NestletPresent;
+    tbl_feature.NestletPresentMasked(idx_gone:end) = false; % should stay logical, not NaN for when gone
     tbl_feature.NestletVelocityMasked = tbl_feature.NestletVelocity;
     tbl_feature.NestletVelocityMasked(idx_gone:end) = NaN;
 
@@ -199,8 +199,8 @@ for i_row = 1:size(tbl_sub, 1)
     dist_nosetip_nestlet_square_center_x = Nosetip_x - NestletSquareCenter_x;
     % Create a mask to identify frames where the mouse head is within 20 units of the NestletSquareCenter and the Nosetip is within 10 units of the NestletSquareCenter in the x-direction
     tbl_feature.TouchNestlet = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
-    tbl_feature.TouchNestletMasked = double(tbl_feature.TouchNestlet);
-    tbl_feature.TouchNestletMasked(idx_gone:end) = NaN;
+    tbl_feature.TouchNestletMasked = double(tbl_feature.TouchNestlet); % so as to be able to have NaN
+    tbl_feature.TouchNestletMasked(idx_gone:end) = NaN; 
 
     % Distance to Nestlet
     tbl_feature.DistHeadToNestlet = dist_head_nestlet_square_center;
@@ -293,14 +293,14 @@ for i_row = 1:size(tbl_sub, 1)
     tbl_feature.Rearing = (isnan(MouseFace_x) & ~isnan(MouseBody_x)) | ...
                            (~isnan(MouseFacey_y) & isnan(MouseBody_y)) | ...
                            mask_face;
-% 
-%     % Grooming: When grooming?
-% 
-%     % Save individual sessions, process one by one to extract features in next function
-%     if numel(tbl_feature)
-%         dir_save = fullfile(camus_dir.data_parent, 'Summary');
-%         fprintf('Saving as %s in %s...\n', file_merge_feature, dir_save);
-%         tbl_file = tbl_sub(i_row, :);
-%         save(fullfile(dir_save, file_merge_feature), 'tbl_file', 'tbl_feature', 'hour_limit', '-mat', '-v7.3');
-%     end
+
+    % Grooming: When grooming?
+
+    % Save individual sessions, process one by one to extract features in next function
+    if numel(tbl_feature)
+        dir_save = fullfile(camus_dir.data_parent, 'Summary');
+        fprintf('Saving as %s in %s...\n', file_merge_feature, dir_save);
+        tbl_file = tbl_sub(i_row, :);
+        save(fullfile(dir_save, file_merge_feature), 'tbl_file', 'tbl_feature', 'hour_limit', '-mat', '-v7.3');
+    end
 end
