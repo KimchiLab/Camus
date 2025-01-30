@@ -7,6 +7,7 @@ current_features = {'dts_frame', 'MouseCenter_x', 'MouseCenter_y', 'Velocity', .
     'NestletPresent', 'NestletLikelihood', 'NestletPresentMasked', ...
     'Nestlet_x', 'Nestlet_y', 'NestletVelocity', 'NestletVelocityMasked', 'TouchNestlet', ...
     'NestPresent', 'NestPresentNumPoint', 'NestLikelihood', 'TouchNest', ...
+    'DistHeadToNestlet', 'DistHeadToNest', 'DistBodyToNest', ...
     };
     % Commented out since these features are not used or validated yet
     % 'NestPresent', 'NestPresentNumPoint', 'NestLikelihood', 'NestVelocity', 'TouchNest', ...
@@ -105,15 +106,21 @@ for i_row = 1:size(tbl_sub, 1)
         fprintf('Duration between subsequent frames was 0 for %d frames, averaged out around surrounding frames\n', numel(idx_zero_diff))
     end
     for i_zero = 1:numel(idx_zero_diff)
-        if diff_ts_frame(idx_zero_diff(i_zero) - 1) > diff_ts_frame(idx_zero_diff(i_zero) + 1)
-            temp_val = diff_ts_frame(idx_zero_diff(i_zero) - 1);
-            diff_ts_frame(idx_zero_diff(i_zero) - 1) = temp_val / 2;
-            diff_ts_frame(idx_zero_diff(i_zero)) = temp_val / 2;
+        if idx_zero_diff(i_zero) == 1
+            idx_split = idx_zero_diff(i_zero) + 1;
+        elseif idx_zero_diff(i_zero) == numel(diff_ts_frame)
+            idx_split = idx_zero_diff(i_zero) - 1;
+        elseif diff_ts_frame(idx_zero_diff(i_zero) - 1) > diff_ts_frame(idx_zero_diff(i_zero) + 1)
+            idx_split = idx_zero_diff(i_zero) - 1;
         elseif diff_ts_frame(idx_zero_diff(i_zero) - 1) < diff_ts_frame(idx_zero_diff(i_zero) + 1)
-            temp_val = diff_ts_frame(idx_zero_diff(i_zero) + 1);
-            diff_ts_frame(idx_zero_diff(i_zero) + 1) = temp_val / 2;
-            diff_ts_frame(idx_zero_diff(i_zero)) = temp_val / 2;
+            idx_split = idx_zero_diff(i_zero) + 1;
+        else
+            fprintf('Duration even or unusual around %d, so split with prior number\n', idx_zero_diff(i_zero));
+            idx_split = idx_zero_diff(i_zero) - 1;
         end
+        temp_val = diff_ts_frame(idx_split);
+        diff_ts_frame(idx_split) = temp_val / 2;
+        diff_ts_frame(idx_zero_diff(i_zero)) = temp_val / 2;
     end
     tbl_feature.Velocity = [NaN; distance ./ diff_ts_frame];  % in units of pixels / sec;
     % velocity = distance ./ seconds(diff(tbl_sub.dts_frame{i_row}));  % in units of pixels / sec
@@ -193,6 +200,9 @@ for i_row = 1:size(tbl_sub, 1)
     % Create a mask to identify frames where the mouse head is within 20 units of the NestletSquareCenter and the Nosetip is within 10 units of the NestletSquareCenter in the x-direction
     tbl_feature.TouchNestlet = dist_head_nestlet_square_center < 45 & dist_nosetip_nestlet_square_center_x < 25;
 
+    % Distance to Nestlet
+    tbl_feature.DistHeadToNestlet = dist_head_nestlet_square_center;
+
     % Nesting: When is nest made?
     % Define the nest points
     nest_points = {'NestN_', 'NestNE_', 'NestE_', 'NestSE_', 'NestS_', 'NestSW_', 'NestW_', 'NestNW_'}; % need underscore to make sure NestN does not equal NestN & NestNW, etc
@@ -210,6 +220,10 @@ for i_row = 1:size(tbl_sub, 1)
     dist_nosetip_nest_x = Nosetip_x - Nest_x;
     % Calculate the 'Nest Interaction' feature
     tbl_feature.TouchNest = (dist_head_nest < 65) & (dist_nosetip_nest_x < 10);
+
+    % Distance to Nestlet
+    tbl_feature.DistHeadToNest = dist_head_nest;
+    tbl_feature.DistBodyToNest = sqrt((MouseCenter_x - Nest_x).^2 + (MouseCenter_y - Nest_y).^2);
 
     % Commented out since these features are not used or validated yet
     % 'NestCircle_x', 'NestCircle_y', 'NestCircleDiam', 'NestCircleArea', ...
