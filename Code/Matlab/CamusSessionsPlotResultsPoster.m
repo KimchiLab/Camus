@@ -6,7 +6,7 @@ plotset = struct();
 
 % Define plotting groups: The plots will be split by the various values in this field
 plotset.groups = tbl_sub(:, col_group);
-plotset.mask_data = true(size(plotset.groups));
+plotset.mask_data = true(size(plotset.groups), 1);
 if isstring(table2array(plotset.groups))
     plotset.mask_data = sum(strlength(table2array(plotset.groups)) == 0, 2) == 0;
 end
