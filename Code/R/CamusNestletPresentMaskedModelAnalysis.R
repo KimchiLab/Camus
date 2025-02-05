@@ -40,9 +40,9 @@ alldata <- within(alldata, {
 
 # Filter data for analysis
 subdata <- alldata %>%
-  filter(Substance == "None" & AgeBin == "9-17mo")  #Modify AgeBin for analysis 
+  filter(Substance == "None" & AgeBin == "0-6mo")  #Modify AgeBin for analysis 
 
-age_bin_for_analysis <- "9-12mo"  #Modify here as well for saving purposes 
+age_bin_for_analysis <- "0-6mo"  #Modify here as well for saving purposes 
 
 # ---- Step 1: Visualize Raw Data ----
 raw_plot <- ggplot(subdata, aes(x = DayFactor, y = Value, color = Sex)) +
@@ -85,7 +85,7 @@ optimize_theta <- function(theta, data) {
   
   # Fit a Generalized Linear Mixed Model (GLMM) with the transformed response
   model <- glmmTMB(
-    response_ihs ~ Genotype * LightDark * DayFactor + (1 | MouseID),  # Fixed and random effects
+    response_ihs ~ Genotype * DayFactor + (1 | MouseID),  # Fixed and random effects
     family = beta_family(link = "logit"),  # Beta family for non-integer response
     data = data
   )
@@ -182,39 +182,39 @@ print(combined_histograms)
 
 # ---- Step 4: Fit Models ----
 models <- list(
-  "Log" = glmmTMB(LogResp ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
+  "Log" = glmmTMB(LogResp ~ Genotype * DayFactor + (1 | MouseID), 
                   family = gaussian(), 
                   data = subdata),
   
-  "Sqrt" = glmmTMB(SqrtResp ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
+  "Sqrt" = glmmTMB(SqrtResp ~ Genotype * DayFactor + (1 | MouseID), 
                    family = gaussian(), 
                    data = subdata),
   
-  "Logit" = glmmTMB(LogitResp ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
+  "Logit" = glmmTMB(LogitResp ~ Genotype * DayFactor + (1 | MouseID), 
                     family = gaussian(), 
                     data = subdata),
   
-  "IHS" = glmmTMB(IHSTransResp ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
+  "IHS" = glmmTMB(IHSTransResp ~ Genotype * DayFactor + (1 | MouseID), 
                   family = beta_family(link = "logit"), 
                   data = subdata),
   
-  "Logit_LMM" = lmer(LogitResp ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
+  "Logit_LMM" = lmer(LogitResp ~ Genotype * DayFactor + (1 | MouseID), 
                      data = subdata),
   
   # Zero-One Inflated Beta Model
-  "ZOIB" = glmmTMB(Resp_scaled ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
+  "ZOIB" = glmmTMB(Resp_scaled ~ Genotype * DayFactor + (1 | MouseID), 
                    family = beta_family(link = "logit"), 
                    ziformula = ~ 1,  # Model for zero-inflation
                    data = subdata),
   
   # Zero-One Inflated Gaussian Model (ZOIG)
-  "ZOIG" = glmmTMB(RespShifted ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
+  "ZOIG" = glmmTMB(RespShifted ~ Genotype * DayFactor + (1 | MouseID), 
                    family = gaussian(), 
                    ziformula = ~ 1,  # Model for zero-inflation
                    data = subdata),
   
   # Zero-One Inflated Gamma Model (ZOIGa)
-  "ZOIGa" = glmmTMB(RespShifted ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
+  "ZOIGa" = glmmTMB(RespShifted ~ Genotype * DayFactor + (1 | MouseID), 
                     family = Gamma(link = "log"), 
                     ziformula = ~ 1,  # Model for zero-inflation
                     data = subdata)
@@ -300,7 +300,7 @@ write.csv(
 )
 
 # Compute Estimated Marginal Means (EMMeans)
-emm_results <- emmeans(selected_model, ~ Genotype * LightDark * DayFactor)
+emm_results <- emmeans(selected_model, ~ Genotype * DayFactor)
 print(summary(emm_results))
 
 # Save EMMeans results to a CSV file

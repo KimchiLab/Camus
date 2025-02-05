@@ -21,7 +21,7 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20241112-202726.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20241217-091548.mat'; % All dark sessions to date
 % filename_load = 'CamusSessionsDbBinFeatures-20250102-115308.mat';
-filename_load = 'CamusSessionsDbBinFeatures-20250129-232828.mat'; % Natalia/Awatramani lab first cohort
+filename_load = 'CamusSessionsDbBinFeatures-20250128-175730.mat'; % Natalia/Awatramani lab first cohort
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -81,18 +81,18 @@ col_bin_data = {
     'bin_Velocity'
     'bin_Feeding'            
     'bin_Drinking'           
-    'bin_NestletPresent'   
-    'bin_NestletLikelihood'
+    % 'bin_NestletPresent'   
+    % 'bin_NestletLikelihood'
     'bin_NestletPresentMasked'
-    'bin_NestletVelocityMasked'
-    'bin_TouchNestletMasked'       
-    'bin_NestPresent'        
+    % 'bin_NestletVelocityMasked'
+    % 'bin_TouchNestletMasked'       
+    % 'bin_NestPresent'        
     'bin_NestLikelihood'     
-    'bin_TouchNest'          
-    'bin_DistHeadToNestlet'
-    'bin_DistHeadToNestletMasked'
-    'bin_DistHeadToNest'
-    'bin_DistBodyToNest'
+    % 'bin_TouchNest'          
+    % 'bin_DistHeadToNestlet'
+    % 'bin_DistHeadToNestletMasked'
+    % 'bin_DistHeadToNest'
+    % 'bin_DistBodyToNest'
 };
 
 %% Define bin duration of interest
