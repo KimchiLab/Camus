@@ -229,6 +229,15 @@ for i_plan = 1:size(tbl_plan, 1)
     field_sort = tbl_plan.SortField{i_plan};
     fprintf('Field Sort: %s\n', field_sort);
 
+    % Parse any Time limits on analysis
+    if ~isempty(tbl_plan.HourLimit{i_plan})
+        temp_limit = regexp(tbl_plan.HourLimit{i_plan}, '([-\d]*),([-\d]*)', 'tokens');
+        hour_plot = [str2double(temp_limit{1}{1}), str2double(temp_limit{1}{2})];
+    end
+    if ~ismissing(tbl_plan.DurBinNewMin(i_plan))
+        dur_bin_new = minutes(tbl_plan.DurBinNewMin(i_plan)); % To rebin
+    end
+
     % Plot/Analyze restricted sessions
     str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
     colors = split(tbl_plan.Colors{i_plan}, ';');
