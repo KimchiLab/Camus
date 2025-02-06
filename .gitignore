@@ -3,7 +3,6 @@ copy_log.txt
 Code/CamusInfo*.csv
 Code/Backup/CamusInfo*.csv
 Data/
-Archive/
 *.avi
 *.mp4
 ~*.*
