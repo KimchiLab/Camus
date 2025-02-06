@@ -1,6 +1,6 @@
 #####################################################
 # Script: LME Analysis of Velocity (None Sessions, WT Mice)
-# Author: [Your Name / Lab]
+# Author: [Tushya Mehta /Kimchi Lab]
 # Description: 
 #   1. Loads and preprocesses data for WT mice with 
 #      "None" substance sessions.
