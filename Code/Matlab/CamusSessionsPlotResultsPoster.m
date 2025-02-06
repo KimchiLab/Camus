@@ -220,14 +220,14 @@ for i_col_bin_data = 1:numel(col_bin_data)
     % temp_title = sprintf('%sData:%s', temp_title, name_data);
 %     h_title = title(grid_raster, temp_title);
 %     set(h_title, 'FontSize', plotset.font_size * 0.8);
-    plotset.h_legend.FontSize = plotset.font_size;
+    plotset.h_legend.FontSize = plotset.font_size * 1.1;;
 
     % X Axis: Ticks & label
     xlabel(grid_peth, 'Time of session (hr)') 
-    grid_peth.XAxis.TickLabelFormat = 'hh:mm';
+    grid_peth.XAxis.TickLabelFormat = 'h';
     set(grid_raster, 'TickDir','out');
     try
-        grid_raster.XAxis.TickLabelFormat = 'hh:mm';
+        grid_raster.XAxis.TickLabelFormat = 'h';
         set([grid_peth, grid_peth], 'XTick', hours(0:6:72));
     catch
         fprintf('Warning: Unable to switch x axis to duration format\n');

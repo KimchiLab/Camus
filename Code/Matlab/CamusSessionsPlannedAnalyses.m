@@ -16,12 +16,12 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file 
 % filename_load = 'CamusSessionsDbBinFeatures-20241203-225419.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20241205-152900.mat';
-% filename_load = 'CamusSessionsDbBinFeatures-20241204-181920.mat'; % None sessions all for Camus 
+filename_load = 'CamusSessionsDbBinFeatures-20250102-115308.mat'; % None sessions all for Camus 
 % filename_load = 'CamusSessionsDbBinFeatures-20240730-194646.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20241112-202726.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20241217-091548.mat'; % All dark sessions to date
 % filename_load = 'CamusSessionsDbBinFeatures-20250102-115308.mat';
-filename_load = 'CamusSessionsDbBinFeatures-20250128-175730.mat'; % Natalia/Awatramani lab first cohort
+% filename_load = 'CamusSessionsDbBinFeatures-20250128-175730.mat'; % Natalia/Awatramani lab first cohort
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
