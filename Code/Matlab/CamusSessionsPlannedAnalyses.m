@@ -50,7 +50,7 @@ end
 % Add Age categories
 tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
 % [cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 9, 12, 24]);
-[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [3, 6, 9, 12]);
+[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [3, 6, 9, 15]);
 % [cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [2, 7, 12]);
 tbl_sub.AgeBin = repmat("", size(tbl_sub, 1), 1);
 for i_cat = 1:numel(cat_count)
@@ -153,8 +153,9 @@ for i_plan = 1:size(tbl_plan, 1)
     idx_equal = find(str_restrict_criteria == '=');
     idx_lessthan = find(str_restrict_criteria == '<');
     idx_greaterthan = find(str_restrict_criteria == '>');
+    idx_compare = sort([idx_equal, idx_lessthan, idx_greaterthan]);
     idx_semicolon = find(str_restrict_criteria == ';');
-    if numel(idx_semicolon) < numel(idx_equal)
+    if numel(idx_semicolon) < numel(idx_compare)
         idx_semicolon(end+1) = numel(str_restrict_criteria) + 1;
     end
     idx_semicolon = [0, idx_semicolon];
@@ -162,18 +163,18 @@ for i_plan = 1:size(tbl_plan, 1)
     mask = true(size(tbl_db, 1), 1);
     fprintf('\nPlan %d/%d\n', i_plan, size(tbl_plan, 1));
     fprintf('Pre-restrict: %d sessions\n', sum(mask));
-    for i_crit = 1:numel(idx_equal)
-        restrict_field = str_restrict_criteria(idx_semicolon(i_crit)+1 : idx_equal(i_crit)-1);
-        if contains(restrict_field, '<')
-            restrict_field = restrict_field(1:end-1);
+    for i_crit = 1:numel(idx_compare)
+        restrict_field = str_restrict_criteria(idx_semicolon(i_crit)+1 : idx_compare(i_crit)-1);
+        if contains(str_restrict_criteria(idx_compare(i_crit)), '<')
+            % restrict_field = restrict_field(1:end-1);
             compare = '<';
-        elseif contains(restrict_field, '>')
-            restrict_field = restrict_field(1:end-1);
+        elseif contains(str_restrict_criteria(idx_compare(i_crit)), '>')
+            % restrict_field = restrict_field(1:end-1);
             compare = '>';
         else
             compare = '=';
         end
-        str_value = str_restrict_criteria(idx_equal(i_crit)+1 : idx_semicolon(i_crit+1)-1);
+        str_value = str_restrict_criteria(idx_compare(i_crit)+1 : idx_semicolon(i_crit+1)-1);
         idx_comma = find(str_value == ',');
         if numel(idx_comma)==0 || idx_comma(end) < numel(str_value)
             idx_comma(end+1) = numel(str_value)+1;
