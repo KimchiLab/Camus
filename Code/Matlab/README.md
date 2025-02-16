@@ -16,6 +16,19 @@ Steps to analyze camus sessions in Matlab.
 	1. The function can by default load up the last database file logged, but you can also specify which file to load manually
 1. To export data for linear mixed effects models analysis in R, use CamusSessionsMixedEffectsModel.m  
 
+## Possible file processing errors
+You may get an error when using CamusSessionsAnalysisOverTime.m that DLC has 0 frames, resulting in a message:  
+** No DLC frames, likely file not closed correctly, try resaving (e.g. with VLC), and then reanalyzing with DLC. **  
+If this is the case, you can usually rescue the file by resaving it in VLC. To do so, 
+1. move the file to an Archive folder. We recommend **never** deleting original data
+1. Open VLC media player (from https://www.videolan.org/)
+1. Open the Media menu and select Convert/Save
+1. Add the file that needs to be converted by clicking Add or drag it into the File Selection Window
+1. Click Convert/Save
+1. Prolfile: Make sure Video - H.264 + MP3 (MP4) is selected
+1. Click on the wrench and make sure AVI is selected, then click Save
+1. Save the destination file in the original folder with the original name
+1. Click Start. The status bar at the bottom will go from left to right as the file is processed.
 	
 ### Additional files
 This library makes use of 
