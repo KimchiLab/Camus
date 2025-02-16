@@ -18,9 +18,9 @@ Steps to analyze camus sessions in Matlab.
 
 ## Possible file processing errors
 You may get an error when using CamusSessionsAnalysisOverTime.m that DLC has 0 frames, resulting in a message:  
-** No DLC frames, likely file not closed correctly, try resaving (e.g. with VLC), and then reanalyzing with DLC. **  
-If this is the case, you can usually rescue the file by resaving it in VLC. To do so, 
-1. move the file to an Archive folder. We recommend **never** deleting original data
+**No DLC frames, likely file not closed correctly, try resaving (e.g. with VLC), and then reanalyzing with DLC.**  
+If this is the case, you can usually rescue the file by resaving it using VLC. To do so:
+1. Move the file to an Archive folder. We recommend **never** deleting original data
 1. Open VLC media player (from https://www.videolan.org/)
 1. Open the Media menu and select Convert/Save
 1. Add the file that needs to be converted by clicking Add or drag it into the File Selection Window
