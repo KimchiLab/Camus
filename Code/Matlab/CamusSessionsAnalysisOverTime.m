@@ -22,7 +22,8 @@ name_sex = {}; % For all mice leave empty
 name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
-name_strain = {};
+% name_strain = {};
+name_strain = {'TauP301S (008169) x C57BL/6J'};
 % name_strain = {'B6;C3-Tg(Prnp-MAPT*P301S)PS19Vle/J (008169) x C57BL/6J'}; % For all mice leave empty
 % name_strain = {'5xFAD x C57BL/6J'};
 
