@@ -22,7 +22,7 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20241217-091548.mat'; % All dark sessions to date
 % filename_load = 'CamusSessionsDbBinFeatures-20250102-115308.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20250128-175730.mat'; % Natalia/Awatramani lab first cohort
-filename_load = 'CamusSessionsDbBinFeatures-20250217-081941.mat'; % Tau mice
+filename_load = 'CamusSessionsDbBinFeatures-20250217-081941.mat'; % Tau mice: but there are error's in this file in terms of assigned injection dates?!
 
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
