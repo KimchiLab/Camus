@@ -257,6 +257,8 @@ for i_col_bin_data = 1:numel(col_bin_data)
         temp_filename, ...
         matlab.lang.makeValidName(sprintf('Data: %s', name_data)), ...
         strrep(sprintf('%s', dur_bin_new), ' ', ''));
+    filename_fig = strrep(filename_fig, '>', '');
+    filename_fig = strrep(filename_fig, '<', '');
     ExportPNG(fullfile(camus_dir.fig, filename_fig));
     % ExportPicFullOrient(fullfile(camus_dir.fig, filename_fig));
 end
