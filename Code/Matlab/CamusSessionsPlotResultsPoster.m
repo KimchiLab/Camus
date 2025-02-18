@@ -204,7 +204,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
     
     % Adjust font sizes
     grid_raster.YAxis.FontSize = 16;
-    grid_peth.YLabel.FontSize = 24;
+    grid_peth.YLabel.FontSize = 18;
     grid_peth.YLabel.FontWeight = 'bold';
     
     % Plot Title

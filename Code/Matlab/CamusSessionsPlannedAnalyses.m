@@ -78,12 +78,12 @@ tbl_db = tbl_sub;
 % col_bin_data(strcmpi(col_bin_data, 'bin_dts_frame')) = [];
 % col_bin_data = {'bin_NestCircleArea'};
 col_bin_data = {
-    'bin_Velocity'
-    'bin_Feeding'            
-    'bin_Drinking'           
+    % 'bin_Velocity'
+    % 'bin_Feeding'            
+    % 'bin_Drinking'           
     % 'bin_NestletPresent'   
     % 'bin_NestletLikelihood'
-    'bin_NestletPresentMasked'
+    % 'bin_NestletPresentMasked'
     % 'bin_NestletVelocityMasked'
     % 'bin_TouchNestletMasked'       
     % 'bin_NestPresent'        
@@ -244,8 +244,9 @@ for i_plan = 1:size(tbl_plan, 1)
     colors = split(tbl_plan.Colors{i_plan}, ';');
     % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
-    h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
+    % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
+    h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort, 'Nest Likelihood (au)');
 
 end
 fprintf('\n');
