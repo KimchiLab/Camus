@@ -2,7 +2,7 @@
 cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
 camus_dir = CamusDir();
 
-%% Load Weight check data
+%% Load data
 dir_colony = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects';  % Only backups of the colony file live here
 file_colony = 'MouseColony.xlsx';
 opts = detectImportOptions(fullfile(dir_colony, file_colony), 'Sheet', 'Camus Nest Checks Images');
@@ -26,62 +26,51 @@ if any(col_nesting)
     % Set up plotting parameters
     plotset = struct;
     plotset.groups = tbl_camus(:, {'Sex', 'Group'});
-    plotset.flag_legend = true;
-    plotset.plot_raster = false;
-    plotset.plot_individual = false;
-    plotset.frac_raster_vert = 0;
     plotset.colors = {ColorPicker('tab10red'); ColorPicker('tab10orange'); ColorPicker('tab10blue'); ColorPicker('tab10cyan')};
-    plotset.plot_var = false; % Disable line error plotting
-    plotset.flag_legend_n = true;
 
-    % Clear figure and plot data
-    plotset.flag_legend = false; % Disable the default legend creation
+    % Clear figure and set formatting
     clf;
-%     [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
-%     axis(grid_peth, 'tight');
     set(gca, 'FontSize', 24);
-    xlabel('Days', 'FontSize', 30); % Set font size for X-axis label
-    ylabel('Nest Score (1-5 scale)', 'FontSize', 30); % Set font size for Y-axis label
+    xlabel('Days', 'FontSize', 30, 'FontWeight', 'bold');
+    ylabel('Nest Score (1-5 scale)', 'FontSize', 30, 'FontWeight', 'bold');
     set(gca, 'XTick', 0:numel(x_coords));
     set(gca, 'YTick', 1:5);
-    drawnow;
+    grid on;
+    set(gcf, 'Position', [100, 100, 800, 600]);
 
     % Get unique combinations of Sex and Group
     [unique_combinations, ~, hash_combo] = unique(tbl_camus(:, {'Sex', 'Group'}), 'rows');
-    for i_combo = 1:size(unique_combinations, 1)
-        unique_combinations.n(i_combo) = sum(hash_combo==i_combo);
-    end
+    unique_combinations.n = accumarray(hash_combo, 1);
 
     hold on;
 
-    % Plot error bars only at data points for each combination
+    % Plot error bars for each combination
     for i = 1:height(unique_combinations)
-        % Find data corresponding to each Sex-Group combination
-        combination_idx = (idx == i);
+        combination_idx = (hash_combo == i);
         group_data = data(combination_idx, :);
-
-        % Calculate means and standard errors for the combination
         mean_values = mean(group_data, 1, 'omitnan');
         sem_values = std(group_data, 0, 1, 'omitnan') ./ sqrt(sum(~isnan(group_data), 1));
-
-        % Plot the error bars only at data points
         h = errorbar(x_coords+(i-2.5)/40, mean_values, sem_values, 'o-', 'Color', plotset.colors{i}, 'MarkerFaceColor', plotset.colors{i});
-        h.LineWidth = 2;
+        h.LineWidth = 3;
+        h.MarkerSize = 8;
     end
 
-    % Create custom legend
+    % Create legend
     legend_labels = strcat(string(unique_combinations.Sex), '-', string(unique_combinations.Group), ' (n=', string(unique_combinations.n), ')');
-    legend_font_size = 14; % Set desired font size
+    legend(legend_labels, 'Location', 'southeast', 'FontSize', 20);
+    legend boxoff;
+    ylim([1 5]);
+    xlim([-0.5, max(x_coords) + 0.5]);
+    drawnow;
 
-    % Create colored text objects for legend
-    for i = 1:height(unique_combinations)
-        % Display colored text for each legend item
-        text('String', legend_labels{i}, 'Color', plotset.colors{i}, 'FontSize', legend_font_size, ...
-            'Units', 'normalized', 'Position', [0.05, 0.95 - 0.05 * i]); % Adjust position as needed
-    end
-
-    axis([-0.1 3.1 1 5]);
+    % Save figure
+    filename_fig = 'CamusNestingScores';
+    paper_orient = 'l';
+    paper_size = [8 6];
+    str_res = '-r600';
+    ExportPicFullOrient(fullfile(camus_dir.fig, filename_fig), paper_orient, paper_size, str_res);
 end
+
 
 
 %% Stack weights to go from wide to tall table
