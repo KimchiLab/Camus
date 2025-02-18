@@ -22,7 +22,8 @@ name_sex = {}; % For all mice leave empty
 name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
-name_strain = {};
+% name_strain = {};
+name_strain = {'TauP301S (008169) x C57BL/6J'};
 % name_strain = {'B6;C3-Tg(Prnp-MAPT*P301S)PS19Vle/J (008169) x C57BL/6J'}; % For all mice leave empty
 % name_strain = {'5xFAD x C57BL/6J'};
 
@@ -109,6 +110,7 @@ tbl_log.Substance{i_row} = FormatCellString(name_substance);
 tbl_log.Mice{i_row} = FormatCellString(name_mouse);
 tbl_log.Sex{i_row} = FormatCellString(name_sex);
 tbl_log.Genotype{i_row} = FormatCellString(name_genotype);
+tbl_log.Strain{i_row} = FormatCellString(name_strain);
 if numel(age_limit_mo)
     tbl_log.AgeMonthMin{i_row} = age_limit_mo(1);
     tbl_log.AgeMonthMax{i_row} = age_limit_mo(2);
@@ -126,7 +128,6 @@ warning('on', 'MATLAB:table:RowsAddedExistingVars');
 
 writetable(tbl_log, fullfile_log);
 fprintf('Updated log %s in %s...\n', file_log, camus_dir.summary);
-
 
 % %% Play "Movie" of frames
 % idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
