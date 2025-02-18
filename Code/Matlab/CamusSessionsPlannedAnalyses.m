@@ -22,18 +22,22 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20241217-091548.mat'; % All dark sessions to date
 % filename_load = 'CamusSessionsDbBinFeatures-20250102-115308.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20250128-175730.mat'; % Natalia/Awatramani lab first cohort
-filename_load = 'CamusSessionsDbBinFeatures-20250217-081941.mat'; % Tau mice: but there are error's in this file in terms of assigned injection dates?!
+% filename_load = 'CamusSessionsDbBinFeatures-20250217-081941.mat'; % Tau mice: but there are error's in this file in terms of assigned injection dates?!
+filename_load = 'CamusSessionsDbBinFeatures-20250218-160837.mat'; % All nonsurgery mice up to this date
 
+tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
+toc;
 
 %% Restrict table to valid data: remove empty/invalid rows
 mask_invalid = cellfun(@numel, tbl_sub.bin_dts_frame) == 0;
+idx_notes = find(strcmpi('Notes', tbl_sub.Properties.VariableNames));
 if sum(mask_invalid)
     fprintf('%d sessions to be removed due to no frame timestamps\n', sum(mask_invalid));
     tbl_remove = tbl_sub(mask_invalid, :);
     tbl_sub(mask_invalid, :) = [];
-    disp(sortrows(tbl_remove, {'DateSession', 'Cage', 'MouseID'}));
+    disp(sortrows(tbl_remove(:, 1:idx_notes), {'DateSession', 'Cage', 'MouseID'}));
 end
 
 % Make sure mouse was found enough
@@ -45,13 +49,13 @@ if sum(mask_invalid)
     fprintf('%d sessions to be removed due to mouse being absent >%.2f of the time\n', sum(mask_invalid), thresh_mouse);
     tbl_remove = tbl_sub(mask_invalid, :);
     tbl_sub(mask_invalid, :) = [];
-    disp(sortrows(tbl_remove, {'DateSession', 'Cage', 'MouseID'}));
+    disp(sortrows(tbl_remove(:, 1:idx_notes), {'DateSession', 'Cage', 'MouseID'}));
 end
 
 % Add Age categories
 tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
-% [cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 9, 12, 24]);
-[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [3, 6, 9, 15]);
+[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 12, 24]);
+% [cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [3, 6, 9, 15]);
 % [cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [2, 7, 12]);
 tbl_sub.AgeBin = repmat("", size(tbl_sub, 1), 1);
 for i_cat = 1:numel(cat_count)
@@ -63,6 +67,19 @@ tbl_sub.DoseText = mat2cell(StringFromVariousDataTypes(tbl_sub.Dose_mg_kg_), one
 
 % Make working copy of current version of original table
 tbl_db = tbl_sub;
+
+%% Remove some sessions/sustances we don't analyze currently
+cell_target = {'?', 'Surgery', 'EEG', 'BupER'};
+for i_target = 1:numel(cell_target)
+    str_target = cell_target{i_target};
+    mask_invalid = contains(tbl_db.Substance, str_target, 'IgnoreCase', true);
+    if sum(mask_invalid)
+        fprintf('%d sessions to be removed due to %s in Substance\n', sum(mask_invalid), str_target);
+        tbl_remove = tbl_db(mask_invalid, :);
+        tbl_db(mask_invalid, :) = [];
+        disp(sortrows(tbl_remove(:, 1:idx_notes), {'DateSession', 'Cage', 'MouseID'}));
+    end
+end
 
 %% Define what columns should be analyzed/plotted
 % col_bin_data = {'bin_Velocity'};
@@ -80,8 +97,8 @@ tbl_db = tbl_sub;
 % col_bin_data = {'bin_NestCircleArea'};
 col_bin_data = {
     'bin_Velocity'
-    'bin_Feeding'            
-    'bin_Drinking'           
+    % 'bin_Feeding'            
+    % 'bin_Drinking'           
     % 'bin_NestletPresent'   
     % 'bin_NestletLikelihood'
     'bin_NestletPresentMasked'
@@ -142,6 +159,7 @@ end
 
 %% Load and Parse planned analyses
 file_plan_xls = 'PlannedCamusAnalyses.xlsx';
+% file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
 tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
 if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
     tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
@@ -232,20 +250,30 @@ for i_plan = 1:size(tbl_plan, 1)
     fprintf('Field Sort: %s\n', field_sort);
 
     % Parse any Time limits on analysis
-    if ~isempty(tbl_plan.HourLimit{i_plan})
-        temp_limit = regexp(tbl_plan.HourLimit{i_plan}, '([-\d]*),([-\d]*)', 'tokens');
-        hour_plot = [str2double(temp_limit{1}{1}), str2double(temp_limit{1}{2})];
+    if ~ismissing(tbl_plan.HourLimit)
+        if (iscell(tbl_plan.HourLimit) && ~ismissing(tbl_plan.HourLimit{i_plan})) || ...
+            (isnumeric(tbl_plan.HourLimit) && ~ismissing(tbl_plan.HourLimit(i_plan)))
+            temp_limit = regexp(tbl_plan.HourLimit{i_plan}, '([-\d]*),([-\d]*)', 'tokens');
+            hour_plot = [str2double(temp_limit{1}{1}), str2double(temp_limit{1}{2})];
+        end
     end
-    if ~ismissing(tbl_plan.DurBinNewMin(i_plan))
-        dur_bin_new = minutes(tbl_plan.DurBinNewMin(i_plan)); % To rebin
+    if ~ismissing(tbl_plan.DurBinNewMin)
+        if (iscell(tbl_plan.DurBinNewMin) && ~ismissing(tbl_plan.DurBinNewMin{i_plan})) || ...
+            (isnumeric(tbl_plan.DurBinNewMin) && ~ismissing(tbl_plan.DurBinNewMin(i_plan)))
+            dur_bin_new = minutes(tbl_plan.DurBinNewMin(i_plan)); % To rebin
+        end
     end
 
     % Plot/Analyze restricted sessions
     str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
-    colors = split(tbl_plan.Colors{i_plan}, ';');
+    if ~ismissing(tbl_plan.Colors)
+        colors = split(tbl_plan.Colors{i_plan}, ';');
+    else
+        colors = [];
+    end
+    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
-    % h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
-    h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
+    % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
 
 end
