@@ -54,7 +54,7 @@ end
 
 % Add Age categories
 tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
-[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 12, 24]);
+[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 9, 18]);
 % [cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [3, 6, 9, 15]);
 % [cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [2, 7, 12]);
 tbl_sub.AgeBin = repmat("", size(tbl_sub, 1), 1);
