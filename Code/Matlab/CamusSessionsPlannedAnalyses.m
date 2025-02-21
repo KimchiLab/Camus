@@ -96,6 +96,8 @@ end
 % col_bin_data(strcmpi(col_bin_data, 'bin_dts_frame')) = [];
 % col_bin_data = {'bin_NestCircleArea'};
 col_bin_data = {
+    % 'bin_MouseCenter_x'
+    % 'bin_MouseCenter_y'
     'bin_Velocity'
     % 'bin_Feeding'            
     % 'bin_Drinking'           
@@ -158,8 +160,8 @@ end
 % 
 
 %% Load and Parse planned analyses
-file_plan_xls = 'PlannedCamusAnalyses.xlsx';
-% file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
+% file_plan_xls = 'PlannedCamusAnalyses.xlsx';
+file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
 tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
 if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
     tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
