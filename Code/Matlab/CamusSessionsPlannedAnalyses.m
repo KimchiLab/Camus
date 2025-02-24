@@ -161,8 +161,8 @@ end
 % 
 
 %% Load and Parse planned analyses
-% file_plan_xls = 'PlannedCamusAnalyses.xlsx';
-file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
+file_plan_xls = 'PlannedCamusAnalyses.xlsx';
+% file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
 tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
 if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
     tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
