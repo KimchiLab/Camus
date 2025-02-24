@@ -23,7 +23,8 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20250102-115308.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20250128-175730.mat'; % Natalia/Awatramani lab first cohort
 % filename_load = 'CamusSessionsDbBinFeatures-20250217-081941.mat'; % Tau mice: but there are error's in this file in terms of assigned injection dates?!
-filename_load = 'CamusSessionsDbBinFeatures-20250218-160837.mat'; % All nonsurgery mice up to this date
+% filename_load = 'CamusSessionsDbBinFeatures-20250218-160837.mat'; % All nonsurgery mice up to this date: for tau analyses
+filename_load = 'CamusSessionsDbBinFeatures-20250224-140424.mat'; % All nonsurgery mice up to this date: for LPS Dose response
 
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);

@@ -41,6 +41,13 @@ for i_mouse = 1:max(hash_mouseid)
     tokens = regexpi(filename_server_avi, '^([A-Za-z\d]{1,6})_(\d{8})-(\d{6})_Cam(\d{1,3})', 'tokens');
     if isempty(tokens)
         fprintf('No video files found for ID %s!!!\n', mouseid{i_mouse});
+        idx_session_mouse = find(hash_mouseid == i_mouse);
+        for i_session = 1:numel(idx_session_mouse)
+            idx_session = idx_session_mouse(i_session);
+            tbl_sub.file_session{idx_session} = {};
+            tbl_sub.file_csv{idx_session} = {};
+            tbl_sub.dir_vid{idx_session} = {};
+        end
         continue;
     end
     tokens = vertcat(tokens{:});
