@@ -84,7 +84,7 @@ M205 X9.00 Y9.00 Z0.20 E2.50 ; sets the jerk limits, mm/sec
 ;TYPE:Custom
 M862.3 P "MK3S" ; printer model check
 M862.1 P0.4 ; nozzle diameter check
-M115 U3.13.0 ; tell printer latest fw version
+; M115 U3.13.0 ; tell printer latest fw version
 G90 ; use absolute coordinates
 M83 ; extruder relative mode
 M104 S220 ; set extruder temp
