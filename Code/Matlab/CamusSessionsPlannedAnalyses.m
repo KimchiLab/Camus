@@ -43,6 +43,7 @@ end
 
 % Make sure mouse was found enough
 thresh_mouse = 0.9;
+% thresh_mouse = 1;
 num_nan = sum(isnan(vertcat(tbl_sub.bin_MouseCenter_x{:})), 2);
 mean_nan = mean(isnan(vertcat(tbl_sub.bin_MouseCenter_x{:})), 2);
 mask_invalid = mean_nan > thresh_mouse;
@@ -254,10 +255,10 @@ for i_plan = 1:size(tbl_plan, 1)
 
     % Parse any Time limits on analysis
     if ~ismissing(tbl_plan.HourLimit)
-        if (iscell(tbl_plan.HourLimit) && ~ismissing(tbl_plan.HourLimit{i_plan})) || ...
+        if (iscell(tbl_plan.HourLimit) && sum(ismissing(tbl_plan.HourLimit{i_plan}))==0) || ...
             (isnumeric(tbl_plan.HourLimit) && ~ismissing(tbl_plan.HourLimit(i_plan)))
             temp_limit = regexp(tbl_plan.HourLimit{i_plan}, '([-\d]*),([-\d]*)', 'tokens');
-            hour_plot = [str2double(temp_limit{1}{1}), str2double(temp_limit{1}{2})];
+            hour_limit = [str2double(temp_limit{1}{1}), str2double(temp_limit{1}{2})];
         end
     end
     if ~ismissing(tbl_plan.DurBinNewMin)
