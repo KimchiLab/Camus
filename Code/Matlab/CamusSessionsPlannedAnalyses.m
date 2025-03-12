@@ -119,7 +119,7 @@ col_bin_data = {
 };
 
 %% Define bin duration of interest
-% Reformat bins if needed
+% Reformat bins if needed: Only applies if nothing specified in PlannedAnalysis spreadsheet
 % dur_bin_new = dur_bin;
 % dur_bin_new = minutes(1); % To rebin
 % dur_bin_new = minutes(10); % To rebin
@@ -258,8 +258,10 @@ for i_plan = 1:size(tbl_plan, 1)
         if (iscell(tbl_plan.HourLimit) && sum(ismissing(tbl_plan.HourLimit{i_plan}))==0) || ...
             (isnumeric(tbl_plan.HourLimit) && ~ismissing(tbl_plan.HourLimit(i_plan)))
             temp_limit = regexp(tbl_plan.HourLimit{i_plan}, '([-\d]*),([-\d]*)', 'tokens');
-            hour_limit = [str2double(temp_limit{1}{1}), str2double(temp_limit{1}{2})];
+            hour_plot = [str2double(temp_limit{1}{1}), str2double(temp_limit{1}{2})];
         end
+    else
+        hour_plot = hour_limit;
     end
     if ~ismissing(tbl_plan.DurBinNewMin)
         if (iscell(tbl_plan.DurBinNewMin) && ~ismissing(tbl_plan.DurBinNewMin{i_plan})) || ...
@@ -275,9 +277,9 @@ for i_plan = 1:size(tbl_plan, 1)
     else
         colors = [];
     end
-    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
-    % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
-    % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
+    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
+    % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
+    % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
 
 end
