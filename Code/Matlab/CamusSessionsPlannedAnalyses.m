@@ -134,7 +134,7 @@ dur_bin_new = hours(1); % To rebin
 tbl_db.SubAbbrev = tbl_db.Substance;
 str_shorten = {'LPS', 'Scop', 'Sal', 'Poly I:C'};
 for i_short = 1:numel(str_shorten)
-    mask_string = startsWith(tbl_db.Substance, str_shorten{i_short});
+    mask_string = startsWith(tbl_db.Substance, str_shorten{i_short}, 'IgnoreCase', true);
     tbl_db.SubAbbrev(mask_string) = repmat(str_shorten(i_short), sum(mask_string), 1);
 end
 
@@ -160,7 +160,6 @@ end
 % tbl_lme.LightDark(tbl_lme.DurMod < hours(11)) = {'Dark'};
 % tbl_lme.LightDark(tbl_lme.DurMod >= hours(23)) = {'Dark'};
 % warning('on', 'MATLAB:table:RowsAddedExistingVars');
-% 
 
 %% Load and Parse planned analyses
 file_plan_xls = 'PlannedCamusAnalyses.xlsx';
