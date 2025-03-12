@@ -261,7 +261,7 @@ for i_plan = 1:size(tbl_plan, 1)
             hour_plot = [str2double(temp_limit{1}{1}), str2double(temp_limit{1}{2})];
         end
     else
-        hour_plot = hour_limit;
+        hour_plot = hour_limit; % From loaded Db file
     end
     if ~ismissing(tbl_plan.DurBinNewMin)
         if (iscell(tbl_plan.DurBinNewMin) && ~ismissing(tbl_plan.DurBinNewMin{i_plan})) || ...
