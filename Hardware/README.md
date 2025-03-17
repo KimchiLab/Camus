@@ -76,6 +76,6 @@ Place any extra parts in the yellow bin outside 13-310 labeled â€œcamera partsâ€
 ![img of usb thing](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num7.png)
 1. Connect the USB cable to the extension cable
 ![img of usb thing](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num%208.png)
-1. Cover the USB connection with the cover, use 4 2-56 1/2 flathead screws to connect the sides of the connection cover, and make sure to secure firmly against the side of the cage using 2-3 strips of tape. **If this can wiggle, the camera will become disconnected and need to be unplugged and plugged back in.**
+1. Cover the USB connection with the cover, use 4 2-56 1/2 flathead screws to connect the sides of the connection cover, and make sure to secure firmly against the side of the cage using 2-3 strips of tape. **If this can wiggle, the camera will become disconnected and need to be unplugged and plugged back in. Please also make sure the USB cable goes over the USB cover rather than between the IVC rack and cage, as the pressure can cause it to disconnect**
 1. If needed, loop second USB cable around the cage
 1. Plug the extension cable into the computer. Make sure there is enough slack. 
