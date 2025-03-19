@@ -23,7 +23,9 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20250102-115308.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20250128-175730.mat'; % Natalia/Awatramani lab first cohort
 % filename_load = 'CamusSessionsDbBinFeatures-20250217-081941.mat'; % Tau mice: but there are error's in this file in terms of assigned injection dates?!
-filename_load = 'CamusSessionsDbBinFeatures-20250218-160837.mat'; % All nonsurgery mice up to this date
+% filename_load = 'CamusSessionsDbBinFeatures-20250218-160837.mat'; % All nonsurgery mice up to this date: for tau analyses
+% filename_load = 'CamusSessionsDbBinFeatures-20250224-140424.mat'; % All nonsurgery mice up to this date: for LPS Dose response
+filename_load = 'CamusSessionsDbBinFeatures-20250311-204707.mat'; % All nonsurgery mice up to this date: for initial widefield checks
 
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
@@ -42,6 +44,7 @@ end
 
 % Make sure mouse was found enough
 thresh_mouse = 0.9;
+% thresh_mouse = 1;
 num_nan = sum(isnan(vertcat(tbl_sub.bin_MouseCenter_x{:})), 2);
 mean_nan = mean(isnan(vertcat(tbl_sub.bin_MouseCenter_x{:})), 2);
 mask_invalid = mean_nan > thresh_mouse;
@@ -96,6 +99,8 @@ end
 % col_bin_data(strcmpi(col_bin_data, 'bin_dts_frame')) = [];
 % col_bin_data = {'bin_NestCircleArea'};
 col_bin_data = {
+    % 'bin_MouseCenter_x'
+    % 'bin_MouseCenter_y'
     'bin_Velocity'
     % 'bin_Feeding'            
     % 'bin_Drinking'           
@@ -114,7 +119,7 @@ col_bin_data = {
 };
 
 %% Define bin duration of interest
-% Reformat bins if needed
+% Reformat bins if needed: Only applies if nothing specified in PlannedAnalysis spreadsheet
 % dur_bin_new = dur_bin;
 % dur_bin_new = minutes(1); % To rebin
 % dur_bin_new = minutes(10); % To rebin
@@ -129,7 +134,7 @@ dur_bin_new = hours(1); % To rebin
 tbl_db.SubAbbrev = tbl_db.Substance;
 str_shorten = {'LPS', 'Scop', 'Sal', 'Poly I:C'};
 for i_short = 1:numel(str_shorten)
-    mask_string = startsWith(tbl_db.Substance, str_shorten{i_short});
+    mask_string = startsWith(tbl_db.Substance, str_shorten{i_short}, 'IgnoreCase', true);
     tbl_db.SubAbbrev(mask_string) = repmat(str_shorten(i_short), sum(mask_string), 1);
 end
 
@@ -155,7 +160,6 @@ end
 % tbl_lme.LightDark(tbl_lme.DurMod < hours(11)) = {'Dark'};
 % tbl_lme.LightDark(tbl_lme.DurMod >= hours(23)) = {'Dark'};
 % warning('on', 'MATLAB:table:RowsAddedExistingVars');
-% 
 
 %% Load and Parse planned analyses
 file_plan_xls = 'PlannedCamusAnalyses.xlsx';
@@ -251,11 +255,13 @@ for i_plan = 1:size(tbl_plan, 1)
 
     % Parse any Time limits on analysis
     if ~ismissing(tbl_plan.HourLimit)
-        if (iscell(tbl_plan.HourLimit) && ~ismissing(tbl_plan.HourLimit{i_plan})) || ...
+        if (iscell(tbl_plan.HourLimit) && sum(ismissing(tbl_plan.HourLimit{i_plan}))==0) || ...
             (isnumeric(tbl_plan.HourLimit) && ~ismissing(tbl_plan.HourLimit(i_plan)))
             temp_limit = regexp(tbl_plan.HourLimit{i_plan}, '([-\d]*),([-\d]*)', 'tokens');
             hour_plot = [str2double(temp_limit{1}{1}), str2double(temp_limit{1}{2})];
         end
+    else
+        hour_plot = hour_limit; % From loaded Db file
     end
     if ~ismissing(tbl_plan.DurBinNewMin)
         if (iscell(tbl_plan.DurBinNewMin) && ~ismissing(tbl_plan.DurBinNewMin{i_plan})) || ...
@@ -271,9 +277,9 @@ for i_plan = 1:size(tbl_plan, 1)
     else
         colors = [];
     end
-    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
-    % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
-    % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_limit, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
+    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
+    % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
+    % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
 
 end

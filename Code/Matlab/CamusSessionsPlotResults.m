@@ -94,7 +94,8 @@ plotset.text_raster_fontsize = 8;
 plotset.line_width = 1;
 % plotset.boundaries = [0.7 0.9 0.75 0.9];
 % plotset.boundaries = [0.13 0.97, 0.08 0.95];
-plotset.boundaries = [0.18 0.99, 0.08 0.95];
+% plotset.boundaries = [0.18 0.99, 0.08 0.95];
+plotset.boundaries = [0.18 0.97, 0.08 0.95];
 plotset.margins = [0.02 0.02 0.02];
 plotset.frac_raster_vert = 0.4;
 plotset.c_lim_percentile = 5; % Percentile for color limits
@@ -138,7 +139,8 @@ mean_dts_start.Format = 'hh:mm:ss';
 % mean_dts_center = mean_dts_center + mean(timeofday(dts_bin_center(:, 1)), 'omitnan');
 
 % Define old bin centers
-dur_center_old = hours(0) + dur_bin_old/2:dur_bin_old:hours(hour_limit(2));
+% dur_center_old = hours(0) + dur_bin_old/2:dur_bin_old:hours(hour_limit(2));
+dur_center_old = 0+dur_bin_old/2:dur_bin_old:dur_bin_old*size(dts_bin_center, 2);
 mean_dts_center = dur_center_old + mean_dts_start;
 
 % Convert to new edge
