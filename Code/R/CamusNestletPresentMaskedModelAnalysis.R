@@ -40,9 +40,9 @@ alldata <- within(alldata, {
 
 # Filter data for analysis
 subdata <- alldata %>%
-  filter(Substance == "None" & AgeBin == "9-17mo")  #Modify AgeBin for analysis 
+  filter(Substance == "None" & AgeBin == "0-6mo")  #Modify AgeBin for analysis 
 
-age_bin_for_analysis <- "9-12mo"  #Modify here as well for saving purposes 
+age_bin_for_analysis <- "0-6mo"  #Modify here as well for saving purposes 
 
 # ---- Step 1: Visualize Raw Data ----
 raw_plot <- ggplot(subdata, aes(x = DayFactor, y = Value, color = Sex)) +
@@ -319,21 +319,48 @@ write.csv(
   paste0(analysis_variable, "_", selected_model_name, "_Model_Pairwise_Comparisons_", age_bin_for_analysis, ".csv")
 )
 
-# ---- Visualize EMMeans ----
-interaction_plot <- plot(emm_results, comparisons = TRUE) +
-  labs(
-    title = paste("Interaction Effects (", selected_model_name, " Model) - ", analysis_variable, sep = ""), 
-    x = "Factors", 
-    y = "Estimated Marginal Means"
-  ) +
-  theme_pubr()
-
-# Save and display the interaction plot
-ggsave(
-  filename = paste0(analysis_variable, "_", selected_model_name, "_Model_Interaction_Plot_", age_bin_for_analysis, ".png"),
-  plot = interaction_plot,
-  width = 10,
-  height = 7
+## Create an interaction plot of the EMMs
+# 1) Create an emmip object, specifying how you want to group variables
+g <- emmip(
+  object  = selected_model,
+  formula = Genotype ~ DayFactor,  # X-axis: LightDark * DayFactor; Lines/Color: Sex
+  CIs     = TRUE,                         # Show confidence intervals
+  dodge   = 0.15                          # Slight horizontal dodge to separate CIs
 )
-print(interaction_plot)
+
+# 2) Customize the plot with ggplot2
+final_plot <- g +
+  theme_pubr() +  # Clean, publication-ready theme
+  scale_color_manual(values = c("black", "purple")) +  # Set your own color scheme
+  theme(
+    strip.text.x    = element_text(size = 18),
+    axis.title.x    = element_blank(),
+    axis.title.y    = element_text(size = 20, face = "bold"),
+    axis.text       = element_text(size = 16),
+    legend.title    = element_text(size = 18, face = "bold"),
+    legend.text     = element_text(size = 16),
+    panel.grid.major= element_line(size = 0.5, linetype = 'dashed', color = 'gray37'),
+    panel.grid.minor= element_blank()
+  ) +
+  labs(
+    title = NULL,
+    x     = "Days",                       # Remove default x-axis label
+    y     = "Nestlet Presence",    # Change label to match your variable
+    color = "Genotype 0-6mo"                       # Legend title
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+# Adds extra space above/below the plot for clarity
+
+# 3) Print the final plot in your R session
+print(final_plot)
+
+# 4) Save the plot to a file with high resolution
+ggsave(
+  filename = paste0(analysis_variable, age_bin_for_analysis, "_ZOIB_Model_Interaction_Plot_VelocityStyle.png"),
+  plot = final_plot,
+  width = 12,  # in inches
+  height = 8,  # in inches
+  dpi = 600    # high DPI for publication-quality images
+)
+
 
