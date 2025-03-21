@@ -1,7 +1,8 @@
-Note: this file is written using github markdown
+Note: this file is written using github markdown  
 https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax
 
 # Building and Installing Camus Cameras
+Installation is shown here for Allentown NexGen Mouse 500 Standard cage with a Micro Barrier Top.
 
 Before starting make sure you use all parts that are already printed before reprinting new parts. 
 Place any extra parts in the yellow bin outside 13-310 labeled “camera parts”
