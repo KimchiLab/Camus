@@ -11,7 +11,7 @@ if exist(fullfile_log, 'file')
     tbl_log = readtable(fullfile_log, opts);
 end
 
-% Choose which file to load
+%% Choose which file to load
 % filename_load = tbl_log.Filename{end}; % Loads last merged file
 % filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file 
 % filename_load = 'CamusSessionsDbBinFeatures-20241203-225419.mat';
@@ -25,7 +25,8 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20250217-081941.mat'; % Tau mice: but there are error's in this file in terms of assigned injection dates?!
 % filename_load = 'CamusSessionsDbBinFeatures-20250218-160837.mat'; % All nonsurgery mice up to this date: for tau analyses
 % filename_load = 'CamusSessionsDbBinFeatures-20250224-140424.mat'; % All nonsurgery mice up to this date: for LPS Dose response
-filename_load = 'CamusSessionsDbBinFeatures-20250311-204707.mat'; % All nonsurgery mice up to this date: for initial widefield checks
+% filename_load = 'CamusSessionsDbBinFeatures-20250311-204707.mat'; % All nonsurgery mice up to this date: for initial widefield checks
+filename_load = 'CamusSessionsDbBinFeatures-20250320-144420.mat'; % Tau mice to this date
 
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
@@ -161,6 +162,22 @@ end
 % tbl_lme.LightDark(tbl_lme.DurMod >= hours(23)) = {'Dark'};
 % warning('on', 'MATLAB:table:RowsAddedExistingVars');
 
+%% Report Remaining mice combos
+col_count = {'AgeBin', 'Genotype', 'Sex', 'Substance'};
+tbl_count = tbl_sub(:, col_count);
+substance_to_analyze = {'LPS', 'Saline'};
+mask_substance = startsWith(tbl_sub.Substance, substance_to_analyze, 'IgnoreCase',true);
+[tbl_unique, ~, hash_unique] = unique(tbl_count(mask_substance, :));
+for i_hash = 1:max(hash_unique)
+    fprintf('%3d = ', sum(hash_unique == i_hash));
+    for i_col = 1:numel(col_count)
+        fprintf('%s=%s\t', col_count{i_col}, tbl_unique{i_hash, i_col}{1});
+    end
+    fprintf('\n');
+end
+fprintf('\n');
+
+
 %% Load and Parse planned analyses
 file_plan_xls = 'PlannedCamusAnalyses.xlsx';
 % file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
@@ -168,6 +185,7 @@ tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
 if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
     tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
 end
+
 
 %% Go through each planned analysis
 for i_plan = 1:size(tbl_plan, 1)
