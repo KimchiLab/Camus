@@ -1,5 +1,5 @@
 # Computer
-Single cameras can be run on most computers. We have also built desktop computers that can be mounted on the back of the cage rack and can record from up to 20 cameras at a time. For the most current computer setup, please see the [parts list](CamusPartsList.xlsx) including in the GitHub.
+Single cameras can be run on most computers. We have also built desktop computers that can be mounted on the back of the cage rack and can record from up to 20 cameras at a time. For the most current computer setup, please see/download the [parts list](CamusPartsList.xlsx).
 
 # Building and Installing Camus Cameras for in home cage recordings
 Details shown here are for Allentown NexGen Mouse 500 Standard cage with a Micro Barrier Top.
