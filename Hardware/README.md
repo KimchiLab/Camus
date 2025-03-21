@@ -67,8 +67,15 @@ Place any extra parts in the yellow bin outside 13-310 labeled â€œcamera partsâ€
 ![img of cable through grid](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num4.png)
 1. Take a 2" wide x 4" long strip of duct tape and split it down the middle so you have two 1" pieces.
 
+### Camera Placement in Cage
+In order for deeplabcut to function properly, it must be able to track the mouse through most of the cage.
+For our cages (Allentown NexGen Mouse 500 Standard Cage with Micro Barrier Top), the camera should be placed where the flat wings just line up with the edge of the micro-barrier lid (the purple grate).
 1. Use the pieces to tape the lateral edge tabs of the wings of the camera holder to the sides of the cage top.
 ![img of 1st taping](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num%205.png)
+The wings should then be taped to the sides using the strongest available tape--we use duct tape. 
+In total, there should be 4 pieces of tape: 1 on each wing tip (1" width = 1/2 of 2" width), and a separate piece on each wing itself (2" width).
+Finally, the cord should be taped such that it lays flat on the top of the cage and then runs along the side of the cage top. 
+
 1. Take two 2" wide x 2" long pieces of duct tape.
 1. Use the pieces to tape the flat/longer wings of the camera holder to the ceiling of the cage top.
 ![img of 2nd taping](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num6.png)
