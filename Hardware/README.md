@@ -1,11 +1,10 @@
-Note: this file is written using github markdown  
-https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax
+# Computer
+Single cameras can be run on most computers. We have also built desktop computers that can be mounted on the back of the cage rack and can record from up to 20 cameras at a time. For the most current computer setup, please see/download the [parts list](CamusPartsList.xlsx).
 
-# Building and Installing Camus Cameras
-Installation is shown here for Allentown NexGen Mouse 500 Standard cage with a Micro Barrier Top.
+# Building and Installing Camus Cameras for in home cage recordings
+Details shown here are for Allentown NexGen Mouse 500 Standard cage with a Micro Barrier Top.
 
-Before starting make sure you use all parts that are already printed before reprinting new parts. 
-Place any extra parts in the yellow bin outside 13-310 labeled “camera parts”
+Before starting make sure you use all parts that are already printed before reprinting new parts and save any extra parts for future builds. 
 
 ## 3D Printed Parts
 1. CameraHolder & Cap: ![Image 
@@ -15,12 +14,12 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 1. Cage Top mouse escape prevention grid ![Image of Top mouse escape prevention grid](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/top%20of%20cage.jpeg)
 1. Pair of USB cable connection covers (top & bottom) ![Image of USB cable connection cover](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/Usb.jpeg)
 
-## Other parts/materials
+### Other parts/materials
 1. Camera: 120 degree ELP Webcam (remove LED board & LED board cables) ![camera picture](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/camera%20for%20github.jpeg)
 1. 2 Flat Spinel LED Panels: Wider and brighter than the panels that come with the camera ![Image of LED Panels](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/led%20connected%20(1).jpeg)
 1. Heat shrink tubing: 1/16" & 1/8": cut two 1cm pieces of each diameter ![Image of tubing](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/heat%20shrink%20tubing.jpeg)
 
-#### Cables
+### Cables
 1. USB to JST cable (thin/3.5mm): connects camera to USB extension, comes with camera  
 1. USB 2.0 A-to-A extension cable: connect camera USB cable to computer. We are using 5m active extension cables. USB2.0 is only rated to 5m.  
 1. Custom soldered Y-JST to 2 JST cables (2mm JST connectors): connects camera to two LED panels ![Image of the JST cables](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/03f840b8-3990-48e7-8221-6aa2ec639096.jpg)
@@ -36,7 +35,7 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
         3. You are all set!               
            ![Image of the Y-shaped JST cable](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/9ab2f7f3-0737-4ef5-b62c-3e361b730f79.jpg)
 
-#### Adhesives
+### Adhesives
 1. Cyanoacrylate Glue (Super/Krazy glue)
 1. Black Electrical tape
 1. Duct Tape (2" wide)
@@ -52,7 +51,7 @@ Place any extra parts in the yellow bin outside 13-310 labeled “camera parts�
 1. Put the square holder with the lens hole on top of the camera ![Image of camera almost finished](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/pt%204.jpeg)
 1. Use 4 “2-56 1in+1/8" screws” to screw in the camera square holder cap to the housing ![Image of screwed in camera](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/pt%205.jpeg)
 
-## Securing the Camera to the Ceiling
+## Securing the Camera to the Cage top/Ceiling
 1. Tape the Side of the cable to the side wing of the camera holder from below **This prevents any rough movement from disconnecting the camera,and stabilizes the connection**
 ![Image of tape stablization](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/WhatsApp%20Image%202024-05-07%20at%2012.53.19%20PM.jpeg)
 ![Image of tape stabilizer](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/small%20tape%20thingy%20to%20stabalize.jpeg)
@@ -86,4 +85,8 @@ Finally, the cord should be taped such that it lays flat on the top of the cage 
 ![img of usb thing](https://github.com/KimchiLab/Camus/blob/main/Hardware/Figures/num%208.png)
 1. Cover the USB connection with the cover, use 4 2-56 1/2 flathead screws to connect the sides of the connection cover, and make sure to secure firmly against the side of the cage using 2-3 strips of tape. **If this can wiggle, the camera will become disconnected and need to be unplugged and plugged back in. Please also make sure the USB cable goes over the USB cover rather than between the IVC rack and cage, as the pressure can cause it to disconnect**
 1. If needed, loop second USB cable around the cage
+
+## Installing the Camus System in the cage rack
 1. Plug the extension cable into the computer. Make sure there is enough slack. 
+1. More details/pictures forthcoming.
+
