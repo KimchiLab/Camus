@@ -20,6 +20,6 @@ The following is a representative image of Camus recordings, from a camera place
 
 ### Repository Organization
 The repository is split into Hardware and Code folders.
-1. Hardware: Contains instructions and designs for building and setting up cameras
-2. Code: Contains instructions and code for installing the software to collect and analyze data.
+1. [Hardware](Hardware): Contains instructions and designs for building and setting up cameras
+2. [Code](Code): Contains instructions and code for installing the software to collect and analyze data.
 
