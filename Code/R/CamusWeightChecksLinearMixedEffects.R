@@ -1,61 +1,66 @@
 # Load necessary libraries
-library(readxl)  # For reading Excel files
-library(dplyr)   # For data manipulation
-library(tidyr)   # For data reshaping
-library(lme4)    # For linear mixed-effects modeling
-library(ggplot2) # For visualization
-library(magrittr) # For the %>% operator
-library(emmeans) # For post-hoc testing
+library(readxl)   # For reading Excel files
+library(dplyr)    # For data manipulation
+library(tidyr)    # For reshaping data
+library(lme4)     # For linear mixed-effects modeling
+library(lmerTest) # For ANOVA on lmer models with Satterthwaite's df
+library(emmeans)  # For estimated marginal means (post-hoc tests)
+library(ggplot2)  # For plotting
 
-# Define the file path
+# Define the file path (update this to your local/network environment)
 file_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\MouseColony.xlsx"
 
-# Load the data from the specified Excel file and sheet
+# Load the dataset from the specified Excel sheet
 MouseColony <- read_excel(file_path, sheet = "Camus Weight Checks")
 
-# View the structure of the data
+# View structure and preview
 str(MouseColony)
-
-# Check the first few rows of the data to confirm it's loaded correctly
 head(MouseColony)
 
-# Convert necessary columns to factors and numeric
-MouseColony <- MouseColony %>%
-  dplyr::mutate(
-    Group = as.factor(Group),        # Convert 'Group' to a factor
-    ID = as.factor(ID),              # Convert 'ID' to a factor
-    Sex = as.factor(Sex),            # Convert 'Sex' to a factor
-    WeightDay0 = as.numeric(WeightDay0), # Convert to numeric
-    WeightDay1 = as.numeric(WeightDay1), # Convert to numeric
-    WeightDay2 = as.numeric(WeightDay2), # Convert to numeric
-    WeightDay3 = as.numeric(WeightDay3)  # Convert to numeric
-  )
-
-# Reshape the data from wide to long format
+# Convert to long format for modeling
 MouseColony_long <- MouseColony %>%
-  tidyr::pivot_longer(
-    cols = starts_with("WeightDay"),   # Select columns that start with "WeightDay"
-    names_to = "Day",                  # Create a new column 'Day' from the column names
-    values_to = "Weightingrams"        # Create a new column 'Weightingrams' from the values
+  pivot_longer(
+    cols = starts_with("Weight (g) Day"),
+    names_to = "Day",
+    values_to = "Weightingrams"
+  ) %>%
+  # Clean the Day column (e.g., convert "Weight (g) Day 0" to just 0)
+  mutate(
+    Day = gsub("Weight \\(g\\) Day ", "", Day),
+    Day = as.numeric(Day),
+    ID = as.factor(ID),
+    Sex = as.factor(Sex),
+    Group = as.factor(Group)
   )
 
-# Ensure 'Day' is a factor with the correct levels
-MouseColony_long <- MouseColony_long %>%
-  dplyr::mutate(
-    Day = factor(Day, levels = c("WeightDay0", "WeightDay1", "WeightDay2", "WeightDay3"))
-  )
-
-# View the structure of the reshaped data
-str(MouseColony_long)
-
-# Check the distribution of weights
-summary(MouseColony_long$Weightingrams)
+# Confirm structure of the reshaped data
+glimpse(MouseColony_long)
 
 # Fit the linear mixed-effects model
 model <- lmer(
-  Weightingrams ~ Day * Group + Sex + (1 | ID),  # Define the model formula
-  data = MouseColony_long                       # Specify the dataset
+  Weightingrams ~ Day * Group + Sex + (1 | ID),
+  data = MouseColony_long
 )
+
+# View model summary
+summary(model)
+
+# Run ANOVA with Satterthwaite approximation for p-values
+anova_results <- anova(model)
+print(anova_results)
+
+# Post-hoc pairwise comparisons for Group*Day interaction
+emmeans_results <- emmeans(model, ~ Group * Day)
+pairwise_contrasts <- contrast(emmeans_results, method = "pairwise", adjust = "sidak")
+
+# Print post-hoc results
+summary(pairwise_contrasts)
+
+# Optional: Plot estimated marginal means
+emmip(model, Group ~ Day, CIs = TRUE) +
+  labs(title = "Estimated Marginal Means of Weight Over Time",
+       y = "Weight (g)", x = "Day")
+
 
 # Display the model summary
 summary(model)

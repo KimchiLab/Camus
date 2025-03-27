@@ -262,19 +262,19 @@ final_plot <- g +
   theme_pubr() +  # Clean, publication-ready theme
   scale_color_manual(values = c("red", "blue")) +  # Set your own color scheme
   theme(
-    strip.text.x    = element_text(size = 18),
+    strip.text.x    = element_text(size = 28, face = "bold"),  # Increased
     axis.title.x    = element_blank(),
-    axis.title.y    = element_text(size = 20, face = "bold"),
-    axis.text       = element_text(size = 16),
-    legend.title    = element_text(size = 18, face = "bold"),
-    legend.text     = element_text(size = 16),
-    panel.grid.major= element_line(size = 0.5, linetype = 'dashed', color = 'gray37'),
+    axis.title.y    = element_text(size = 30, face = "bold"),  # Larger & Bold
+    axis.text       = element_text(size = 28, face = "bold"),  # Larger & Bold
+    legend.title    = element_text(size = 30, face = "bold"),  # Larger
+    legend.text     = element_text(size = 28),  # 1.5x - 2x larger
+    panel.grid.major= element_blank(),
     panel.grid.minor= element_blank()
   ) +
   labs(
     title = NULL,
-    x     = NULL,                       # Remove default x-axis label
-    y     = "Drinking IHS-Transformed",    # Change label to match your variable
+    x     = "Days",                       # Remove default x-axis label
+    y     = "Interaction with Spout",    # Change label to match your variable
     color = "Sex"                       # Legend title
   ) +
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
@@ -289,7 +289,7 @@ ggsave(
   plot = final_plot,
   width = 12,  # in inches
   height = 8,  # in inches
-  dpi = 600    # high DPI for publication-quality images
+  dpi = 1200    # high DPI for publication-quality images
 )
 
 ##############################################################################

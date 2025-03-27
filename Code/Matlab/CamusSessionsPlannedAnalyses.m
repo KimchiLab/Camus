@@ -13,19 +13,15 @@ end
 
 % Choose which file to load
 % filename_load = tbl_log.Filename{end}; % Loads last merged file
-% filename_load = 'CamusSessionsDbBinFeatures-20240530-143631.mat'; % Specify file 
-% filename_load = 'CamusSessionsDbBinFeatures-20241203-225419.mat';
-% filename_load = 'CamusSessionsDbBinFeatures-20241205-152900.mat';
+% filename_load = ''; % Specify file 
 % filename_load = 'CamusSessionsDbBinFeatures-20250102-115308.mat'; % None sessions all for Camus 
-% filename_load = 'CamusSessionsDbBinFeatures-20240730-194646.mat';
-% filename_load = 'CamusSessionsDbBinFeatures-20241112-202726.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20241217-091548.mat'; % All dark sessions to date
-% filename_load = 'CamusSessionsDbBinFeatures-20250102-115308.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20250128-175730.mat'; % Natalia/Awatramani lab first cohort
 % filename_load = 'CamusSessionsDbBinFeatures-20250217-081941.mat'; % Tau mice: but there are error's in this file in terms of assigned injection dates?!
 % filename_load = 'CamusSessionsDbBinFeatures-20250218-160837.mat'; % All nonsurgery mice up to this date: for tau analyses
 % filename_load = 'CamusSessionsDbBinFeatures-20250224-140424.mat'; % All nonsurgery mice up to this date: for LPS Dose response
-filename_load = 'CamusSessionsDbBinFeatures-20250311-204707.mat'; % All nonsurgery mice up to this date: for initial widefield checks
+% filename_load = 'CamusSessionsDbBinFeatures-20250311-204707.mat'; % All nonsurgery mice up to this date: for initial widefield checks
+filename_load = 'CamusSessionsDbBinFeatures-20250320-144420.mat'; % Tau PS19 till date
 
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
@@ -102,8 +98,8 @@ col_bin_data = {
     % 'bin_MouseCenter_x'
     % 'bin_MouseCenter_y'
     'bin_Velocity'
-    % 'bin_Feeding'            
-    % 'bin_Drinking'           
+    'bin_Feeding'            
+    'bin_Drinking'           
     % 'bin_NestletPresent'   
     % 'bin_NestletLikelihood'
     'bin_NestletPresentMasked'

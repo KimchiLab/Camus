@@ -1,61 +1,46 @@
 # Load necessary libraries
-library(readxl)   # For reading Excel files
-library(dplyr)    # For data manipulation
-library(tidyr)    # For data reshaping
-library(ordinal)  # For ordinal mixed-effects modeling
-library(ggplot2)  # For visualization
-library(emmeans)  # For marginal means and post-hoc tests
+library(readxl)     # For reading Excel files
+library(dplyr)      # For data manipulation
+library(tidyr)      # For data reshaping
+library(ordinal)    # For cumulative link mixed models (clmm)
+library(emmeans)    # For estimated marginal means
 
 # Define the file path
 file_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\MouseColony.xlsx"
 
-# Load the data from the specified Excel file and sheet
-MouseColony <- read_excel(file_path, sheet = "Camus Nest Checks Images")
+# Load the nest score data from the appropriate sheet
+NestScores <- read_excel(file_path, sheet = "Camus Nest Checks Images")
 
-# Convert necessary columns to factors and numeric
-MouseColony <- MouseColony %>%
+# Reshape the data into long format
+NestScores_long <- NestScores %>%
+  pivot_longer(cols = starts_with("NestDay"), 
+               names_to = "Day", 
+               values_to = "NestScore") %>%
   mutate(
-    Group = as.factor(Group),       # Convert 'Group' to a factor
-    ID = as.factor(ID),             # Convert 'ID' to a factor
-    Sex = as.factor(Sex),           # Convert 'Sex' to a factor
-    NestDay0 = as.numeric(NestDay0), 
-    NestDay1 = as.numeric(NestDay1), 
-    NestDay2 = as.numeric(NestDay2), 
-    NestDay3 = as.numeric(NestDay3)
+    Day = as.factor(Day),
+    ID = as.factor(ID),
+    Sex = as.factor(Sex),
+    Group = as.factor(Group),
+    NestScore = as.ordered(NestScore)  # Important for ordinal modeling
   )
 
-# Reshape data from wide to long format for proper analysis
-MouseColony_long <- MouseColony %>%
-  pivot_longer(
-    cols = starts_with("NestDay"),   # Select columns that start with "NestDay"
-    names_to = "Day",                # Create a new column 'Day' from the column names
-    values_to = "NestingScore"        # Create a new column 'NestingScore' from the values
-  ) %>%
-  mutate(
-    Day = factor(Day, levels = c("NestDay0", "NestDay1", "NestDay2", "NestDay3")),
-    NestingScore = as.ordered(NestingScore)  # Convert 'NestingScore' to an ordered factor
-  )
-
-# Check data structure and distribution
-str(MouseColony_long)
-table(MouseColony_long$NestingScore)
-
-# Fit the ordinal mixed-effects model using clmm (frequentist approach)
-ord_model <- clmm(
-  NestingScore ~  Group + Day + Sex + (1 | ID),  
-  data = MouseColony_long,
-  link = "logit"
+# Fit ordinal mixed model
+model_ordinal <- clmm(
+  NestScore ~  Group + Sex + (1 | ID),
+  data = NestScores_long
 )
 
-# Display model summary
-summary(ord_model)
+# Summary of the model
+summary(model_ordinal)
 
-# Obtain estimated marginal means (emmeans)
-emms <- emmeans(ord_model, ~ Group * Sex)
-summary(emms)
+# Type III ANOVA-like test using Anova.clmm (via car::Anova is not compatible)
+# Instead, likelihood ratio tests for fixed effects
+drop1(model_ordinal, test = "Chisq")
 
-# Perform pairwise comparisons with Bonferroni correction
-pairs(emms, adjust = "bonferroni")
+# Post-hoc estimated marginal means (EMMs) if needed:
+emm <- emmeans(model_ordinal, ~ Sex * Group)
+pairs(emm, adjust = "sidak")
+
 
 
 # Visualization: Mean nesting scores over time by group

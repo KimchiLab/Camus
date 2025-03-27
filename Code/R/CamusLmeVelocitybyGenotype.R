@@ -59,9 +59,9 @@ alldata <- within(alldata, {
 
 # Filter data for analysis
 subdata <- alldata %>%
-  filter(Substance == "None" & AgeBin == "9-17mo")  #Modify AgeBin for analysis 
+  filter(Substance == "None" & AgeBin == "0-6mo")  #Modify AgeBin for analysis 
 
-age_bin_for_analysis <- "9-17mo"  #Modify here as well for saving purposes 
+age_bin_for_analysis <- "0-6mo"  #Modify here as well for saving purposes 
 
 
 ## Create transformed response variables.
@@ -159,27 +159,27 @@ g <- emmip(
   formula = Genotype ~ LightDark * DayFactor,  # X-axis: LightDark * DayFactor; Lines/Color: Sex
   CIs     = TRUE,                         # Show confidence intervals
   dodge   = 0.15                          # Slight horizontal dodge to separate CIs
-)
+) 
 
 # 2) Customize the plot with ggplot2
 final_plot <- g +
   theme_pubr() +  # Clean, publication-ready theme
-  scale_color_manual(values = c("black", "purple")) +  # Set your own color scheme
+  scale_color_manual(values = c("black", "#BF00FF")) +  # Set your own color scheme
   theme(
-    strip.text.x    = element_text(size = 18),
+    strip.text.x    = element_text(size = 28, face = "bold"),  # Increased
     axis.title.x    = element_blank(),
-    axis.title.y    = element_text(size = 20, face = "bold"),
-    axis.text       = element_text(size = 16),
-    legend.title    = element_text(size = 18, face = "bold"),
-    legend.text     = element_text(size = 16),
-    panel.grid.major= element_line(size = 0.5, linetype = 'dashed', color = 'gray37'),
+    axis.title.y    = element_text(size = 30, face = "bold"),  # Larger & Bold
+    axis.text       = element_text(size = 28, face = "bold"),  # Larger & Bold
+    legend.title    = element_text(size = 30, face = "bold"),  # Larger
+    legend.text     = element_text(size = 28),  # 1.5x - 2x larger
+    panel.grid.major= element_blank(),
     panel.grid.minor= element_blank()
   ) +
   labs(
     title = NULL,
     x     = "Days",                       # Remove default x-axis label
-    y     = "Velocity",    # Change label to match your variable
-    color = "Genotype 9-17mo"                       # Legend title
+    y     = "Velocity",                   # Change label to match your variable
+    color = "Genotype 0-6mo"              # Legend title
   ) +
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
 # Adds extra space above/below the plot for clarity
@@ -189,11 +189,11 @@ print(final_plot)
 
 # 4) Save the plot to a file with high resolution
 ggsave(
-  filename = paste0('Velocity 9-17mo', "_Interaction_Plot_VelocityStyle.png"),
+  filename = paste0('Velocity 0-6mo', "_Interaction_Plot_VelocityStyle.png"),
   plot = final_plot,
-  width = 12,  # in inches
-  height = 8,  # in inches
-  dpi = 600    # high DPI for publication-quality images
+  width = 10,  # in inches
+  height = 6.5,  # in inches
+  dpi = 1200    # high DPI for publication-quality images
 )
 
 

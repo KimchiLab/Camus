@@ -42,7 +42,7 @@ alldata <- within(alldata, {
 subdata <- alldata %>%
   filter(Substance == "None" & AgeBin == "9-17mo")  #Modify AgeBin for analysis 
 
-age_bin_for_analysis <- "9-12mo"  #Modify here as well for saving purposes 
+age_bin_for_analysis <- "9-17mo"  #Modify here as well for saving purposes 
 
 # ---- Step 1: Visualize Raw Data ----
 raw_plot <- ggplot(subdata, aes(x = DayFactor, y = Value, color = Sex)) +
@@ -283,7 +283,7 @@ print(aic_plot)
 # ---- Step 7: Select Best Model and Perform Analysis ----
 
 # Specify the model to analyze (e.g., "Log", "Sqrt", "Logit", "IHS")
-selected_model_name <- "ZOIB"  # Change this to the desired model name
+selected_model_name <- "IHS"  # Change this to the desired model name
 
 # Retrieve the selected model from the list
 selected_model <- models[[selected_model_name]]
@@ -319,19 +319,44 @@ write.csv(
 )
 
 # ---- Visualize EMMeans ----
-interaction_plot <- plot(emm_results, comparisons = TRUE) +
-  labs(
-    title = paste("Interaction Effects (", selected_model_name, " Model) - ", analysis_variable, sep = ""), 
-    x = "Factors", 
-    y = "Estimated Marginal Means"
-  ) +
-  theme_pubr()
-
-# Save and display the interaction plot
-ggsave(
-  filename = paste0(analysis_variable, "_", selected_model_name, "_Model_Interaction_Plot_", age_bin_for_analysis, ".png"),
-  plot = interaction_plot,
-  width = 10,
-  height = 7
+g <- emmip(
+  object  = selected_model,
+  formula = Genotype ~ LightDark * DayFactor,  # X-axis: LightDark * DayFactor; Lines/Color: Sex
+  CIs     = TRUE,                         # Show confidence intervals
+  dodge   = 0.15                          # Slight horizontal dodge to separate CIs
 )
-print(interaction_plot)
+
+# 2) Customize the plot with ggplot2
+final_plot <- g +
+  theme_pubr() +  # Clean, publication-ready theme
+  scale_color_manual(values = c("black", "#BF00FF")) +  # Set your own color scheme
+  theme(
+    strip.text.x    = element_text(size = 28, face = "bold"),  # Increased
+    axis.title.x    = element_blank(),
+    axis.title.y    = element_text(size = 30, face = "bold"),  # Larger & Bold
+    axis.text       = element_text(size = 28, face = "bold"),  # Larger & Bold
+    legend.title    = element_text(size = 30, face = "bold"),  # Larger
+    legend.text     = element_text(size = 28),  # 1.5x - 2x larger
+    panel.grid.major= element_blank(),
+    panel.grid.minor= element_blank()
+  ) +
+  labs(
+    title = NULL,
+    x     = "Days",                       # Remove default x-axis label
+    y     = "Nest Likelihood",    # Change label to match your variable
+    color = "Genotype 9-17mo"                       # Legend title
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+# Adds extra space above/below the plot for clarity
+
+# 3) Print the final plot in your R session
+print(final_plot)
+
+# 4) Save the plot to a file with high resolution
+ggsave(
+  filename = paste0(analysis_variable, age_bin_for_analysis, "_IHS_Model_Interaction_Plot_VelocityStyle.png"),
+  plot = final_plot,
+  width = 10,  # in inches
+  height = 6.5,  # in inches
+  dpi = 1200    # high DPI for publication-quality images
+)

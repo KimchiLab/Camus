@@ -331,15 +331,15 @@ g <- emmip(
 # 2) Customize the plot with ggplot2
 final_plot <- g +
   theme_pubr() +  # Clean, publication-ready theme
-  scale_color_manual(values = c("black", "purple")) +  # Set your own color scheme
+  scale_color_manual(values = c("black", "#BF00FF")) +  # Set your own color scheme
   theme(
-    strip.text.x    = element_text(size = 18),
+    strip.text.x    = element_text(size = 28, face = "bold"),  # Increased
     axis.title.x    = element_blank(),
-    axis.title.y    = element_text(size = 20, face = "bold"),
-    axis.text       = element_text(size = 16),
-    legend.title    = element_text(size = 18, face = "bold"),
-    legend.text     = element_text(size = 16),
-    panel.grid.major= element_line(size = 0.5, linetype = 'dashed', color = 'gray37'),
+    axis.title.y    = element_text(size = 30, face = "bold"),  # Larger & Bold
+    axis.text       = element_text(size = 28, face = "bold"),  # Larger & Bold
+    legend.title    = element_text(size = 30, face = "bold"),  # Larger
+    legend.text     = element_text(size = 28),  # 1.5x - 2x larger
+    panel.grid.major= element_blank(),
     panel.grid.minor= element_blank()
   ) +
   labs(
@@ -358,9 +358,9 @@ print(final_plot)
 ggsave(
   filename = paste0(analysis_variable, age_bin_for_analysis, "_ZOIB_Model_Interaction_Plot_VelocityStyle.png"),
   plot = final_plot,
-  width = 12,  # in inches
-  height = 8,  # in inches
-  dpi = 600    # high DPI for publication-quality images
+  width = 10,  # in inches
+  height = 6.5,  # in inches
+  dpi = 1200    # high DPI for publication-quality images
 )
 
 

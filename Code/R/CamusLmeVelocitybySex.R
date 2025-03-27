@@ -1,12 +1,12 @@
 #####################################################
-# Script: LME Analysis of Velocity (None Sessions, WT Mice)
+# Script: LME Analysis of Velocity 
 # Author: [Tushya Mehta /Kimchi Lab]
 # Description: 
 #   1. Loads and preprocesses data for WT mice with 
 #      "None" substance sessions.
 #   2. Performs a linear mixed-effects model analysis.
 #   3. Creates and saves a publication-quality plot.
-#   4. Conducts post-hoc contrasts for Sex x LightDark x DayFactor.
+#   4. Conducts post-hoc contrasts for Sex x LightDark x DayFactor.(can be edited for genotype)
 #####################################################
 
 
@@ -41,7 +41,8 @@ options(contrasts = c("contr.sum", "contr.poly"))
 # (2) DATA IMPORT & PREPROCESSING ===================================
 
 ## Specify input data file.
-filename <- "TableLmeForR-None-WT-Velocity.txt"
+# filename <- "TableLmeForR-None-WT-Velocity.txt"
+filename <- "TableLmeForR-None-Genotype-Velocity.txt" # For 5xFAD vs WT 
 cat("Reading data from:", filename, "\n")
 
 ## Read CSV data into R.
@@ -163,25 +164,25 @@ g <- emmip(
 
 ## Customize the plot in ggplot2.
 final_plot <- g +
-  theme_pubr() +
-  scale_color_manual(values = c("red", "blue")) +
+  theme_pubr() +  # Clean, publication-ready theme
+  scale_color_manual(values = c("red", "blue")) +  # Set your own color scheme
   theme(
-    strip.text.x    = element_text(size = 18),
+    strip.text.x    = element_text(size = 28, face = "bold"),  # Increased
     axis.title.x    = element_blank(),
-    axis.title.y    = element_text(size = 20, face = "bold"),
-    axis.text       = element_text(size = 16),
-    legend.title    = element_text(size = 18, face = "bold"),
-    legend.text     = element_text(size = 16),
-    panel.grid.major= element_line(size = 0.5, linetype = 'dashed', color = 'gray37'),
+    axis.title.y    = element_text(size = 30, face = "bold"),  # Larger & Bold
+    axis.text       = element_text(size = 28, face = "bold"),  # Larger & Bold
+    legend.title    = element_text(size = 30, face = "bold"),  # Larger
+    legend.text     = element_text(size = 28),  # 1.5x - 2x larger
+    panel.grid.major= element_blank(),
     panel.grid.minor= element_blank()
   ) +
   labs(
     title = NULL,
-    x = NULL,
-    y = "Velocity (au)",
-    color = "Sex"
+    x     = "Days",                       # Remove default x-axis label
+    y     = "Velocity",    # Change label to match your variable
+    color = "Sex"                       # Legend title
   ) +
-  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
 
 ## Display the plot on-screen.
 print(final_plot)
@@ -204,7 +205,7 @@ ggsave(
   device = "jpeg",
   width = 12,
   height = 8,
-  dpi = 600
+  dpi = 1200
 )
 
 
