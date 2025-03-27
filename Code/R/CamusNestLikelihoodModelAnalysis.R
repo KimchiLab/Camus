@@ -20,7 +20,11 @@ rm(list = ls())  # Clear workspace
 
 # ---- Set Analysis Variable ----
 # Specify the variable you want to analyze
+<<<<<<< Updated upstream
 analysis_variable <- "NestLikelihood"  # Change as needed  
+=======
+analysis_variable <- "NestlLikelihood"  # Change as needed  
+>>>>>>> Stashed changes
 
 # ---- Load and Preprocess Data ----
 filename <- paste0("TableLmeForR-None-Genotype-", analysis_variable, ".txt")
@@ -40,9 +44,15 @@ alldata <- within(alldata, {
 
 # Filter data for analysis
 subdata <- alldata %>%
+<<<<<<< Updated upstream
   filter(Substance == "None" & AgeBin == "9-17mo")  #Modify AgeBin for analysis 
 
 age_bin_for_analysis <- "9-17mo"  #Modify here as well for saving purposes 
+=======
+  filter(Substance == "None" & AgeBin == "0-6mo")  #Modify AgeBin for analysis 
+
+age_bin_for_analysis <- "0-6mo"  #Modify here as well for saving purposes 
+>>>>>>> Stashed changes
 
 # ---- Step 1: Visualize Raw Data ----
 raw_plot <- ggplot(subdata, aes(x = DayFactor, y = Value, color = Sex)) +
@@ -85,7 +95,11 @@ optimize_theta <- function(theta, data) {
   
   # Fit a Generalized Linear Mixed Model (GLMM) with the transformed response
   model <- glmmTMB(
+<<<<<<< Updated upstream
     response_ihs ~ Genotype * LightDark * DayFactor + (1 | MouseID),  # Fixed and random effects
+=======
+    response_ihs ~ Genotype * DayFactor + (1 | MouseID),  # Fixed and random effects
+>>>>>>> Stashed changes
     family = beta_family(link = "logit"),  # Beta family for non-integer response
     data = data
   )
@@ -179,6 +193,7 @@ ggsave(
 print(combined_histograms)
 
 
+<<<<<<< Updated upstream
 # ---- Step 4: Fit Models ----
 models <- list(
   "Log" = glmmTMB(LogResp ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
@@ -202,18 +217,52 @@ models <- list(
   
   # Zero-One Inflated Beta Model
   "ZOIB" = glmmTMB(Resp_scaled ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
+=======
+
+# ---- Step 4: Fit Models ----
+models <- list(
+  "Log" = glmmTMB(LogResp ~ Genotype * DayFactor + (1 | MouseID), 
+                  family = gaussian(), 
+                  data = subdata),
+  
+  "Sqrt" = glmmTMB(SqrtResp ~ Genotype * DayFactor + (1 | MouseID), 
+                   family = gaussian(), 
+                   data = subdata),
+  
+  "Logit" = glmmTMB(LogitResp ~ Genotype * DayFactor + (1 | MouseID), 
+                    family = gaussian(), 
+                    data = subdata),
+  
+  "IHS" = glmmTMB(IHSTransResp ~ Genotype * DayFactor + (1 | MouseID), 
+                  family = beta_family(link = "logit"), 
+                  data = subdata),
+  
+  "Logit_LMM" = lmer(LogitResp ~ Genotype * DayFactor + (1 | MouseID), 
+                     data = subdata),
+  
+  # Zero-One Inflated Beta Model
+  "ZOIB" = glmmTMB(Resp_scaled ~ Genotype * DayFactor + (1 | MouseID), 
+>>>>>>> Stashed changes
                    family = beta_family(link = "logit"), 
                    ziformula = ~ 1,  # Model for zero-inflation
                    data = subdata),
   
   # Zero-One Inflated Gaussian Model (ZOIG)
+<<<<<<< Updated upstream
   "ZOIG" = glmmTMB(RespShifted ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
+=======
+  "ZOIG" = glmmTMB(RespShifted ~ Genotype * DayFactor + (1 | MouseID), 
+>>>>>>> Stashed changes
                    family = gaussian(), 
                    ziformula = ~ 1,  # Model for zero-inflation
                    data = subdata),
   
   # Zero-One Inflated Gamma Model (ZOIGa)
+<<<<<<< Updated upstream
   "ZOIGa" = glmmTMB(RespShifted ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
+=======
+  "ZOIGa" = glmmTMB(RespShifted ~ Genotype * DayFactor + (1 | MouseID), 
+>>>>>>> Stashed changes
                     family = Gamma(link = "log"), 
                     ziformula = ~ 1,  # Model for zero-inflation
                     data = subdata)
@@ -283,7 +332,11 @@ print(aic_plot)
 # ---- Step 7: Select Best Model and Perform Analysis ----
 
 # Specify the model to analyze (e.g., "Log", "Sqrt", "Logit", "IHS")
+<<<<<<< Updated upstream
 selected_model_name <- "IHS"  # Change this to the desired model name
+=======
+selected_model_name <- "ZOIB"  # Change this to the desired model name
+>>>>>>> Stashed changes
 
 # Retrieve the selected model from the list
 selected_model <- models[[selected_model_name]]
@@ -299,7 +352,11 @@ write.csv(
 )
 
 # Compute Estimated Marginal Means (EMMeans)
+<<<<<<< Updated upstream
 emm_results <- emmeans(selected_model, ~ Genotype * LightDark * DayFactor)
+=======
+emm_results <- emmeans(selected_model, ~ Genotype * DayFactor)
+>>>>>>> Stashed changes
 print(summary(emm_results))
 
 # Save EMMeans results to a CSV file
@@ -319,6 +376,7 @@ write.csv(
 )
 
 # ---- Visualize EMMeans ----
+<<<<<<< Updated upstream
 g <- emmip(
   object  = selected_model,
   formula = Genotype ~ LightDark * DayFactor,  # X-axis: LightDark * DayFactor; Lines/Color: Sex
@@ -360,3 +418,21 @@ ggsave(
   height = 6.5,  # in inches
   dpi = 1200    # high DPI for publication-quality images
 )
+=======
+interaction_plot <- plot(emm_results, comparisons = TRUE) +
+  labs(
+    title = paste("Interaction Effects (", selected_model_name, " Model) - ", analysis_variable, sep = ""), 
+    x = "Factors", 
+    y = "Estimated Marginal Means"
+  ) +
+  theme_pubr()
+
+# Save and display the interaction plot
+ggsave(
+  filename = paste0(analysis_variable, "_", selected_model_name, "_Model_Interaction_Plot_", age_bin_for_analysis, ".png"),
+  plot = interaction_plot,
+  width = 10,
+  height = 7
+)
+print(interaction_plot)
+>>>>>>> Stashed changes
