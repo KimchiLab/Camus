@@ -6,7 +6,7 @@ library(ordinal)    # For cumulative link mixed models (clmm)
 library(emmeans)    # For estimated marginal means
 
 # Define the file path
-file_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\MouseColony.xlsx"
+file_path <- "\\\\fsmresfiles.fsm.northwestern.edu\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\MouseColony.xlsx"
 
 # Load the nest score data from the appropriate sheet
 NestScores <- read_excel(file_path, sheet = "Camus Nest Checks Images")
