@@ -45,7 +45,7 @@ options(contrasts = c("contr.sum", "contr.poly"))
 
 ## Specify which variable you want to analyze.
 ## Change "Drinking" to something else as needed (e.g., "Feeding").
-analysis_variable <- "Drinking"
+analysis_variable <- "Feeding"
 
 ## This small constant is added to avoid log(0) issues
 ## and ensure positivity for the IHS transform.
@@ -86,9 +86,9 @@ subdata <- subdata %>%
 
 # ---- 4) QUICK VISUAL CHECK OF RAW DATA ------------------------------------
 
-raw_plot <- ggplot(subdata, aes(x = DayFactor, y = Value, color = Sex)) +
+raw_plot <- ggplot(subdata, aes(x = LightDark, y = Value, color = Sex)) +
   geom_boxplot() +
-  facet_wrap(~ LightDark) +
+  facet_wrap(~ DayFactor) +
   labs(
     title = paste("Raw", analysis_variable, "Data"),
     x = "Day",
@@ -177,7 +177,7 @@ print(ihs_hist)
 ## Example: Beta regression for a variable theoretically in [0,1].
 ## If your data are not restricted to [0,1], choose an appropriate family/link.
 model_ihs <- glmmTMB(
-  IHSTransResp ~ Sex * LightDark * DayFactor + (1 | MouseID),
+  IHSTransResp ~ Sex + LightDark + DayFactor + Sex:LightDark + Sex:DayFactor + DayFactor:LightDark + (1 | MouseID),
   family = beta_family(link = "logit"),
   data = subdata
 )
