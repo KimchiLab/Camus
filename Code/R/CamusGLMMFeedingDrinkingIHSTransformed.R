@@ -274,7 +274,7 @@ final_plot <- g +
   labs(
     title = NULL,
     x     = "Days",                       # Remove default x-axis label
-    y     = "Interaction with Spout",    # Change label to match your variable
+    y     = "Spout Interaction",    # Change label to match your variable
     color = "Sex"                       # Legend title
   ) +
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
