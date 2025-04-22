@@ -217,79 +217,126 @@ cat("Diagnostic plots saved to:", diag_file, "\n")
 
 # ---- 9) ANOVA, EMMEANS, AND PAIRWISE COMPARISONS -------------------------
 
-## Type III ANOVA table
+## Perform a Type III ANOVA (suitable for models with interactions and sum-to-zero contrasts)
 anova_results <- car::Anova(model_ihs, type = "III")
 cat("\nType III ANOVA (IHS Model):\n")
 print(anova_results)
 
-## Save ANOVA results as CSV
+## Save the ANOVA table to CSV for record-keeping
 anova_csv <- paste0(analysis_variable, "_IHS_Model_ANOVA.csv")
 write.csv(as.data.frame(anova_results), anova_csv)
 
-## Compute estimated marginal means (EMMs)
-emm_results <- emmeans(model_ihs, ~ Sex * LightDark * DayFactor)
-cat("\nEMMeans Summary:\n")
-print(summary(emm_results))
 
-## Save EMMs as CSV
-emm_csv <- paste0(analysis_variable, "_IHS_Model_EMMeans.csv")
-write.csv(as.data.frame(emm_results), emm_csv)
+## Define a list of all 2-way interaction combinations (based on your model)
+interaction_pairs <- list(
+  Sex_LightDark = c("Sex", "LightDark"),
+  Sex_DayFactor = c("Sex", "DayFactor"),
+  LightDark_DayFactor = c("LightDark", "DayFactor")
+)
 
-## Pairwise contrasts with Sidak adjustment
-pairwise_contrasts <- contrast(emm_results, method = "pairwise", adjust = "sidak")
-cat("\nPairwise Contrasts (Sidak adjusted):\n")
-print(pairwise_contrasts)
+## Initialize lists to store the EMMs and contrast objects
+emm_list <- list()
+contrast_list <- list()
 
-
-## Save pairwise contrasts
-pairwise_csv <- paste0(analysis_variable, "_IHS_Model_Pairwise_Comparisons.csv")
-write.csv(as.data.frame(pairwise_contrasts), pairwise_csv)
+## Loop through each interaction to compute EMMs and pairwise comparisons
+for (name in names(interaction_pairs)) {
+  vars <- interaction_pairs[[name]]
+  formula_str <- paste(vars, collapse = " * ")
+  
+  cat(paste0("\nEstimated Marginal Means for: ", formula_str, "\n"))
+  
+  # Compute the estimated marginal means for this 2-way interaction
+  emm <- emmeans(model_ihs, as.formula(paste("~", formula_str)))
+  emm_list[[name]] <- emm  # Store the result
+  
+  # Print summary of the EMMs
+  print(summary(emm))
+  
+  # Save the EMMs as CSV
+  write.csv(
+    as.data.frame(emm),
+    paste0(analysis_variable, "_EMMeans_", name, ".csv")
+  )
+  
+  # Perform pairwise contrasts (e.g., all pairwise comparisons among factor levels)
+  cat(paste0("\nPairwise Contrasts (Sidak) for: ", formula_str, "\n"))
+  pwc <- contrast(emm, method = "pairwise", adjust = "sidak")
+  contrast_list[[name]] <- pwc  # Store the result
+  
+  # Print the contrasts
+  print(pwc)
+  
+  # Save the contrasts as CSV
+  write.csv(
+    as.data.frame(pwc),
+    paste0(analysis_variable, "_PairwiseContrasts_", name, ".csv")
+  )
+}
 
 
 # ---- 10) VISUALIZE EMMEANS -----------------------------------------------
+# ---- 10) VISUALIZE EMMEANS (Sex × LightDark/Day on Flat X-axis) ----------
 
-## Create an interaction plot of the EMMs
-# 1) Create an emmip object, specifying how you want to group variables
-g <- emmip(
-  object  = model_ihs,
-  formula = Sex ~ LightDark * DayFactor,  # X-axis: LightDark * DayFactor; Lines/Color: Sex
-  CIs     = TRUE,                         # Show confidence intervals
-  dodge   = 0.15                          # Slight horizontal dodge to separate CIs
-)
+## 1. Get EMMs from the model for Sex across LightDark × DayFactor combinations
+emm_df <- as.data.frame(emmeans(model_ihs, ~ Sex | LightDark * DayFactor))
 
-# 2) Customize the plot with ggplot2
-final_plot <- g +
-  theme_pubr() +  # Clean, publication-ready theme
-  scale_color_manual(values = c("red", "blue")) +  # Set your own color scheme
+## 2. Create a composite X-axis label: "Dark 1", "Light 1", etc.
+emm_df <- emm_df %>%
+  mutate(
+    DayLight = paste(LightDark, DayFactor),  # Combine Light/Dark with Day
+    DayLight = factor(DayLight, levels = c(
+      "Dark 1", "Light 1",
+      "Dark 2", "Light 2",
+      "Dark 3", "Light 3"
+    ))
+  )
+
+## 3. Plot with ggplot2 to match the look of your Genotype plot
+# Set a common dodge position object
+dodge_width <- position_dodge(width = 0.4)
+
+final_plot <- ggplot(emm_df, aes(x = DayLight, y = emmean, group = Sex, color = Sex)) +
+  geom_line(size = 1.2, position = dodge_width) +   # Offset lines slightly
+  geom_point(size = 3, position = dodge_width) +    # Offset points slightly
+  geom_errorbar(
+    aes(ymin = asymp.LCL, ymax = asymp.UCL),
+    width = 0,         # Vertical bar only (no caps)
+    size = 2,          # Thick
+    alpha =0.5,         # Solid
+    position = dodge_width  # <- Critical!
+  ) +
+  theme_pubr() +
+  scale_color_manual(values = c("red", "blue")) +
   theme(
-    strip.text.x    = element_text(size = 28, face = "bold"),  # Increased
-    axis.title.x    = element_blank(),
-    axis.title.y    = element_text(size = 30, face = "bold"),  # Larger & Bold
-    axis.text       = element_text(size = 28, face = "bold"),  # Larger & Bold
-    legend.title    = element_text(size = 30, face = "bold"),  # Larger
-    legend.text     = element_text(size = 28),  # 1.5x - 2x larger
-    panel.grid.major= element_blank(),
-    panel.grid.minor= element_blank()
+    axis.title.x     = element_blank(),
+    axis.title.y     = element_text(size = 36, face = "bold"),
+    axis.text.x      = element_text(size = 28, face = "bold"),
+    axis.text.y      = element_text(size = 28, face = "bold"),
+    legend.position  = "top",
+    legend.title     = element_text(size = 30, face = "bold"),
+    legend.text      = element_text(size = 28),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.title       = element_text(size = 36, face = "bold", hjust = 0.5)
   ) +
   labs(
-    title = NULL,
-    x     = "Days",                       # Remove default x-axis label
-    y     = "Spout Interaction",    # Change label to match your variable
-    color = "Sex"                       # Legend title
+    title = "",
+    y     = "Hopper Interaction",
+    color = "Sex"
   ) +
-  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
-# Adds extra space above/below the plot for clarity
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
+    
 
-# 3) Print the final plot in your R session
+## 4. Show the plot
 print(final_plot)
 
-# 4) Save the plot to a file with high resolution
+## 5. Save the plot as high-res PNG
 ggsave(
-  filename = paste0(analysis_variable, "_IHS_Model_Interaction_Plot_VelocityStyle.png"),
+  filename = paste0(analysis_variable, "_IHS_Model_InteractionPlot_SexFlatXaxis.png"),
   plot = final_plot,
-  width = 12,  # in inches
-  height = 8,  # in inches
-  dpi = 1200    # high DPI for publication-quality images
+  width = 12,
+  height = 8,
+  dpi = 1200
 )
 
 ##############################################################################
