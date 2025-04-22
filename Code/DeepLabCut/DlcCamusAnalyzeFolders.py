@@ -25,7 +25,7 @@ parser = argparse.ArgumentParser(description = "Camus DeepLabCut command line op
 parser.add_argument("-p", "--project", help="Project path/path to config.yaml file? (default=%(default)s)", action="store", default=r"\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22")
 parser.add_argument("-l", "--filelist", help="List of files to process, specified in a text file (default=%(default)s)", action="store", default="")
 parser.add_argument("-f", "--folder", help="Folder to process, can be at same level of project folder, otherwise specify fully (default=%(default)s)", action="store", default="VideosToProcess")
-parser.add_argument("-s", "--subfolder", help="Subfolders? Flag for whether to process videos in subfolders from a parent directory (default=%(default)s)", action="store", default='Y')
+parser.add_argument("-s", "--subfolder", help="Subfolders? Flag for whether to process videos in subfolders from a parent directory (default=%(default)s)", action="store", default=1)
 parser.add_argument("-g", "--gpu", help="GPU Index (default=%(default)d)", action="store", default=0, type=int)
 parser.add_argument("-o", "--order", help="Order to process files in: n=Newest first, o=Oldest first, r=Random order (default=%(default)s)", action="store", default='n')
 parser.add_argument("-v", "--videocreation", help="Video creation after analysis? (default=%(default)s)", action="store", default="N")
@@ -36,7 +36,7 @@ args = parser.parse_args() # Read arguments from command line
 
 # Input parameters
 idx_gpu = args.gpu # if args.gpu:  # Don't need to test since these options have defaults, and default may be 0
-flag_subfolder = args.subfolder.lower() == 'y'
+num_level_subfolder = args.subfolder
 dir_folder_to_process = args.folder
 path_project = args.project
 flag_createvideo = args.videocreation.lower() == 'y'
@@ -106,24 +106,40 @@ else:
         # dir_dlc_save = os.path.join(dir_dlc, 'DataDLC') 
         # Number of data files gets too large/unwieldy due to too many files in DLC directory, maginified by multiple files
         # Also gets hard to create labeled videos, which expect original video and result to be in same dir
+        
+    def get_subfolders(parent_folder, num_levels):
+        subfolders = [parent_folder]  # Include the parent folder itself
+        current_level = [parent_folder]
+        for _ in range(num_levels):
+            next_level = []
+            for folder in current_level:
+                try:
+                    dirs = [os.path.join(folder, d) for d in os.listdir(folder) if os.path.isdir(os.path.join(folder, d))]
+                    next_level.extend(dirs)
+                except PermissionError:
+                    print(f"Permission denied: {folder}")
+            subfolders.extend(next_level)
+            current_level = next_level
+        return subfolders
 
-    if flag_subfolder:
-        # Go through folders and analyze most recently modified folders first
-        # FYI: This function requires all files to be in subfolders
-        subfolders = [f for f in Path(dir_video_parent).iterdir() if f.is_dir()]
-        if order_sort == 'n': # Newest first
-            subfolders = sorted(subfolders, key=os.path.getmtime, reverse=True)
-        elif order_sort == 'o': # Oldest first
-            subfolders = sorted(subfolders, key=os.path.getmtime, reverse=False)
-        elif order_sort == 'r': # Random Order
-            subfolders = sorted(subfolders, key=lambda x: random.random())    
-        else: # Alphabetical
-            subfolders = sorted(subfolders)
-    else:
-        subfolders = [dir_video_parent]
+    # Example usage
+    n_levels = int(num_level_subfolder) if num_level_subfolder.isdigit() else 1
+    subfolders = get_subfolders(dir_video_parent, n_levels)
+    print(f"Found {len(subfolders)} subfolders within {n_levels} levels.")
+
+    # Go through folders and analyze most recently modified folders first
+    # FYI: This function requires all files to be in subfolders
+    if order_sort == 'n': # Newest first
+        subfolders = sorted(subfolders, key=os.path.getmtime, reverse=True)
+    elif order_sort == 'o': # Oldest first
+        subfolders = sorted(subfolders, key=os.path.getmtime, reverse=False)
+    elif order_sort == 'r': # Random Order
+        subfolders = sorted(subfolders, key=lambda x: random.random())    
+    else: # Alphabetical
+        subfolders = sorted(subfolders)
 
     for i, subfolder in enumerate(subfolders):
-        if str(subfolder).find('Prob') >= 0 or str(subfolder).find('Archive') >= 0 or str(subfolder).find('Summary') >= 0 or str(subfolder).find('TEST') >= 0:  # Skip ProbSessions and Archive folders
+        if str(subfolder).find('Prob') >= 0 or str(subfolder).find('Archive') >= 0 or str(subfolder).find('Summary') >= 0 or str(subfolder).upper().find('TEST') >= 0:  # Skip ProbSessions and Archive folders
             print(f'\nSubFolder {i+1}/{len(subfolders)}: Skipping {subfolder}')
         else:
             print(f'\nSubFolder {i+1}/{len(subfolders)}: {subfolder}')
