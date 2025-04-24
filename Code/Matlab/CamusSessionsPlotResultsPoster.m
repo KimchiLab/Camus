@@ -149,7 +149,8 @@ mean_dts_start.Format = 'hh:mm:ss';
 % mean_dts_center = mean_dts_center + mean(timeofday(dts_bin_center(:, 1)), 'omitnan');
 
 % Define old bin centers
-dur_center_old = hours(0) + dur_bin_old/2:dur_bin_old:hours(hour_limit(2));
+% dur_center_old = hours(0) + dur_bin_old/2:dur_bin_old:hours(hour_limit(2));
+dur_center_old = 0+dur_bin_old/2:dur_bin_old:dur_bin_old*size(dts_bin_center, 2);
 mean_dts_center = dur_center_old + mean_dts_start;
 
 % Convert to new edge

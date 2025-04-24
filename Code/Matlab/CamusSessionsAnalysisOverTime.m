@@ -9,6 +9,7 @@ name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Light'};
 
 name_substance = {}; % For all leave empty
+name_substance = {'cfosSal', 'cfosLPS'};
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
 % name_substance = {'None', 'Sal'};
 % name_substance = {'Sal', 'Scop'};
@@ -36,7 +37,8 @@ age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise spe
 dose_limit_mg_kg = [0 inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
 
 % Time for analysis in units of hours surrounding sessions, currently assuming integers below
-hour_limit = [-1 72];
+% hour_limit = [-1 72];
+hour_limit = [-1 4];
 
 % Define duration for binning
 dur_bin = minutes(1); % Duration of bins for saving, can always be made longer later for plotting

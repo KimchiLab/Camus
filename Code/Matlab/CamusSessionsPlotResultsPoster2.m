@@ -51,7 +51,7 @@ plotset.c_lim_percentile = 5;
 plotset.line_width_sep = 3;
 plotset.line_color_sep = [1, 0, 0];
 plotset.legend_font_size = 16;
-plotset.flag_text_raster_labels = false;
+plotset.flag_text_raster_labels = true;
 plotset.text_raster_labels = tbl_sub.MouseID;
 
 if ~exist('dur_bin_new', 'var')
@@ -69,13 +69,26 @@ bin_edges = duration(days(0):temp_bin_dur:days(1));
 mean_dts_start = hist_edges(idx_max) + temp_bin_dur/2;
 mean_dts_start.Format = 'hh:mm:ss';
 
-dur_center_old = hours(0) + dur_bin_old/2:dur_bin_old:hours(hour_limit(2));
+% Define old bin centers
+% dur_center_old = hours(0) + dur_bin_old/2:dur_bin_old:hours(hour_limit(2));
+dur_center_old = 0+dur_bin_old/2:dur_bin_old:dur_bin_old*size(dts_bin_center, 2);
 mean_dts_center = dur_center_old + mean_dts_start;
+
+% Convert to new edge
 dur_edge_new = hours(0):dur_bin_new:hours(hour_limit(2));
 dts_edge_new = mean_dts_start + dur_edge_new;
+% loc_new = discretize(dur_center_old, dts_edge_new);
 loc_new = discretize(dur_center_old, dur_edge_new);
+if numel(unique(loc_new(~isnan(loc_new)))) < numel(dur_edge_new)-1
+    missing_bins = setdiff(1:numel(dur_edge_new)-1, unique(loc_new(~isnan(loc_new))));
+    temp_add = numel(missing_bins);
+    loc_new(end + (1:temp_add)) = missing_bins;
+    temp_data(:, end + (1:temp_add)) = NaN; 
+end
 
+% Come up with consensus x coordinates
 x_coords = dts_edge_new(2:end);
+% x_coords.Format = 'HH:mm';
 x_coords = (x_coords - x_coords(1)) + median(diff(x_coords))/2;
 
 if ~exist('col_bin_data', 'var')
@@ -125,7 +138,8 @@ for i_col_bin_data = 1:numel(col_bin_data)
     set(grid_raster, 'TickDir','out');
     try
         grid_raster.XAxis.TickLabelFormat = 'h';
-        set([grid_peth, grid_peth], 'XTick', hours(0:6:72));
+        set([grid_peth, grid_peth], 'XTick', hours(0:1:72));
+        % set([grid_peth, grid_peth], 'XTick', hours(0:6:72));
     catch
         set(grid_raster, 'XTick', hours(get(grid_peth, 'XTick')));
         set([grid_peth, grid_peth], 'XTick', 0:6:72);

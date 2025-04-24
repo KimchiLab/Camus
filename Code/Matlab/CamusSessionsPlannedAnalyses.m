@@ -21,7 +21,8 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20250224-140424.mat'; % All nonsurgery mice up to this date: for LPS Dose response
 % filename_load = 'CamusSessionsDbBinFeatures-20250311-204707.mat'; % All nonsurgery mice up to this date: for initial widefield checks
 % filename_load = 'CamusSessionsDbBinFeatures-20250320-144420.mat'; % Tau PS19 till date
-filename_load = 'CamusSessionsDbBinFeatures-20250415-122335.mat';
+% filename_load = 'CamusSessionsDbBinFeatures-20250415-122335.mat';
+filename_load = 'CamusSessionsDbBinFeatures-20250424-152520.mat'; % Vincent cfos 5xFAD / WT x LPS/sal cohort
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -96,7 +97,7 @@ end
 col_bin_data = {
     % 'bin_MouseCenter_x'
     % 'bin_MouseCenter_y'
-    % 'bin_Velocity'
+    'bin_Velocity'
     % 'bin_Feeding'            
     % 'bin_Drinking'           
     % 'bin_NestletPresent'   
@@ -105,7 +106,7 @@ col_bin_data = {
     % 'bin_NestletVelocityMasked'
     % 'bin_TouchNestletMasked'       
     % 'bin_NestPresent'        
-    'bin_NestLikelihood'     
+    % 'bin_NestLikelihood'     
     % 'bin_TouchNest'          
     % 'bin_DistHeadToNestlet'
     % 'bin_DistHeadToNestletMasked'
@@ -117,19 +118,26 @@ col_bin_data = {
 % Reformat bins if needed: Only applies if nothing specified in PlannedAnalysis spreadsheet
 % dur_bin_new = dur_bin;
 % dur_bin_new = minutes(1); % To rebin
-% dur_bin_new = minutes(10); % To rebin
+dur_bin_new = minutes(10); % To rebin
 % dur_bin_new = minutes(30); % To rebin
-dur_bin_new = hours(1); % To rebin
+% dur_bin_new = hours(1); % To rebin
 % dur_bin_new = hours(2); % To rebin
 % dur_bin_new = hours(4); % To rebin
 % dur_bin_new = hours(6); % To rebin
 
 %% Abbreviate fields if needed
-% Temporarily abbreviate/shorten text field
 tbl_db.SubAbbrev = tbl_db.Substance;
-str_shorten = {'LPS', 'Scop', 'Sal', 'Poly I:C'};
+
+% Temporarily abbreviate/shorten text field
+str_remove = {'cfos'};
+for i_remove = 1:numel(str_remove)
+    tbl_db.SubAbbrev = replace(tbl_db.SubAbbrev, str_remove{i_remove}, '');
+end
+
+% Temporarily abbreviate/shorten text field
+str_shorten = {'LPS', 'Scop', 'Sal', 'Poly I:C', 'cfosLPS', 'cfosSal'};
 for i_short = 1:numel(str_shorten)
-    mask_string = startsWith(tbl_db.Substance, str_shorten{i_short}, 'IgnoreCase', true);
+    mask_string = startsWith(tbl_db.SubAbbrev, str_shorten{i_short}, 'IgnoreCase', true);
     tbl_db.SubAbbrev(mask_string) = repmat(str_shorten(i_short), sum(mask_string), 1);
 end
 
@@ -157,8 +165,8 @@ end
 % warning('on', 'MATLAB:table:RowsAddedExistingVars');
 
 %% Load and Parse planned analyses
-file_plan_xls = 'PlannedCamusAnalyses.xlsx';
-% file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
+% file_plan_xls = 'PlannedCamusAnalyses.xlsx';
+file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
 tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
 if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
     tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
@@ -275,7 +283,7 @@ for i_plan = 1:size(tbl_plan, 1)
     % h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
-    h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort,'Nest Likelihood (au)');
+    h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
 
 end
