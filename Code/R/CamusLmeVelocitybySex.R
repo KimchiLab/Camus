@@ -109,11 +109,11 @@ boxplot(Resp ~ Sex * LightDark * DayFactor,
 
 
 # (4) LINEAR MIXED-EFFECTS MODEL =====================================
-
+### Use second order interactions to stay consistent with other analyses
 ## Fit LME model using lmer().
 model <- lmer(
   Resp ~ Sex + LightDark + DayFactor + 
-    Sex:LightDark:DayFactor + 
+    Sex:LightDark + Sex:DayFactor + LightDark:DayFactor + 
     (1 | MouseID),
   data = subdata
 )
@@ -122,6 +122,7 @@ model <- lmer(
 anova_result <- anova(model)
 cat("Type III ANOVA:\n")
 print(anova_result)
+
 
 
 
