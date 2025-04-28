@@ -45,7 +45,7 @@ options(contrasts = c("contr.sum", "contr.poly"))
 
 ## Specify which variable you want to analyze.
 ## Change "Drinking" to something else as needed (e.g., "Feeding").
-analysis_variable <- "Feeding"
+analysis_variable <- "Drinking"
 
 ## This small constant is added to avoid log(0) issues
 ## and ensure positivity for the IHS transform.
@@ -222,71 +222,82 @@ anova_results <- car::Anova(model_ihs, type = "III")
 cat("\nType III ANOVA (IHS Model):\n")
 print(anova_results)
 
-## Save the ANOVA table to CSV for record-keeping
+## Save the ANOVA table to CSV
 anova_csv <- paste0(analysis_variable, "_IHS_Model_ANOVA.csv")
 write.csv(as.data.frame(anova_results), anova_csv)
 
 
-## Define a list of all 2-way interaction combinations (based on your model)
+# ---- Define Relevant 2-Way Interactions to Test ---------------------------
+
+## Only include interactions with meaningful or significant contrasts
 interaction_pairs <- list(
   Sex_LightDark = c("Sex", "LightDark"),
-  Sex_DayFactor = c("Sex", "DayFactor"),
   LightDark_DayFactor = c("LightDark", "DayFactor")
+  # Skipping Sex_DayFactor since it's not significant
 )
 
-## Initialize lists to store the EMMs and contrast objects
+# ---- Define Custom Contrast Vectors for Each Interaction ------------------
+
+custom_contrasts <- list(
+  # Sex × LightDark (FD, FL, MD, ML)
+  Sex_LightDark = list(
+  "ML vs FL" = c(0, 0, -1, 1),
+  "MD vs FD" = c(-1, 1, 0, 0),
+  "MD vs ML" = c(0, 1, 0, -1),
+  "FD vs FL" = c(1, 0, -1, 0)
+),
+  
+  # LightDark × DayFactor (D1, L1, D2, L2, D3, L3)
+  LightDark_DayFactor = list(
+    "D1 vs L1" = c(-1, 1, 0, 0, 0, 0),
+    "D2 vs L2" = c(0, 0, -1, 1, 0, 0),
+    "D3 vs L3" = c(0, 0, 0, 0, -1, 1),
+    "D1 vs D2" = c(1, 0, -1, 0, 0, 0),
+    "D1 vs D3" = c(1, 0, 0, 0, -1, 0),
+    "D2 vs D3" = c(0, 0, 1, 0, -1, 0),
+    "L1 vs L2" = c(0, 1, 0, -1, 0, 0),
+    "L1 vs L3" = c(0, 1, 0, 0, 0, -1),
+    "L2 vs L3" = c(0, 0, 0, 1, 0, -1)
+  )
+)
+
+# ---- Initialize Storage for Results ---------------------------------------
+
 emm_list <- list()
 contrast_list <- list()
 
-## Relevant Pairwise comparisons
-# Sex_LightDark = c("Sex", "LightDark"),
-# ML vs FL, MD vs FD, MD vs ML, FD vs FL
-#
-# LightDark_DayFactor = c("LightDark", "DayFactor")
-# D1 vs L1, D2 vs L2, D3 vs L3, 
-# D1 vs D2, D1 vs D3, D2 vs D3
-# L1 vs L2, L1 vs L3, L2 vs L3
-#
-# NOT SIG: Sex_DayFactor = c("Sex", "DayFactor"),
+# ---- Loop: Compute EMMs & Selected Pairwise Comparisons -------------------
 
-## Loop through each interaction to compute EMMs and pairwise comparisons
 for (name in names(interaction_pairs)) {
   vars <- interaction_pairs[[name]]
   formula_str <- paste(vars, collapse = " * ")
   
   cat(paste0("\nEstimated Marginal Means for: ", formula_str, "\n"))
   
-  # Compute the estimated marginal means for this 2-way interaction
+  # Compute the estimated marginal means
   emm <- emmeans(model_ihs, as.formula(paste("~", formula_str)))
-  emm_list[[name]] <- emm  # Store the result
+  emm_list[[name]] <- emm  # Store the EMMs
   
-  # Print summary of the EMMs
-  print(summary(emm))
-  
-  # Save the EMMs as CSV
+  # Save the EMMs to CSV
   write.csv(
     as.data.frame(emm),
     paste0(analysis_variable, "_EMMeans_", name, ".csv")
   )
   
-  # Perform pairwise contrasts (e.g., all pairwise comparisons among factor levels)
-  cat(paste0("\nPairwise Contrasts (Sidak) for: ", formula_str, "\n"))
-  pwc <- contrast(emm, method = "pairwise", adjust = "sidak")
-  contrast_list[[name]] <- pwc  # Store the result
+  # Perform custom contrasts
+  cat(paste0("\nCustom Pairwise Contrasts (Sidak adjusted) for: ", name, "\n"))
+  pwc <- contrast(emm, method = custom_contrasts[[name]], adjust = "sidak")
+  contrast_list[[name]] <- pwc  # Store the contrast
   
-  # Print the contrasts
+  # Print and save results
   print(pwc)
-  
-  # Save the contrasts as CSV
   write.csv(
     as.data.frame(pwc),
-    paste0(analysis_variable, "_PairwiseContrasts_", name, ".csv")
+    paste0(analysis_variable, "_CustomPairwiseContrasts_", name, ".csv")
   )
 }
 
 
-
-# ---- 10) VISUALIZE EMMEANS -----------------------------------------------
 # ---- 10) VISUALIZE EMMEANS (Sex × LightDark/Day on Flat X-axis) ----------
 
 ## 1. Get EMMs from the model for Sex across LightDark × DayFactor combinations
@@ -333,7 +344,7 @@ final_plot <- ggplot(emm_df, aes(x = DayLight, y = emmean, group = Sex, color = 
   ) +
   labs(
     title = "",
-    y     = "Hopper Interaction",
+    y     = "Spout Interaction",
     color = "Sex"
   ) +
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
@@ -344,7 +355,7 @@ print(final_plot)
 
 ## 5. Save the plot as high-res PNG
 ggsave(
-  filename = paste0(analysis_variable, "_IHS_Model_InteractionPlot_SexFlatXaxis.png"),
+  filename = paste0(analysis_variable, "_IHS_Model_InteractionPlot.png"),
   plot = final_plot,
   width = 12,
   height = 8,
@@ -352,113 +363,113 @@ ggsave(
 )
 
 
-# ---- 11) VISUALIZE EMMEANS -----------------------------------------------
-# ---- 11) VISUALIZE EMMEANS (Sex × LightDark on Flat X-axis) ----------
-
-## 1. Get EMMs from the model for Sex across LightDark × DayFactor combinations
-emm_df <- as.data.frame(emmeans(model_ihs, ~ Sex | LightDark))
-
-## 3. Plot with ggplot2 to match the look of your Genotype plot
-# Set a common dodge position object
-dodge_width <- position_dodge(width = 0.2)
-
-final_plot <- ggplot(emm_df, aes(x = LightDark, y = emmean, group = Sex, color = Sex)) +
-  geom_line(size = 1.2, position = dodge_width) +   # Offset lines slightly
-  geom_point(size = 3, position = dodge_width) +    # Offset points slightly
-  geom_errorbar(
-    aes(ymin = asymp.LCL, ymax = asymp.UCL),
-    width = 0,         # Vertical bar only (no caps)
-    size = 2,          # Thick
-    alpha =0.5,         # Solid
-    position = dodge_width  # <- Critical!
-  ) +
-  theme_pubr() +
-  scale_color_manual(values = c("red", "blue")) +
-  theme(
-    axis.title.x     = element_blank(),
-    axis.title.y     = element_text(size = 36, face = "bold"),
-    axis.text.x      = element_text(size = 28, face = "bold"),
-    axis.text.y      = element_text(size = 28, face = "bold"),
-    legend.position  = "top",
-    legend.title     = element_text(size = 30, face = "bold"),
-    legend.text      = element_text(size = 28),
-    panel.grid.major = element_blank(),
-    panel.grid.minor = element_blank(),
-    plot.title       = element_text(size = 36, face = "bold", hjust = 0.5)
-  ) +
-  labs(
-    title = "",
-    y     = "Hopper Interaction",
-    color = "Sex"
-  ) +
-  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
-
-
-## 4. Show the plot
-print(final_plot)
-
-## 5. Save the plot as high-res PNG
-ggsave(
-  filename = paste0(analysis_variable, "_IHS_Model_InteractionPlot_InteractSexLightDark.png"),
-  plot = final_plot,
-  width = 12,
-  height = 8,
-  dpi = 1200
-)
-
-# ---- 12) VISUALIZE EMMEANS -----------------------------------------------
-# ---- 12) VISUALIZE EMMEANS (LightDark by Day on Flat X-axis) ----------
-
-## 1. Get EMMs from the model for Sex across LightDark × DayFactor combinations
-emm_df <- as.data.frame(emmeans(model_ihs, ~ LightDark | DayFactor))
-
-## 3. Plot with ggplot2 to match the look of your Genotype plot
-# Set a common dodge position object
-dodge_width <- position_dodge(width = 0.2)
-
-final_plot <- ggplot(emm_df, aes(x = DayFactor, y = emmean, group = LightDark, color = LightDark)) +
-  geom_line(size = 1.2, position = dodge_width) +   # Offset lines slightly
-  geom_point(size = 3, position = dodge_width) +    # Offset points slightly
-  geom_errorbar(
-    aes(ymin = asymp.LCL, ymax = asymp.UCL),
-    width = 0,         # Vertical bar only (no caps)
-    size = 2,          # Thick
-    alpha =0.5,         # Solid
-    position = dodge_width  # <- Critical!
-  ) +
-  theme_pubr() +
-  scale_color_manual(values = c("red", "blue")) +
-  theme(
-    axis.title.x     = element_blank(),
-    axis.title.y     = element_text(size = 36, face = "bold"),
-    axis.text.x      = element_text(size = 28, face = "bold"),
-    axis.text.y      = element_text(size = 28, face = "bold"),
-    legend.position  = "top",
-    legend.title     = element_text(size = 30, face = "bold"),
-    legend.text      = element_text(size = 28),
-    panel.grid.major = element_blank(),
-    panel.grid.minor = element_blank(),
-    plot.title       = element_text(size = 36, face = "bold", hjust = 0.5)
-  ) +
-  labs(
-    title = "",
-    y     = "Hopper Interaction",
-    color = "Sex"
-  ) +
-  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
-
-
-## 4. Show the plot
-print(final_plot)
-
-## 5. Save the plot as high-res PNG
-ggsave(
-  filename = paste0(analysis_variable, "_IHS_Model_InteractionPlot_InteractSexLightDark.png"),
-  plot = final_plot,
-  width = 12,
-  height = 8,
-  dpi = 1200
-)
+# # ---- 11) VISUALIZE EMMEANS -----------------------------------------------
+# # ---- 11) VISUALIZE EMMEANS (Sex × LightDark on Flat X-axis) ----------
+# 
+# ## 1. Get EMMs from the model for Sex across LightDark × DayFactor combinations
+# emm_df <- as.data.frame(emmeans(model_ihs, ~ Sex | LightDark))
+# 
+# ## 3. Plot with ggplot2 to match the look of your Genotype plot
+# # Set a common dodge position object
+# dodge_width <- position_dodge(width = 0.2)
+# 
+# final_plot <- ggplot(emm_df, aes(x = LightDark, y = emmean, group = Sex, color = Sex)) +
+#   geom_line(size = 1.2, position = dodge_width) +   # Offset lines slightly
+#   geom_point(size = 3, position = dodge_width) +    # Offset points slightly
+#   geom_errorbar(
+#     aes(ymin = asymp.LCL, ymax = asymp.UCL),
+#     width = 0,         # Vertical bar only (no caps)
+#     size = 2,          # Thick
+#     alpha =0.5,         # Solid
+#     position = dodge_width  # <- Critical!
+#   ) +
+#   theme_pubr() +
+#   scale_color_manual(values = c("red", "blue")) +
+#   theme(
+#     axis.title.x     = element_blank(),
+#     axis.title.y     = element_text(size = 36, face = "bold"),
+#     axis.text.x      = element_text(size = 28, face = "bold"),
+#     axis.text.y      = element_text(size = 28, face = "bold"),
+#     legend.position  = "top",
+#     legend.title     = element_text(size = 30, face = "bold"),
+#     legend.text      = element_text(size = 28),
+#     panel.grid.major = element_blank(),
+#     panel.grid.minor = element_blank(),
+#     plot.title       = element_text(size = 36, face = "bold", hjust = 0.5)
+#   ) +
+#   labs(
+#     title = "",
+#     y     = "Hopper Interaction",
+#     color = "Sex"
+#   ) +
+#   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
+# 
+# 
+# ## 4. Show the plot
+# print(final_plot)
+# 
+# ## 5. Save the plot as high-res PNG
+# ggsave(
+#   filename = paste0(analysis_variable, "_IHS_Model_InteractionPlot_InteractSexLightDark.png"),
+#   plot = final_plot,
+#   width = 12,
+#   height = 8,
+#   dpi = 1200
+# )
+# 
+# # ---- 12) VISUALIZE EMMEANS -----------------------------------------------
+# # ---- 12) VISUALIZE EMMEANS (LightDark by Day on Flat X-axis) ----------
+# 
+# ## 1. Get EMMs from the model for Sex across LightDark × DayFactor combinations
+# emm_df <- as.data.frame(emmeans(model_ihs, ~ LightDark | DayFactor))
+# 
+# ## 3. Plot with ggplot2 to match the look of your Genotype plot
+# # Set a common dodge position object
+# dodge_width <- position_dodge(width = 0.2)
+# 
+# final_plot <- ggplot(emm_df, aes(x = DayFactor, y = emmean, group = LightDark, color = LightDark)) +
+#   geom_line(size = 1.2, position = dodge_width) +   # Offset lines slightly
+#   geom_point(size = 3, position = dodge_width) +    # Offset points slightly
+#   geom_errorbar(
+#     aes(ymin = asymp.LCL, ymax = asymp.UCL),
+#     width = 0,         # Vertical bar only (no caps)
+#     size = 2,          # Thick
+#     alpha =0.5,         # Solid
+#     position = dodge_width  # <- Critical!
+#   ) +
+#   theme_pubr() +
+#   scale_color_manual(values = c("red", "blue")) +
+#   theme(
+#     axis.title.x     = element_blank(),
+#     axis.title.y     = element_text(size = 36, face = "bold"),
+#     axis.text.x      = element_text(size = 28, face = "bold"),
+#     axis.text.y      = element_text(size = 28, face = "bold"),
+#     legend.position  = "top",
+#     legend.title     = element_text(size = 30, face = "bold"),
+#     legend.text      = element_text(size = 28),
+#     panel.grid.major = element_blank(),
+#     panel.grid.minor = element_blank(),
+#     plot.title       = element_text(size = 36, face = "bold", hjust = 0.5)
+#   ) +
+#   labs(
+#     title = "",
+#     y     = "Hopper Interaction",
+#     color = "Sex"
+#   ) +
+#   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
+# 
+# 
+# ## 4. Show the plot
+# print(final_plot)
+# 
+# ## 5. Save the plot as high-res PNG
+# ggsave(
+#   filename = paste0(analysis_variable, "_IHS_Model_InteractionPlot_InteractSexLightDark.png"),
+#   plot = final_plot,
+#   width = 12,
+#   height = 8,
+#   dpi = 1200
+# )
 
 ##############################################################################
 # END OF SCRIPT
