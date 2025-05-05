@@ -182,43 +182,10 @@ print(combined_histograms)
 
 # ---- Step 4: Fit Models ----
 models <- list(
-  "Log" = glmmTMB(LogResp ~ Genotype * DayFactor + (1 | MouseID), 
-                  family = gaussian(), 
-                  data = subdata),
   
-  "Sqrt" = glmmTMB(SqrtResp ~ Genotype * DayFactor + (1 | MouseID), 
-                   family = gaussian(), 
-                   data = subdata),
-  
-  "Logit" = glmmTMB(LogitResp ~ Genotype * DayFactor + (1 | MouseID), 
-                    family = gaussian(), 
-                    data = subdata),
-  
-  "IHS" = glmmTMB(IHSTransResp ~ Genotype * DayFactor + (1 | MouseID), 
+  "IHS" = glmmTMB(IHSTransResp ~ Genotype + LightDark + DayFactor + Genotype:LightDark + Genotype:DayFactor + DayFactor:LightDark + (1 | MouseID), 
                   family = beta_family(link = "logit"), 
                   data = subdata),
-  
-  "Logit_LMM" = lmer(LogitResp ~ Genotype * DayFactor + (1 | MouseID), 
-                     data = subdata),
-  
-  # Zero-One Inflated Beta Model
-  "ZOIB" = glmmTMB(Resp_scaled ~ Genotype + LightDark + DayFactor + Genotype:LightDark + Genotype:DayFactor + DayFactor:LightDark + (1 | MouseID), 
-                   family = beta_family(link = "logit"), 
-                   ziformula = ~ 1,  # Model for zero-inflation
-                   data = subdata),
-  
-  # Zero-One Inflated Gaussian Model (ZOIG)
-  "ZOIG" = glmmTMB(RespShifted ~ Genotype * LightDark * DayFactor + (1 | MouseID), 
-
-                   family = gaussian(), 
-                   ziformula = ~ 1,  # Model for zero-inflation
-                   data = subdata),
-  
-  # Zero-One Inflated Gamma Model (ZOIGa)
-  "ZOIGa" = glmmTMB(RespShifted ~ Genotype * DayFactor + (1 | MouseID), 
-                    family = Gamma(link = "log"), 
-                    ziformula = ~ 1,  # Model for zero-inflation
-                    data = subdata)
 )
 
 
@@ -241,83 +208,94 @@ for (name in names(models)) {
   dev.off()
 }
 
-
-# ---- Step 6: Compare Models ----
-aic_values <- sapply(models, AIC)  # Extract AIC values for each model
-aic_df <- data.frame(Model = names(aic_values), AIC = aic_values)  # Create a dataframe
-
-# Sort the dataframe by AIC for better visualization
-aic_df <- aic_df %>%
-  arrange(AIC)
-
-# Generate random colors equal to the number of models
-set.seed(123)  # Set seed for reproducibility
-model_colors <- sample(colors(), size = nrow(aic_df))
-
-# Plot with dynamically assigned colors
-aic_plot <- ggplot(aic_df, aes(x = reorder(Model, AIC), y = AIC, fill = Model)) +
-  geom_bar(stat = "identity") +  # Color is mapped to 'Model'
-  geom_text(aes(label = round(AIC, 2)), vjust = -0.5, size = 5) +  # Add AIC value labels
-  scale_fill_manual(values = model_colors) +  # Assign random colors
-  labs(
-    title = paste("Model Comparison Based on AIC -", analysis_variable),
-    x = "Model",
-    y = "AIC Value"
-  ) +
-  theme_pubr() +
-  theme(
-    axis.text.x = element_text(size = 12, angle = 45, hjust = 1),  # Rotate x-axis labels for readability
-    axis.title = element_text(size = 14),
-    plot.title = element_text(size = 16, hjust = 0.5)
-  )
-
-# Save and print the plot
-ggsave(
-  filename = paste0(analysis_variable, "_AIC_Comparison_", age_bin_for_analysis, ".png"), 
-  plot = aic_plot, 
-  width = 10, 
-  height = 7
-)
-
-print(aic_plot)
-
-
-# ---- Step 7: Select Best Model and Perform Analysis ----
+# ---- Step 6: Select Best Model and Perform Analysis ----
 
 # Specify the model to analyze (e.g., "Log", "Sqrt", "Logit", "IHS")
-selected_model_name <- "ZOIB"  # Change this to the desired model name
+selected_model_name <- "IHS"  # Change this to the desired model name
 
 # Retrieve the selected model from the list
 selected_model <- models[[selected_model_name]]
 
-# Perform ANOVA-like analysis
+# ----  Perform Type III ANOVA ----
+
 anova_results <- car::Anova(selected_model, type = "III")
+cat("\nType III ANOVA Results:\n")
 print(anova_results)
 
-# Save ANOVA results to a CSV file
 write.csv(
   as.data.frame(anova_results), 
   paste0(analysis_variable, "_", selected_model_name, "_Model_ANOVA_", age_bin_for_analysis, ".csv")
 )
-#Emm means 
-emm_results <- emmeans(selected_model, ~ Genotype * LightDark * DayFactor)
-print(summary(emm_results))
 
-# Save EMMeans results to a CSV file
-write.csv(
-  as.data.frame(emm_results), 
-  paste0(analysis_variable, "_", selected_model_name, "_Model_EMMeans_", age_bin_for_analysis, ".csv")
+# ---- Define Interactions and Custom Contrasts ----
+
+interaction_pairs <- list(
+  Genotype_LightDark = c("Genotype", "LightDark"),
+  Genotype_DayFactor = c("Genotype", "DayFactor"),
+  LightDark_DayFactor = c("LightDark", "DayFactor")
 )
 
-# Perform pairwise comparisons
-pairwise_contrasts <- contrast(emm_results, method = "pairwise", adjust = "sidak")
-print(pairwise_contrasts)
-
-# Save pairwise comparison results to a CSV file
-write.csv(
-  as.data.frame(pairwise_contrasts), 
-  paste0(analysis_variable, "_", selected_model_name, "_Model_Pairwise_Comparisons_", age_bin_for_analysis, ".csv")
+custom_contrasts <- list(
+  Genotype_LightDark = list( 
+    "5xFAD L vs WT L"     = c(0, 0, -1, 1),
+    "5xFAD D vs WT D"       = c(-1, 1, 0, 0),
+    "5xFAD D vs 5xFAD L"  = c(0, 1, 0, -1),
+    "WT D vs WT L"        = c(1, 0, -1, 0)
+  ),
+  
+  Genotype_DayFactor = list(
+    "WT vs 5xFAD Day1" = c(1, -1, 0, 0, 0, 0),
+    "WT vs 5xFAD Day2" = c(0, 0, 1, -1, 0, 0),
+    "WT vs 5xFAD Day3" = c(0, 0, 0, 0, 1, -1)
+  ),
+  
+  LightDark_DayFactor = list( 
+    "D1 vs L1" = c(-1, 1, 0, 0, 0, 0),
+    "D2 vs L2" = c(0, 0, -1, 1, 0, 0),
+    "D3 vs L3" = c(0, 0, 0, 0, -1, 1),
+    "D1 vs D2" = c(1, 0, -1, 0, 0, 0),
+    "D1 vs D3" = c(1, 0, 0, 0, -1, 0),
+    "D2 vs D3" = c(0, 0, 1, 0, -1, 0),
+    "L1 vs L2" = c(0, 1, 0, -1, 0, 0),
+    "L1 vs L3" = c(0, 1, 0, 0, 0, -1),
+    "L2 vs L3" = c(0, 0, 0, 1, 0, -1)
+  )
 )
+
+# ---- EMMs and Custom Contrasts Loop ----
+
+emm_list <- list()
+contrast_list <- list()
+
+for (name in names(interaction_pairs)) {
+  
+  vars <- interaction_pairs[[name]]
+  formula_str <- paste(vars, collapse = " * ")
+  
+  cat(paste0("\nEstimated Marginal Means for: ", formula_str, "\n"))
+  
+  emm <- emmeans(selected_model, as.formula(paste("~", formula_str)))
+  emm_list[[name]] <- emm
+  
+  # Save EMMs
+  write.csv(
+    as.data.frame(emm),
+    paste0(analysis_variable, "_EMMeans_", name, "_", age_bin_for_analysis, ".csv")
+  )
+  
+  # Apply Custom Contrasts
+  cat(paste0("\nCustom Contrasts (Sidak adjusted) for: ", name, "\n"))
+  pwc <- contrast(emm, method = custom_contrasts[[name]], adjust = "sidak")
+  contrast_list[[name]] <- pwc
+  
+  print(pwc)
+  
+  write.csv(
+    as.data.frame(pwc),
+    paste0(analysis_variable, "_CustomPairwiseContrasts_", name, "_", age_bin_for_analysis, ".csv")
+  )
+}
+
 
 # ---- Visualize EMMeans ----
 g <- emmip(
@@ -361,20 +339,4 @@ ggsave(
   height = 6.5,  # in inches
   dpi = 1200    # high DPI for publication-quality images
 )
-interaction_plot <- plot(emm_results, comparisons = TRUE) +
-  labs(
-    title = paste("Interaction Effects (", selected_model_name, " Model) - ", analysis_variable, sep = ""), 
-    x = "Factors", 
-    y = "Estimated Marginal Means"
-  ) +
-  theme_pubr()
-
-# Save and display the interaction plot
-ggsave(
-  filename = paste0(analysis_variable, "_", selected_model_name, "_Model_Interaction_Plot_", age_bin_for_analysis, ".png"),
-  plot = interaction_plot,
-  width = 10,
-  height = 7
-)
-print(interaction_plot)
-
+# ---------- End of Script -------------
