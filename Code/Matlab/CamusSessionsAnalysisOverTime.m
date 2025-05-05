@@ -9,7 +9,7 @@ name_lightdark = {}; % For all leave empty
 % name_lightdark = {'Light'};
 
 name_substance = {}; % For all leave empty
-name_substance = {'cfosSal', 'cfosLPS'};
+% name_substance = {'cfosSal', 'cfosLPS'};
 % name_substance = {'Sal', 'Scop', 'LPS', 'None'};
 % name_substance = {'None', 'Sal'};
 % name_substance = {'Sal', 'Scop'};
@@ -37,8 +37,8 @@ age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise spe
 dose_limit_mg_kg = [0 inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
 
 % Time for analysis in units of hours surrounding sessions, currently assuming integers below
-% hour_limit = [-1 72];
-hour_limit = [-1 4];
+hour_limit = [-1 72];
+% hour_limit = [-1 4];
 
 % Define duration for binning
 dur_bin = minutes(1); % Duration of bins for saving, can always be made longer later for plotting
@@ -67,6 +67,14 @@ flag_load_prior = true;
 
 % %% Reverse tbl_sub?
 % tbl_sub = tbl_sub(end:-1:1, :);
+
+% %% Summarize sessions counts
+% % col_unique = {'Sex', 'Strain', 'Genotype', 'Substance', 'Dose_mg_kg_', 'LightDark'};
+% col_unique = {'Strain', 'Genotype', 'Substance', 'Dose_mg_kg_', 'LightDark'};
+% tbl_group = groupcounts(tbl_sub, col_unique);
+% tbl_group = sortrows(tbl_group, "GroupCount", 'descend');
+% mask_count = tbl_group.GroupCount >=10;
+% tbl_group(mask_count, :)
 
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
 % dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)

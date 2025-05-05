@@ -241,17 +241,17 @@ interaction_pairs <- list(
 custom_contrasts <- list(
   # Sex × LightDark (FD, FL, MD, ML)
   Sex_LightDark = list(
-  "ML vs FL" = c(0, 0, -1, 1),
-  "MD vs FD" = c(-1, 1, 0, 0),
-  "MD vs ML" = c(0, 1, 0, -1),
-  "FD vs FL" = c(1, 0, -1, 0)
+  "FD vs MD" = c(1, -1, 0, 0),
+  "FL vs ML" = c(0, 0, 1, -1),
+  "FD vs FL" = c(1, 0, -1, 0),
+  "MD vs ML" = c(0, 1, 0, -1)
 ),
   
   # LightDark × DayFactor (D1, L1, D2, L2, D3, L3)
   LightDark_DayFactor = list(
-    "D1 vs L1" = c(-1, 1, 0, 0, 0, 0),
-    "D2 vs L2" = c(0, 0, -1, 1, 0, 0),
-    "D3 vs L3" = c(0, 0, 0, 0, -1, 1),
+    "D1 vs L1" = c(1, -1, 0, 0, 0, 0),
+    "D2 vs L2" = c(0, 0, 1, -1, 0, 0),
+    "D3 vs L3" = c(0, 0, 0, 0, 1, -1),
     "D1 vs D2" = c(1, 0, -1, 0, 0, 0),
     "D1 vs D3" = c(1, 0, 0, 0, -1, 0),
     "D2 vs D3" = c(0, 0, 1, 0, -1, 0),
@@ -277,6 +277,7 @@ for (name in names(interaction_pairs)) {
   # Compute the estimated marginal means
   emm <- emmeans(model_ihs, as.formula(paste("~", formula_str)))
   emm_list[[name]] <- emm  # Store the EMMs
+  print(emm)
   
   # Save the EMMs to CSV
   write.csv(
