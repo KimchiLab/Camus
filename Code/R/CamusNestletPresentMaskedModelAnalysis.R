@@ -199,7 +199,7 @@ subdata$DurationBinFactor = factor(subdata$DurationBin, order = TRUE, levels = c
 
 models <- list(
   # Zero-One Inflated Beta Model
-  "ZOIB" = glmmTMB(Resp_scaled ~ Genotype*DurationBin + (1 | MouseID), 
+  "ZOIB" = glmmTMB(Resp_scaled ~ Genotype*DurationBinFactor + (1 | MouseID), 
                    family = beta_family(link = "logit"), 
                    ziformula = ~ 1,  # Model for zero-inflation
                    data = subdata)
