@@ -26,12 +26,14 @@ library(ggplot2)     # Plotting
 library(ggpubr)      # Publication-friendly plot theme
 library(dplyr)       # Data wrangling
 library(MASS)        # Misc. support (e.g., for distributions)
+library(car)         # For ANOVA 
 
 ## (Optional) Set the working directory. Note:
 #setwd("path/to/your/directory")
 
 setwd(r"(\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Analysis)")
 
+emm_options(pbkrtest.limit = 5000, lmerTest.limit = 5000)
 
 ## Set contrasts for type III tests (common for ANOVA tests).
 options(contrasts = c("contr.sum", "contr.poly"))
@@ -41,8 +43,7 @@ options(contrasts = c("contr.sum", "contr.poly"))
 # (2) DATA IMPORT & PREPROCESSING ===================================
 
 ## Specify input data file.
-# filename <- "TableLmeForR-None-WT-Velocity.txt"
-filename <- "TableLmeForR-None-Genotype-Velocity.txt" # For 5xFAD vs WT 
+filename <- "TableLmeForR-None-WT-Velocity.txt"
 cat("Reading data from:", filename, "\n")
 
 ## Read CSV data into R.
@@ -111,30 +112,27 @@ boxplot(Resp ~ Sex * LightDark * DayFactor,
 # (4) LINEAR MIXED-EFFECTS MODEL =====================================
 ### Use second order interactions to stay consistent with other analyses
 ## Fit LME model using lmer().
-model <- lmer(
-  Resp ~ Sex + LightDark + DayFactor + 
-    Sex:LightDark + Sex:DayFactor + LightDark:DayFactor + 
-    (1 | MouseID),
-  data = subdata
+models <- list(
+  "Velocity_LME" = lmer(
+    Resp ~ Sex + LightDark + DayFactor +
+      Sex:LightDark + Sex:DayFactor + LightDark:DayFactor +
+      (1 | MouseID),
+    data = subdata
+  )
 )
 
-## Perform type III ANOVA on fitted model.
-anova_result <- anova(model)
-cat("Type III ANOVA:\n")
-print(anova_result)
-
-
-
+selected_model_name <- "Velocity_LME"
+selected_model <- models[[selected_model_name]]
 
 # (5) MODEL DIAGNOSTICS ==============================================
 
 ## Residual diagnostics
-hist(residuals(model), 
+hist(residuals(selected_model), 
      main = "Histogram of Residuals",
      xlab = "Residuals")
-qqnorm(residuals(model))
-qqline(residuals(model), col = "red")
-plot(fitted(model), residuals(model),
+qqnorm(residuals(selected_model))
+qqline(residuals(selected_model), col = "red")
+plot(fitted(selected_model), residuals(selected_model),
      xlab = "Fitted values",
      ylab = "Residuals",
      main = "Residuals vs. Fitted values")
@@ -142,115 +140,158 @@ abline(h = 0, col = "red", lty = 2)
 
 
 
-# (6) ESTIMATED MARGINAL MEANS & PLOTTING =============================
+# ---------- Type III ANOVA ----------
 
-## Compute emmeans for interaction effects.
-emm_specs <- emmeans(model, 
-                     specs = ~ Sex + LightDark + DayFactor + Sex:LightDark:DayFactor, 
-                     type = "response",
-                     pbkrtest.limit = 30000)
 
-## Interaction plot with emmip()
-#  NOTE: By default, emmip() can plot the partial interaction 
-#        you specify. Below, we specify an interaction of 
-#        Sex ~ LightDark * DayFactor.
-g <- emmip(
-  object = model,
-  formula = Sex ~ LightDark * DayFactor,
-  CIs = TRUE,
-  dodge = 0.15,
-  size = 20, 
-  pbkrtest.limit = 30000
+anova_results <- car::Anova(selected_model, type = "III")
+cat("\nType III ANOVA Results:\n")
+print(anova_results)
+
+write.csv(as.data.frame(anova_results),
+          paste0(selected_model_name, "_ANOVA.csv"))
+
+
+# ----  Define Interactions and Custom Contrasts ----
+
+interaction_pairs <- list(
+  Sex_LightDark = c("Sex", "LightDark"),
+  Sex_DayFactor = c("Sex", "DayFactor"),
+  LightDark_DayFactor = c("LightDark", "DayFactor")
 )
 
-## Customize the plot in ggplot2.
-final_plot <- g +
-  theme_pubr() +  # Clean, publication-ready theme
-  scale_color_manual(values = c("red", "blue")) +  # Set your own color scheme
+custom_contrasts <- list(
+  
+  # Sex x LightDark
+  Sex_LightDark = list(
+    "Female vs Male in Dark"  = c(1, -1, 0, 0),
+    "Female vs Male in Light" = c(0, 0, 1, -1),
+    "Female Dark vs Female Light" = c(1, 0, -1, 0),
+    "Male Dark vs Male Light"     = c(0, 1, 0, -1)
+  ),
+  
+  # Sex x DayFactor (assumes order: Male Day1, Female Day1, Male Day2, Female Day2, Male Day3, Female Day3)
+  Sex_DayFactor = list(
+    "Female vs Male Day1" = c(-1, 1, 0, 0, 0, 0),
+    "Female vs Male Day2" = c(0, 0, -1, 1, 0, 0),
+    "Female vs Male Day3" = c(0, 0, 0, 0, -1, 1)
+  ),
+  
+  # LightDark x DayFactor
+  # LightDark × DayFactor (D1, L1, D2, L2, D3, L3)
+  LightDark_DayFactor = list(
+    "D1 vs L1" = c(1, -1, 0, 0, 0, 0),
+    "D2 vs L2" = c(0, 0, 1, -1, 0, 0),
+    "D3 vs L3" = c(0, 0, 0, 0, 1, -1),
+    "D1 vs D2" = c(1, 0, -1, 0, 0, 0),
+    "D1 vs D3" = c(1, 0, 0, 0, -1, 0),
+    "D2 vs D3" = c(0, 0, 1, 0, -1, 0),
+    "L1 vs L2" = c(0, 1, 0, -1, 0, 0),
+    "L1 vs L3" = c(0, 1, 0, 0, 0, -1),
+    "L2 vs L3" = c(0, 0, 0, 1, 0, -1)
+  )
+)
+
+# ---- STEP 5: EMMs and Custom Contrasts Loop ----
+
+emm_list <- list()
+contrast_list <- list()
+
+for (name in names(interaction_pairs)) {
+  
+  vars <- interaction_pairs[[name]]
+  formula_str <- paste(vars, collapse = " * ")
+  
+  cat(paste0("\nEstimated Marginal Means for: ", formula_str, "\n"))
+  
+  emm <- emmeans(selected_model, as.formula(paste("~", formula_str)))
+  emm_list[[name]] <- emm
+  
+  write.csv(
+    as.data.frame(emm),
+    paste0("Velocity by Sex", "_LME_EMMeans_", name, ".csv")
+  )
+  
+  cat(paste0("\nCustom Contrasts (Sidak adjusted) for: ", name, "\n"))
+  pwc <- contrast(emm, method = custom_contrasts[[name]], adjust = "sidak")
+  contrast_list[[name]] <- pwc
+  
+  print(pwc)
+  
+  write.csv(
+    as.data.frame(pwc),
+    paste0("Velocity by Sex", "_LME_CustomPairwiseContrasts_", name, ".csv")
+  )
+}
+
+
+# ------
+
+## 1. Get EMMs from the model for Sex across LightDark × DayFactor combinations
+emm_df <- as.data.frame(emmeans(selected_model, ~ Sex | LightDark * DayFactor))
+
+
+## 2. Create a composite X-axis label: "Dark 1", "Light 1", etc.
+emm_df <- emm_df %>%
+  mutate(
+    DayLight = paste(LightDark, DayFactor),  # Combine Light/Dark with Day
+    DayLight = factor(DayLight, levels = c(
+      "Dark 1", "Light 1",
+      "Dark 2", "Light 2",
+      "Dark 3", "Light 3"
+    ))
+  )
+
+## 3. Plot with ggplot2 to match the look of your Genotype plot
+# Set a common dodge position object
+# Set a common dodge position object
+dodge_width <- position_dodge(width = 0.2)
+
+final_plot <- ggplot(emm_df, aes(x = DayLight, y = emmean, group = Sex, color = Sex)) +
+  geom_line(size = 1.2, position = dodge_width) +   # Offset lines slightly
+  geom_point(size = 3, position = dodge_width) +    # Offset points slightly
+  geom_errorbar(
+    aes(ymin = lower.CL, ymax = upper.CL),
+    width = 0,         # Vertical bar only (no caps)
+    size = 2,          # Thick
+    alpha = 0.5,       
+    position = dodge_width
+  ) +
+  theme_pubr() +
+  scale_color_manual(values = c("red", "blue")) +  # Match the color scheme used in Genotype plot
   theme(
-    strip.text.x    = element_text(size = 28, face = "bold"),  # Increased
-    axis.title.x    = element_blank(),
-    axis.title.y    = element_text(size = 30, face = "bold"),  # Larger & Bold
-    axis.text       = element_text(size = 28, face = "bold"),  # Larger & Bold
-    legend.title    = element_text(size = 30, face = "bold"),  # Larger
-    legend.text     = element_text(size = 28),  # 1.5x - 2x larger
-    panel.grid.major= element_blank(),
-    panel.grid.minor= element_blank()
+    strip.text.x     = element_text(size = 28, face = "bold"),  # Facet strips (if any)
+    axis.title.x     = element_blank(),
+    axis.title.y     = element_text(size = 36, face = "bold"),
+    axis.text.x      = element_text(size = 28, face = "bold"),
+    axis.text.y      = element_text(size = 28, face = "bold"),
+    legend.position  = "top",
+    legend.title     = element_text(size = 30, face = "bold"),
+    legend.text      = element_text(size = 28),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.title       = element_text(size = 36, face = "bold", hjust = 0.5)
   ) +
   labs(
     title = NULL,
-    x     = "Days",                       # Remove default x-axis label
-    y     = "Velocity",    # Change label to match your variable
-    color = "Sex"                       # Legend title
+    x     = "Days",
+    y     = "Velocity (au)",
+    color = "Sex"
   ) +
-  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
 
-## Display the plot on-screen.
+
+## 4. Show the plot
 print(final_plot)
 
-## Save the plot (JPEG, 600 DPI).
-#  NOTE: Adjust paths/filenames as needed for your system.
-file_name <- paste0("None_WT_Sex_Velocity_", Sys.Date(), ".jpeg")
-# output_path <- file.path(
-#   "path", "to", "your", "output_directory",  # <-- Modify accordingly
-#   file_name
-# )
-output_path <- file.path(
-  "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\Analysis\\Final Camus Paper Analysis",
-  file_name
-)
-
+## 5. Save the plot as high-res PNG
 ggsave(
-  filename = output_path,
+  filename = paste0("Velocity by Sex", "_LMEM_model_InteractionPlot.png"),
   plot = final_plot,
-  device = "jpeg",
   width = 12,
   height = 8,
   dpi = 1200
 )
 
-
-
-# (7) POST-HOC CONTRASTS =============================================
-
-## Generate emmeans for 3-way interaction.
-emm_specs <- emmeans(model, 
-                     specs = ~ Sex * LightDark * DayFactor, 
-                     type = "response", 
-                     pbkrtest.limit = 30000)
-
-# Build custom contrast vectors for each group combination.
-# Be sure these match the order of factor levels in your data.
-# Current factor orders: Sex(F, M), LightDark(Dark, Light), DayFactor(1, 2, 3).
-
-FD1 <- c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)  # F Dark Day 1
-MD1 <- c(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)  # M Dark Day 1
-FL1 <- c(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0)  # F Light Day 1
-ML1 <- c(0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0)  # M Light Day 1
-FD2 <- c(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)  # F Dark Day 2
-MD2 <- c(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0)  # M Dark Day 2
-FL2 <- c(0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0)  # F Light Day 2
-ML2 <- c(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0)  # M Light Day 2
-FD3 <- c(0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0)  # F Dark Day 3
-MD3 <- c(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0)  # M Dark Day 3
-FL3 <- c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)  # F Light Day 3
-ML3 <- c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)  # M Light Day 3
-
-## Example post-hoc contrasts: comparing F vs M within each LightDark:DayFactor.
-post_hoc_c <- contrast(emm_specs,
-                       method = list(
-                         "FD1 - MD1" = FD1 - MD1,
-                         "FL1 - ML1" = FL1 - ML1,
-                         "FD2 - MD2" = FD2 - MD2,
-                         "FL2 - ML2" = FL2 - ML2,
-                         "FD3 - MD3" = FD3 - MD3,
-                         "FL3 - ML3" = FL3 - ML3
-                       ),
-                       adjust = "sidak")
-
-## Print contrast results
-cat("\nPost-hoc contrasts (Sidak adjusted):\n")
-print(post_hoc_c)
 
 
 

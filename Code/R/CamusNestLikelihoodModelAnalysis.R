@@ -41,15 +41,15 @@ alldata <- within(alldata, {
 
 # Filter data for analysis
 subdata <- alldata %>%
-  filter(Substance == "None" & AgeBin == "9-17mo")  #Modify AgeBin for analysis 
+  filter(Substance == "None" & AgeBin == "0-6mo")  #Modify AgeBin for analysis 
 
-age_bin_for_analysis <- "9-17mo"  #Modify here as well for saving purposes 
+age_bin_for_analysis <- "0-6mo"  #Modify here as well for saving purposes 
 
 
 # ---- Step 1: Visualize Raw Data ----
-raw_plot <- ggplot(subdata, aes(x = DayFactor, y = Value, color = Sex)) +
+raw_plot <- ggplot(subdata, aes(x = LightDark, y = Value, color = Sex)) +
   geom_boxplot() +
-  facet_wrap(~LightDark) +
+  facet_wrap(~ DayFactor) +
   labs(
     title = paste("Raw", analysis_variable, "Data"),
     x = "Day",
@@ -185,7 +185,7 @@ models <- list(
   
   "IHS" = glmmTMB(IHSTransResp ~ Genotype + LightDark + DayFactor + Genotype:LightDark + Genotype:DayFactor + DayFactor:LightDark + (1 | MouseID), 
                   family = beta_family(link = "logit"), 
-                  data = subdata),
+                  data = subdata)
 )
 
 
@@ -322,8 +322,8 @@ final_plot <- g +
   labs(
     title = NULL,
     x     = "Days",                       # Remove default x-axis label
-    y     = "Nest Likelihood",    # Change label to match your variable
-    color = "Genotype 9-17mo"                       # Legend title
+    y     = "Nest Likelihood (au)",    # Change label to match your variable
+    color = "Genotype 0-6mo"                       # Legend title
   ) +
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))  
 # Adds extra space above/below the plot for clarity
