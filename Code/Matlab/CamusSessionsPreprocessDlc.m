@@ -143,6 +143,13 @@ for i_row = 1:size(tbl_sub, 1)
         if num_frame_dlc ~= num_frame_dts
             fprintf('!!! Frame Mismatch after %s: %d Camus, %d DLC: %s\n!!! Perhaps DLC incomplete?\n', mfilename, num_frame_dts, num_frame_dlc, file_merge_dlc);
         end
+        % Check if the close to expected numbers of frames were found
+        fps_expect = 30;
+        num_frame_expect = seconds(hours(diff(hour_limit))) * fps_expect;
+        thresh_expect = 0.1; % arbitrary 5% leeway
+        if abs(num_frame_dlc - num_frame_expect) / num_frame_expect > thresh_expect
+            fprintf('!!! Frames likely missing during %s: %d Expect, %d Camus, %d DLC: %s\n!!! Perhaps date wrong or DLC incomplete?\n', mfilename, num_frame_expect, num_frame_dts, num_frame_dlc, file_merge_dlc);
+        end
         dir_save = fullfile(camus_dir.data_parent, 'Summary');
         fprintf('Saving as %s in %s...\n', file_merge_dlc, dir_save);
         save(fullfile(dir_save, file_merge_dlc), 'tbl_file', 'tbl_dlc', 'hour_limit', '-mat', '-v7.3');

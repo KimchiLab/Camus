@@ -23,9 +23,9 @@ name_sex = {}; % For all mice leave empty
 name_genotype = {}; % For all mice leave empty
 % name_genotype = {'WT'};
 
-name_strain = {};
+name_strain = {}; % For all mice leave empty
 % name_strain = {'TauP301S (008169) x C57BL/6J'};
-% name_strain = {'B6;C3-Tg(Prnp-MAPT*P301S)PS19Vle/J (008169) x C57BL/6J'}; % For all mice leave empty
+% name_strain = {'B6;C3-Tg(Prnp-MAPT*P301S)PS19Vle/J (008169) x C57BL/6J'};
 % name_strain = {'5xFAD x C57BL/6J'};
 
 % Age limits in months [min max]
@@ -34,7 +34,7 @@ age_limit_mo = []; % For all mice leave empty or from -inf to inf, otherwise spe
 % age_limit_mo = [8 inf];
 
 % Dose limits in mg/kg [min max]
-dose_limit_mg_kg = [0 inf]; % For all mice leave empty, otherwise specify as doses of interest by mix and max
+dose_limit_mg_kg = [0 inf]; % For all leave empty, otherwise specify as doses of interest by min and max
 
 % Time for analysis in units of hours surrounding sessions, currently assuming integers below
 hour_limit = [-1 72];

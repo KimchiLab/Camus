@@ -39,10 +39,13 @@ alldata <- within(alldata, {
 })
 
 # Filter data for analysis
+# str_age_bin = "0-6mo"
 subdata <- alldata %>%
-  filter(Substance == "None" & AgeBin == "9-17mo")  #Modify AgeBin for analysis 
+  filter(Substance == "None" & AgeBin == "0-6mo")  #Modify AgeBin for analysis 
+  # filter(Substance == "None" & AgeBin == "9-17mo")  #Modify AgeBin for analysis 
 
-age_bin_for_analysis <- "9-17mo"  #Modify here as well for saving purposes 
+age_bin_for_analysis <- "0-6mo"  #Modify here as well for saving purposes 
+#age_bin_for_analysis <- "9-17mo"  #Modify here as well for saving purposes 
 
 # ---- Step 1: Visualize Raw Data ----
 raw_plot <- ggplot(subdata, aes(x = LightDark, y = Value, color = Sex)) +
@@ -180,10 +183,23 @@ print(combined_histograms)
 
 
 
-# ---- Step 4: Fit Models ----
+# ---- Step 4: Fit Models: 0/1 with prior Factors: Geno x LightDark x DayFactor  ----
 models <- list(
   # Zero-One Inflated Beta Model
   "ZOIB" = glmmTMB(Resp_scaled ~ Genotype + LightDark + DayFactor + Genotype:LightDark + Genotype:DayFactor + DayFactor:LightDark + (1 | MouseID), 
+                   family = beta_family(link = "logit"), 
+                   ziformula = ~ 1,  # Model for zero-inflation
+                   data = subdata)
+)
+
+# ---- Step 4: Fit Models ----
+subdata$DurationSec = period_to_seconds(hms(subdata$Duration))
+subdata$DurationBin = ceiling(subdata$DurationSec / (12 * 60 * 60))
+subdata$DurationBinFactor = factor(subdata$DurationBin, order = TRUE, levels = c("1", "2", "3", "4", "5", "6"))
+
+models <- list(
+  # Zero-One Inflated Beta Model
+  "ZOIB" = glmmTMB(Resp_scaled ~ Genotype*DurationBin + (1 | MouseID), 
                    family = beta_family(link = "logit"), 
                    ziformula = ~ 1,  # Model for zero-inflation
                    data = subdata)
@@ -239,7 +255,7 @@ interaction_pairs <- list(
 custom_contrasts <- list(
   Genotype_LightDark = list( 
     "5xFAD L vs WT L"     = c(0, 0, -1, 1),
-    "5xFAD D vs WT D"       = c(-1, 1, 0, 0),
+    "5xFAD D vs WT D"     = c(-1, 1, 0, 0),
     "5xFAD D vs 5xFAD L"  = c(0, 1, 0, -1),
     "WT D vs WT L"        = c(1, 0, -1, 0)
   ),
