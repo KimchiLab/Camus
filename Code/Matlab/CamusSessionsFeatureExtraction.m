@@ -40,14 +40,18 @@ for i_row = 1:size(tbl_sub, 1)
         % Check if feature file already exists
         fullfile_dlc = fullfile(camus_dir.summary, file_merge_feature);
         if flag_load_prev && exist(fullfile_dlc, 'file')
-            load(fullfile_dlc, 'tbl_file', 'tbl_feature');
-            if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_feature', 'var') || isempty(tbl_feature)
-                fprintf('No feature data in %s\n', file_merge_feature);
-                % %%% Check that all current features are present
-            elseif any(0 == ismember(current_features, tbl_feature.Properties.VariableNames))
-                fprintf('Not all features present in %s, recalculating\n', file_merge_feature);
-            else
-                return;
+            try
+                load(fullfile_dlc, 'tbl_file', 'tbl_feature');
+                if ~exist('tbl_file', 'var') || isempty(tbl_file) || ~exist('tbl_feature', 'var') || isempty(tbl_feature)
+                    fprintf('No feature data in %s\n', file_merge_feature);
+                    % %%% Check that all current features are present
+                elseif any(0 == ismember(current_features, tbl_feature.Properties.VariableNames))
+                    fprintf('Not all features present in %s, recalculating\n', file_merge_feature);
+                else
+                    return;
+                end
+            catch
+                fprintf('Could not load %s, possibly due to incomplete save, reprocessing\n', fullfile_dlc);
             end
         end
     end
@@ -73,7 +77,12 @@ for i_row = 1:size(tbl_sub, 1)
     % Find mouse "center", just average all valid points and carry forward or interpolate when all NaN
     p_thresh = 0.9;
     str_part = {'Nosetip', 'EyeR', 'EyeL', 'EaroutsideR', 'EaroutsideL', 'Neck', 'CenterR', 'CenterC', 'CenterL', 'ThighR', 'ThighL', 'TailBase'};
-    [tbl_feature.MouseCenter_x, tbl_feature.MouseCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    % %%% Temp debugging
+    % try
+        [tbl_feature.MouseCenter_x, tbl_feature.MouseCenter_y] = DlcJointPoint(tbl_dlc, str_part, p_thresh);
+    % catch
+    %     fprintf('!!! Error: DlcJointPoint for %s\n', file_merge_feature);
+    % end
 
     % % Plot mouse position using dots
     % clf;

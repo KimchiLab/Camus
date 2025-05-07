@@ -79,20 +79,47 @@ flag_load_prior = true;
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
 % dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)
 
+% % Standard for loop
+% t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
+% % for i_row = 1:size(tbl_sub, 1)
+% % will crash if another computer is using a file at the same time, esp saving elsewhere while trying to load here
+% for i_row = randperm(size(tbl_sub, 1)) % Process in random order, better for distributing across cores/computers
+%     [tbl_bin, tbl_file] = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
+% 
+%     % Redistribute features from binned table to parent table columns
+%     for i_col = 1:size(tbl_bin, 2)
+%         col_name = tbl_bin.Properties.VariableNames{i_col};
+%         temp_data = tbl_bin{:, i_col};
+%         tbl_sub.(col_name){i_row} = temp_data(:)'; % convert from col to row to match overall table structure
+%     end
+% 
+%     % Update timer
+%     t_row = t_row.UpdateStep;
+% end
+
+% parfor loop: process and distribute after, update progress via bar
+cell_table = cell(size(tbl_sub, 1), 1);
+% Initialize the progress bar for parfor loop
+queue = createParallelProgressBar(size(tbl_sub, 1));
+parfor i_row = 1:size(tbl_sub, 1)
+    cell_table{i_row} = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
+    send(queue, i_row); % Update progress bar after simulation is done
+end
+
+% Redistribute features from binned table to parent table columns
 t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
 for i_row = 1:size(tbl_sub, 1)
-    [tbl_bin, tbl_file] = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
-
-    % Redistribute features from binned table to parent table columns
+    tbl_bin = cell_table{i_row};
     for i_col = 1:size(tbl_bin, 2)
         col_name = tbl_bin.Properties.VariableNames{i_col};
         temp_data = tbl_bin{:, i_col};
-        tbl_sub.(col_name){i_row} = temp_data(:)'; % convert from col to row to match overall table structure
+        tbl_sub{i_row, col_name} = temp_data(:)'; % convert from col to row to match overall table structure
     end
 
     % Update timer
-    t_row = t_row.UpdateStep;
+    t_row = t_row.UpdateStep; % can not use with parfor
 end
+
 
 %% Save combined binned data
 fprintf('Data found for %d of %d selected sessions\n', numel(cellfun(@numel, tbl_sub.bin_dts_frame)), size(tbl_sub, 1));

@@ -13,8 +13,17 @@ flag_load_prior = true;
 
 file_mat = fullfile(file_dir, [file_name, '.mat']);
 if exist(file_mat, 'file') && flag_load_prior
-    load(file_mat, 'tbl_data');
+    try
+        load(file_mat, 'tbl_data');
+    catch
+        fprintf('Could not load %s, possibly due to incomplete save, reprocessing\n', file_mat);
+    end
+end
+
+if exist('tbl_data', 'var') && numel(tbl_data)
+    return;
 else
+
     if isempty(file_ext)
         filename = [filename '.csv'];
     end
@@ -35,7 +44,7 @@ else
         var_names{i_col} = sprintf('%s_%s', str_split{2, i_col}, str_split{3, i_col});
     end
     % var_names{1} = 'ID'; % Just an FYI; skipping this regardless
-    
+
     % Set import options
     opts = delimitedTextImportOptions('NumVariables', num_col);
     opts.VariableNames = var_names;
@@ -44,10 +53,10 @@ else
     opts.DataLines(1) = num_row_header + 1;
 
     tbl_data = readtable(filename, opts);
-    
-    % Above can be very slow for large csv files, 
+
+    % Above can be very slow for large csv files,
     % esp across network e.g. >200k entries = 515 seconds
     % So resave data as matlab file for future loads, save =73, load=70
     save(file_mat, 'tbl_data');
-end
 
+end
