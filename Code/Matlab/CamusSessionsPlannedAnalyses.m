@@ -23,7 +23,7 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20250320-144420.mat'; % Tau PS19 till date
 % filename_load = 'CamusSessionsDbBinFeatures-20250415-122335.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20250424-152520.mat'; % Vincent cfos 5xFAD / WT x LPS/sal cohort
-filename_load = 'CamusSessionsDbBinFeatures-20250508-130202.mat'; % all sessions to date
+filename_load = 'CamusSessionsDbBinFeatures-20250508-151557.mat'; % all sessions to date wtih tau as F1 or F2
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -235,6 +235,10 @@ for i_plan = 1:size(tbl_plan, 1)
     end
     fprintf('Post-restrict: %d sessions\n', sum(mask));
     tbl_restrict = tbl_db(mask, :);
+    if numel(tbl_restrict) == 0
+        fprintf('Skipping to next analysis due to lack of sessions\n');
+        continue;
+    end
 
     % Parse fields to analyze
     str_analyze = tbl_plan.AnalyzeField{i_plan};
