@@ -22,7 +22,8 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20250311-204707.mat'; % All nonsurgery mice up to this date: for initial widefield checks
 % filename_load = 'CamusSessionsDbBinFeatures-20250320-144420.mat'; % Tau PS19 till date
 % filename_load = 'CamusSessionsDbBinFeatures-20250415-122335.mat';
-filename_load = 'CamusSessionsDbBinFeatures-20250424-152520.mat'; % Vincent cfos 5xFAD / WT x LPS/sal cohort
+% filename_load = 'CamusSessionsDbBinFeatures-20250424-152520.mat'; % Vincent cfos 5xFAD / WT x LPS/sal cohort
+filename_load = 'CamusSessionsDbBinFeatures-20250508-130202.mat'; % all sessions to date
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -102,11 +103,11 @@ col_bin_data = {
     % 'bin_Drinking'           
     % 'bin_NestletPresent'   
     % 'bin_NestletLikelihood'
-    % 'bin_NestletPresentMasked'
+    'bin_NestletPresentMasked'
     % 'bin_NestletVelocityMasked'
     % 'bin_TouchNestletMasked'       
     % 'bin_NestPresent'        
-    % 'bin_NestLikelihood'     
+    'bin_NestLikelihood'     
     % 'bin_TouchNest'          
     % 'bin_DistHeadToNestlet'
     % 'bin_DistHeadToNestletMasked'
@@ -280,10 +281,10 @@ for i_plan = 1:size(tbl_plan, 1)
     else
         colors = [];
     end
-    % h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
+    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
-    h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
+    % h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
 
 end
