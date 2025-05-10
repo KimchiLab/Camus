@@ -26,6 +26,12 @@ if ~exist('colors', 'var')
 end
 plotset.colors = colors;
 plotset.colormap = ColormapViridis();
+% plotset.colormap = ColormapMagma();
+% plotset.colormap = ColormapPlasma();
+% plotset.colormap = cividis();
+% plotset.colormap = mako();
+% plotset.colormap = crest();
+% plotset.colormap = flare();
 
 % plotset.groups = '';
 % plotset.colors = {ColorPicker('darkblue')};
@@ -92,6 +98,7 @@ plotset.font_size = 14;
 plotset.text_raster_fontsize = 8;
 % plotset.line_width = 0.5;
 plotset.line_width = 1;
+plotset.line_color_sep = [0.9 0 0];
 % plotset.boundaries = [0.7 0.9 0.75 0.9];
 % plotset.boundaries = [0.13 0.97, 0.08 0.95];
 % plotset.boundaries = [0.18 0.99, 0.08 0.95];

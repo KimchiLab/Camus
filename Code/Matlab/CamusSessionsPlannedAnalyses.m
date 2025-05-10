@@ -1,5 +1,8 @@
 %% PATHs: Go to script/code folder (vs temporarily add to path)
-cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
+dir_script = cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
+dir_github = fullfile(dir_script, '..', '..', '..');
+addpath(fullfile(dir_github, 'KimchiLabUtil', 'Matlab', 'Plot'));
+addpath(fullfile(dir_github, 'KimchiLabUtil', 'Matlab', 'Plot', 'cmap'));
 camus_dir = CamusDir();
 
 %% Load appropriate merged database file
@@ -54,12 +57,13 @@ end
 
 % Add Age categories
 tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
-[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 9, 18]);
+[cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 12, 18, 24]);
+% [cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [0, 6, 9, 18]);
 % [cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [3, 6, 9, 15]);
 % [cat_count, cat_edge, cat_temp] = histcounts(tbl_sub.Age_moEst_, [2, 7, 12]);
 tbl_sub.AgeBin = repmat("", size(tbl_sub, 1), 1);
 for i_cat = 1:numel(cat_count)
-    tbl_sub.AgeBin(cat_temp == i_cat) = {sprintf('%d-%dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
+    tbl_sub.AgeBin(cat_temp == i_cat) = {sprintf('%2d-%2dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
 end
 
 % Convert doses to text
@@ -173,7 +177,7 @@ if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
     tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
 end
 
-%% Go through each planned analysis
+% %% Go through each planned analysis
 for i_plan = 1:size(tbl_plan, 1)
     % Restrict sessions
     str_restrict_criteria = tbl_plan.RestrictCriteria{i_plan};
@@ -278,8 +282,18 @@ for i_plan = 1:size(tbl_plan, 1)
         end
     end
 
+    % Use different Age Bin limits?
+    if ~ismissing(tbl_plan.AgeEdges)
+        bin_edges = str2num(tbl_plan.AgeEdges{1});
+        [cat_count, cat_edge, cat_temp] = histcounts(tbl_restrict.Age_moEst_, bin_edges);
+        tbl_restrict.AgeBin = repmat("", size(tbl_restrict, 1), 1);
+        for i_cat = 1:numel(cat_count)
+            tbl_restrict.AgeBin(cat_temp == i_cat) = {sprintf('%2d-%2dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
+        end
+    end
+
     % Plot/Analyze restricted sessions
-    str_title = sprintf('Restrict:%s; Group:%s', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan});
+    str_title = sprintf('Restrict:%s; Group:%s; Time:%02dto%02dhr', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan}, hour_plot(1), hour_plot(2));
     if ~ismissing(tbl_plan.Colors)
         colors = split(tbl_plan.Colors{i_plan}, ';');
     else
