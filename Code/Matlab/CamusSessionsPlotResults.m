@@ -6,6 +6,11 @@ plotset = struct();
 
 % Define plotting groups: The plots will be split by the various values in this field
 plotset.groups = tbl_sub(:, col_group);
+if numel(unique(plotset.groups)) > 1
+    plotset.flag_legend = true;
+else
+    plotset.flag_legend = false;
+end
 
 if ~exist('str_title', 'var')
     str_title = '';
@@ -22,7 +27,7 @@ if ~exist('colors', 'var')
         ColorPicker('tab10gray')
         ColorPicker('tab10cyan')
         ColorPicker('tab10yellow')
-    };
+        };
 end
 plotset.colors = colors;
 plotset.colormap = ColormapViridis();
@@ -88,12 +93,11 @@ plotset.colormap = ColormapViridis();
 
 
 % General/Other plot settings
-plotset.flag_legend = true;
 plotset.legend_loc = 'NorthEast';
 plotset.x_lim = [hours(0) hours(hour_limit(2))];
 % plotset.plot_var = false;
 plotset.plot_var = true;
-plotset.font_size = 14;
+plotset.font_size = 18;
 % plotset.font_size = 8;
 plotset.text_raster_fontsize = 8;
 % plotset.line_width = 0.5;
@@ -102,12 +106,13 @@ plotset.line_color_sep = [0.9 0 0];
 % plotset.boundaries = [0.7 0.9 0.75 0.9];
 % plotset.boundaries = [0.13 0.97, 0.08 0.95];
 % plotset.boundaries = [0.18 0.99, 0.08 0.95];
-plotset.boundaries = [0.18 0.97, 0.08 0.95];
+plotset.boundaries = [0.18 0.97, 0.10 0.95];
 plotset.margins = [0.02 0.02 0.02];
 plotset.frac_raster_vert = 0.4;
 plotset.c_lim_percentile = 5; % Percentile for color limits
 % plotset.plot_individual = true;
 % plotset.smooth_win = 30;
+plotset.legend_font_size = 14;
 
 % If you want to display mouse IDs next to each row:
 % plotset.flag_text_raster_labels = true;
@@ -130,7 +135,7 @@ end
 dts_bin_center = tbl_sub.bin_dts_frame;
 dts_bin_center = vertcat(dts_bin_center{:});
 dts_bin_center.Format = 'h:mm a';
-% Go with mode rather than mean to acount for day and night/dark and light sessions 
+% Go with mode rather than mean to acount for day and night/dark and light sessions
 all_dts_start = dts_bin_center(:, 1);
 temp_bin_dur = minutes(10);
 bin_edges = duration(days(0):temp_bin_dur:days(1));
@@ -159,7 +164,7 @@ if numel(unique(loc_new(~isnan(loc_new)))) < numel(dur_edge_new)-1
     missing_bins = setdiff(1:numel(dur_edge_new)-1, unique(loc_new(~isnan(loc_new))));
     temp_add = numel(missing_bins);
     loc_new(end + (1:temp_add)) = missing_bins;
-    temp_data(:, end + (1:temp_add)) = NaN; 
+    temp_data(:, end + (1:temp_add)) = NaN;
 end
 
 % Come up with consensus x coordinates
@@ -182,19 +187,26 @@ for i_col_bin_data = 1:numel(col_bin_data)
     plotset.label_y_peth = sprintf('%s (au)', name_data);
     temp_data = tbl_sub.(col_data);
     temp_data = vertcat(temp_data{:});
-    
+
     % Reassign temp_data to new data matrix
     data = nan(size(temp_data, 1), max(loc_new));
     for i_data = 1:size(temp_data, 1)
         data(i_data, :) = splitapply(@(x)mean(x,'omitnan'), temp_data(i_data, :), findgroups(loc_new)); % splitapply can only return an array at most?
     end
-    
+
+    % Legend location adjustment
+    if contains(col_bin_data{i_col_bin_data}, 'NestLikelihood', 'IgnoreCase', true)
+        plotset.legend_loc = 'NorthWest';
+    else
+        plotset.legend_loc = 'NorthEast';
+    end
+
     % Plot data
     % h_fig(i_col_bin_data) = figure('Windowstyle', 'docked');
     h_fig(i_col_bin_data) = clf;
     h_fig(i_col_bin_data).WindowStyle = 'docked';
     [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
-    
+
     % Plot Title
     % str_title = str_title;
     % if exist('str_mask', 'var') && numel(str_mask)
@@ -206,14 +218,15 @@ for i_col_bin_data = 1:numel(col_bin_data)
         temp_title = '';
     end
     temp_title = sprintf('%sData:%s', temp_title, name_data);
-    h_title = title(grid_raster, temp_title);
-    set(h_title, 'FontSize', plotset.font_size * 1.0);
-    plotset.h_legend.FontSize = plotset.font_size;
+
+%     h_title = title(grid_raster, temp_title);
+%     set(h_title, 'FontSize', plotset.font_size * 1.0);
+%     plotset.h_legend.FontSize = plotset.font_size;
 
     % X Axis: Ticks & label
-    xlabel(grid_peth, 'Time of session (hours)') 
+    xlabel(grid_peth, 'Time of session (hours)')
     grid_peth.XAxis.TickLabelFormat = 'h';
-    % xlabel(grid_peth, 'Time of session (h:mm)') 
+    % xlabel(grid_peth, 'Time of session (h:mm)')
     % grid_peth.XAxis.TickLabelFormat = 'hh:mm';
     set(grid_raster, 'TickDir','out');
     try
@@ -223,7 +236,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
         set(grid_raster, 'XTick', hours(get(grid_peth, 'XTick')));
     end
     grid_raster.XTickLabel = '';
-    
+
     % Y axis adjustment
     % grid_peth.YLim = [-inf inf];
     grid_peth.YLim = [plotset.mid_data_min, plotset.mid_data_max];
@@ -246,7 +259,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
         set(h_patch(i_patch), 'EdgeColor', 'none');
         h_patch(i_patch).FaceAlpha = 0.5;
     end
-    
+
     % Move patches "underneath"
     ch = grid_peth.Children;
     ch_type = get(ch, 'type');

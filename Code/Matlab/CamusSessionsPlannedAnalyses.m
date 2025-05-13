@@ -103,7 +103,7 @@ col_bin_data = {
     % 'bin_MouseCenter_x'
     % 'bin_MouseCenter_y'
     'bin_Velocity'
-    % 'bin_Feeding'            
+    'bin_Feeding'            
     % 'bin_Drinking'           
     % 'bin_NestletPresent'   
     % 'bin_NestletLikelihood'
@@ -304,7 +304,7 @@ for i_plan = 1:size(tbl_plan, 1)
     % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
-
+    
 end
-fprintf('\n');
+fprintf('Done\n');
 
