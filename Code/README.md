@@ -1,9 +1,16 @@
 # Camus Installation
 Tested on Windows 10 & 11, using Anaconda install:  
-Run Anaconda Prompt with Administrator priviledges (right click on Anaconda Prompt and select Run as Administrator)  
+Run Anaconda Prompt **with Administrator priviledges** (right click on Anaconda Prompt and select Run as Administrator)  
 Go to the downloaded GitHub\Camus\Code folder and type:  
 conda env create -f camus_env.yaml  
-Note: OpenCV works with conda but doesn't seem to work well via this environment file with mamba  
+
+Note: conda is notorious for having a slow environment solver. In our lab it has worked well enough for us, but some other labs have significant slowing creating an environment. Attempted fixes:  
+  1. Use another environment creator? We have tried mamba, but OpenCV, which works with conda, doesn't seem to work well via this environment file with mamba  
+  2. Reinstall Anaconda using the most limited settings possible   
+  3. Update conda's environment solver: https://www.anaconda.com/blog/conda-is-fast-now  
+      1. conda update -n base conda
+      2. conda install -n base conda-libmamba-solver
+      3. conda config --set solver libmamba
 
 ### Main Script
 Code\camus.py
