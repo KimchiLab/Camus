@@ -1,6 +1,7 @@
 # Camus Installation
 Tested on Windows 10 & 11, using Anaconda install:  
-run Anaconda Prompt with Administrator priviledges and go to the downloaded GitHub\Camus\Code folder and type:  
+Run Anaconda Prompt with Administrator priviledges (right click on Anaconda Prompt and select Run as Administrator)  
+Go to the downloaded GitHub\Camus\Code folder and type:  
 conda env create -f camus_env.yaml  
 Note: OpenCV works with conda but doesn't seem to work well via this environment file with mamba  
 
