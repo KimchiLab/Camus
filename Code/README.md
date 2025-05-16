@@ -1,6 +1,6 @@
 # Camus Installation
 Tested on Windows 10 & 11, using Anaconda install:  
-Run Anaconda Prompt with Administrator priviledges (right click on Anaconda Prompt and select Run as Administrator)  
+Run Anaconda Prompt **with Administrator priviledges** (right click on Anaconda Prompt and select Run as Administrator)  
 Go to the downloaded GitHub\Camus\Code folder and type:  
 conda env create -f camus_env.yaml  
 
