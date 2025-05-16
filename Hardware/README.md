@@ -1,8 +1,14 @@
 # Computer
 Single Camus setups can be run on most Windows computers. But once you go above 2 USB cameras on a laptop, or 4 USB cameras on a desktop, things get trickier. You can not simply add more USB ports using external USB hubs, since multiple cameras will be sharing the same bandwith. Each camera ultimately needs an ***internally independent*** USB port. For most people, when trying the system out, a laptop will be enough. For larger numbers of caemras, we have built desktop computers that can be mounted on the back of the cage racks and can record from up to 20 cameras at a time. We have worked hard to find components that allow us to run as many cameras as possible on one computer. The key components are PCIe expansion cards that allow for additional independent USB3 ports, and a CPU capable of coordinating so many USB devices at once. If you are interested in running larger numbers of cameras, we recommend looking at the most current computer [parts list](CamusPartsList.xlsx).
 
+# Camera/LED Parts
+We have found that the standard LED panels on the ELP cameras do not spread enough light across the cage and can be fairly variable from panel to panel. While you can compensate for panel variability by adjusting the exposure times and brightness values in the python scripts, we instead are using two wide-angle IR LED panels from Spinel that we can mount at angles. The panel to panel consistency seems to be better. When you first try either of these panels, however, you may not see much if you plug the camera into any computer/software. This is likely because the camera is primarily IR sensitive and the IR LEDs will not turn on if there is ambient light, due to a photoresistor. This sensor has to be inactive to turn on the IR LEDs. You can either print a black PLA cap (shown below), or snap off the photoresistor (what we tend to do now--carefully), or desolder it. 
+
+# 3D Printed Parts
+We have printed our 3D printed parts using either a Prusa MK3S+ and a Bambu A1. In general we print our parts in gray PLA. The one exception is the cap to cover the camera photoresistor/ambient light sensor. Most parts can be printed in an intuititve orientation. However, the water bottle holder should be printed at an angle, in order to minimize breakage at stress points. We print these holders on the Prusa with some tweaks to support settings, but they also print well on the Bambu printer with tree supports. Sample 3mf files for both printers are included in the repo.  
+
 # Building and Installing Camus Cameras for in home cage recordings
-Details shown here are for Allentown NexGen Mouse 500 Standard cage with a Micro Barrier Top.
+Details shown here are for Allentown NexGen Mouse 500 Standard cage with a Micro Barrier Top. The Sutton lab has also worked on modifying parts as needed for the SuperMouse 750 cages.  
 
 Before starting make sure you use all parts that are already printed before reprinting new parts and save any extra parts for future builds. 
 
