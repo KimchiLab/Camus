@@ -54,7 +54,7 @@ flag_load_prior = true;
 
 % %% Just identify video files for targeted DeepLabCut processing
 % tbl_sub = CamusIdentifyVideoFiles(tbl_sub, hour_limit(2), hour_limit(1), camus_dir.data_parent);
-% %% output text file 
+% %% output text file
 % file_txt = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\camus_dlc_process.txt';
 % fid = fopen(file_txt, 'w');
 % for i_row = 1:size(tbl_sub, 1)
@@ -79,48 +79,54 @@ flag_load_prior = true;
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
 % dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)
 
-% Standard for loop
-t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
-for i_row = 1:size(tbl_sub, 1)
-% for i_row = size(tbl_sub, 1):-1:1 % reverse
-% will crash if another computer is using a file at the same time, esp saving elsewhere while trying to load here
-% for i_row = randperm(size(tbl_sub, 1)) % Process in random order, better for distributing across cores/computers
-    [tbl_bin, tbl_file] = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
+flag_parallel = true;
+% flag_parallel = false;
 
-    % Redistribute features from binned table to parent table columns
-    for i_col = 1:size(tbl_bin, 2)
-        col_name = tbl_bin.Properties.VariableNames{i_col};
-        temp_data = tbl_bin{:, i_col};
-        tbl_sub.(col_name){i_row} = temp_data(:)'; % convert from col to row to match overall table structure
+if flag_parallel
+    % parfor loop: process and distribute after, update progress via bar
+    cell_table = cell(size(tbl_sub, 1), 1);
+    % Initialize the progress bar for parfor loop
+    queue = createParallelProgressBar(size(tbl_sub, 1));
+    parfor i_row = 1:size(tbl_sub, 1)
+        cell_table{i_row} = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
+        send(queue, i_row); % Update progress bar after simulation is done
     end
 
-    % Update timer
-    t_row = t_row.UpdateStep;
+    % Redistribute features from binned table to parent table columns
+    t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
+    for i_row = 1:size(tbl_sub, 1)
+        tbl_bin = cell_table{i_row};
+        for i_col = 1:size(tbl_bin, 2)
+            col_name = tbl_bin.Properties.VariableNames{i_col};
+            temp_data = tbl_bin{:, i_col};
+            tbl_sub{i_row, col_name} = temp_data(:)'; % convert from col to row to match overall table structure
+        end
+
+        % Update timer
+        t_row = t_row.UpdateStep; % can not use with parfor
+    end
+
+else
+    % Standard for loop
+    t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
+    for i_row = 1:size(tbl_sub, 1)
+        % for i_row = size(tbl_sub, 1):-1:1 % reverse
+        % will crash if another computer is using a file at the same time, esp saving elsewhere while trying to load here
+        % for i_row = randperm(size(tbl_sub, 1)) % Process in random order, better for distributing across cores/computers
+        [tbl_bin, tbl_file] = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
+
+        % Redistribute features from binned table to parent table columns
+        for i_col = 1:size(tbl_bin, 2)
+            col_name = tbl_bin.Properties.VariableNames{i_col};
+            temp_data = tbl_bin{:, i_col};
+            tbl_sub.(col_name){i_row} = temp_data(:)'; % convert from col to row to match overall table structure
+        end
+
+        % Update timer
+        t_row = t_row.UpdateStep;
+    end
+
 end
-
-% % parfor loop: process and distribute after, update progress via bar
-% cell_table = cell(size(tbl_sub, 1), 1);
-% % Initialize the progress bar for parfor loop
-% queue = createParallelProgressBar(size(tbl_sub, 1));
-% parfor i_row = 1:size(tbl_sub, 1)
-%     cell_table{i_row} = CamusSessionsFeatureBin(camus_dir, tbl_sub(i_row, :), hour_limit, dur_bin, flag_load_prior);
-%     send(queue, i_row); % Update progress bar after simulation is done
-% end
-% 
-% % Redistribute features from binned table to parent table columns
-% t_row = TimeCounter(size(tbl_sub, 1), 1, sprintf('%s Row', mfilename));
-% for i_row = 1:size(tbl_sub, 1)
-%     tbl_bin = cell_table{i_row};
-%     for i_col = 1:size(tbl_bin, 2)
-%         col_name = tbl_bin.Properties.VariableNames{i_col};
-%         temp_data = tbl_bin{:, i_col};
-%         tbl_sub{i_row, col_name} = temp_data(:)'; % convert from col to row to match overall table structure
-%     end
-% 
-%     % Update timer
-%     t_row = t_row.UpdateStep; % can not use with parfor
-% end
-
 
 %% Save combined binned data
 fprintf('Data found for %d of %d selected sessions\n', numel(cellfun(@numel, tbl_sub.bin_dts_frame)), size(tbl_sub, 1));
@@ -166,25 +172,3 @@ warning('on', 'MATLAB:table:RowsAddedExistingVars');
 
 writetable(tbl_log, fullfile_log);
 fprintf('Updated log %s in %s...\n', file_log, camus_dir.summary);
-
-% %% Play "Movie" of frames
-% idx_p = find(contains(tbl_dlc.Properties.VariableNames, 'likelihood')); % depends on removing
-% p_thresh = 0.9;
-% clf;
-% width = 640;
-% height = 360;
-% hold on;
-% axis equal;
-% axis([0 width, 0 height]);
-% set(gca, 'YDir', 'reverse');
-% for i_frame = 1:30:size(tbl_dlc, 1)
-%     cla; 
-%     for i_col = 1:numel(idx_p)
-%         if tbl_dlc{i_frame, idx_p(i_col)} > p_thresh
-%             plot(tbl_dlc{i_frame, idx_p(i_col)-2}, tbl_dlc{i_frame, idx_p(i_col)-1}, '.k');
-%         end
-%     end
-%     title(i_frame);
-%     pause(0.001);
-% end
-
