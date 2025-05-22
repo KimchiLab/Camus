@@ -1,6 +1,12 @@
 %% PATHs: Go to script/code folder (vs temporarily add to path)
 cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
 camus_dir = CamusDir();
+% Get Path of current script, which should be in a GitHub folder
+filePath = matlab.desktop.editor.getActiveFilename;
+[str_match, idx_start, idx_end] = regexpi(filePath, 'GitHub', 'match');
+github_dir = filePath(1:idx_end);
+% Add path across Windows or Mac formatting
+addpath(fullfile(github_dir, 'KimchiLabUtil', 'Matlab', 'Plot')); % Plotting scripts
 
 %% Set Parameters for which Sessions to Analyze
 name_lightdark = {}; % For all leave empty
@@ -79,9 +85,10 @@ flag_load_prior = true;
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
 % dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)
 
-flag_parallel = true;
+flag_parallel = true; % distributes across cores, harder to debug if crash and will not save data for all things being processed at that time.
 % flag_parallel = false;
 
+warning('off', 'MATLAB:table:RowsAddedNewVars');
 if flag_parallel
     % parfor loop: process and distribute after, update progress via bar
     cell_table = cell(size(tbl_sub, 1), 1);
@@ -99,8 +106,9 @@ if flag_parallel
         for i_col = 1:size(tbl_bin, 2)
             col_name = tbl_bin.Properties.VariableNames{i_col};
             temp_data = tbl_bin{:, i_col};
-            tbl_sub{i_row, col_name} = temp_data(:)'; % convert from col to row to match overall table structure
-        end
+            % tbl_sub{i_row, col_name} = temp_data(:)'; % convert from col to row to match overall table structure: slower
+            tbl_sub.(col_name){i_row} = temp_data(:)'; % convert from col to row to match overall table structure: ends up as a cell
+       end
 
         % Update timer
         t_row = t_row.UpdateStep; % can not use with parfor
@@ -119,7 +127,8 @@ else
         for i_col = 1:size(tbl_bin, 2)
             col_name = tbl_bin.Properties.VariableNames{i_col};
             temp_data = tbl_bin{:, i_col};
-            tbl_sub.(col_name){i_row} = temp_data(:)'; % convert from col to row to match overall table structure
+            % tbl_sub{i_row, col_name} = temp_data(:)'; % convert from col to row to match overall table structure: slower
+            tbl_sub.(col_name){i_row} = temp_data(:)'; % convert from col to row to match overall table structure: ends up as a cell
         end
 
         % Update timer
@@ -127,6 +136,7 @@ else
     end
 
 end
+warning('on', 'MATLAB:table:RowsAddedNewVars');
 
 %% Save combined binned data
 fprintf('Data found for %d of %d selected sessions\n', numel(cellfun(@numel, tbl_sub.bin_dts_frame)), size(tbl_sub, 1));
