@@ -26,7 +26,8 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20250320-144420.mat'; % Tau PS19 till date
 % filename_load = 'CamusSessionsDbBinFeatures-20250415-122335.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20250424-152520.mat'; % Vincent cfos 5xFAD / WT x LPS/sal cohort
-filename_load = 'CamusSessionsDbBinFeatures-20250508-151557.mat'; % all sessions to date wtih tau as F1 or F2
+% filename_load = 'CamusSessionsDbBinFeatures-20250508-151557.mat'; % all sessions to date with tau as F1 or F2
+filename_load = 'CamusSessionsDbBinFeatures-20250522-160701.mat'; % all sessions to date with tau as F1 or F2
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -103,7 +104,7 @@ col_bin_data = {
     % 'bin_MouseCenter_x'
     % 'bin_MouseCenter_y'
     'bin_Velocity'
-    'bin_Feeding'            
+    % 'bin_Feeding'            
     % 'bin_Drinking'           
     % 'bin_NestletPresent'   
     % 'bin_NestletLikelihood'
@@ -266,7 +267,7 @@ for i_plan = 1:size(tbl_plan, 1)
     fprintf('Field Sort: %s\n', field_sort);
 
     % Parse any Time limits on analysis
-    if ~ismissing(tbl_plan.HourLimit)
+    if ~ismissing(tbl_plan.HourLimit(i_plan))
         if (iscell(tbl_plan.HourLimit) && sum(ismissing(tbl_plan.HourLimit{i_plan}))==0) || ...
             (isnumeric(tbl_plan.HourLimit) && ~ismissing(tbl_plan.HourLimit(i_plan)))
             temp_limit = regexp(tbl_plan.HourLimit{i_plan}, '([-\d]*),([-\d]*)', 'tokens');
@@ -275,7 +276,7 @@ for i_plan = 1:size(tbl_plan, 1)
     else
         hour_plot = hour_limit; % From loaded Db file
     end
-    if ~ismissing(tbl_plan.DurBinNewMin)
+    if ~ismissing(tbl_plan.DurBinNewMin(i_plan))
         if (iscell(tbl_plan.DurBinNewMin) && ~ismissing(tbl_plan.DurBinNewMin{i_plan})) || ...
             (isnumeric(tbl_plan.DurBinNewMin) && ~ismissing(tbl_plan.DurBinNewMin(i_plan)))
             dur_bin_new = minutes(tbl_plan.DurBinNewMin(i_plan)); % To rebin
@@ -283,7 +284,7 @@ for i_plan = 1:size(tbl_plan, 1)
     end
 
     % Use different Age Bin limits?
-    if ~ismissing(tbl_plan.AgeEdges)
+    if ~ismissing(tbl_plan.AgeEdges(i_plan))
         bin_edges = str2num(tbl_plan.AgeEdges{1});
         [cat_count, cat_edge, cat_temp] = histcounts(tbl_restrict.Age_moEst_, bin_edges);
         tbl_restrict.AgeBin = repmat("", size(tbl_restrict, 1), 1);
@@ -294,7 +295,7 @@ for i_plan = 1:size(tbl_plan, 1)
 
     % Plot/Analyze restricted sessions
     str_title = sprintf('Restrict:%s; Group:%s; Time:%02dto%02dhr', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan}, hour_plot(1), hour_plot(2));
-    if ~ismissing(tbl_plan.Colors)
+    if ~ismissing(tbl_plan.Colors(i_plan))
         colors = split(tbl_plan.Colors{i_plan}, ';');
     else
         colors = [];

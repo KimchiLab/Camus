@@ -207,6 +207,28 @@ for i_col_bin_data = 1:numel(col_bin_data)
     h_fig(i_col_bin_data).WindowStyle = 'docked';
     [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
 
+    % X Axis: Ticks & label
+    xlabel(grid_peth, 'Time of session (hours)')
+    % xlabel(grid_peth, 'Time of session (h:mm)')
+    % grid_peth.XAxis.TickLabelFormat = 'hh:mm';
+    set(grid_raster, 'TickDir','out');
+    try
+        grid_raster.XAxis.TickLabelFormat = 'hh:mm';
+    catch
+        fprintf('Warning: Unable to switch x axis to duration format\n');
+        set(grid_raster, 'XTick', hours(get(grid_peth, 'XTick')));
+    end
+    grid_raster.XTickLabel = '';
+    if isduration(plotset.x_lim(end))
+        if 1 < days(plotset.x_lim(end)) && days(plotset.x_lim(end)) <= 3
+            grid_peth.XTick = days(0:0.25:3);
+            grid_peth.XAxis.TickLabelFormat = 'h';
+        elseif 3 < days(plotset.x_lim(end)) && days(plotset.x_lim(end)) <= 7
+            grid_peth.XTick = days(0:0.5:7);
+            grid_peth.XAxis.TickLabelFormat = 'h';
+        end
+    end
+
     % Plot Title
     % str_title = str_title;
     % if exist('str_mask', 'var') && numel(str_mask)
@@ -219,23 +241,19 @@ for i_col_bin_data = 1:numel(col_bin_data)
     end
     temp_title = sprintf('%sData:%s', temp_title, name_data);
 
-%     h_title = title(grid_raster, temp_title);
-%     set(h_title, 'FontSize', plotset.font_size * 1.0);
-%     plotset.h_legend.FontSize = plotset.font_size;
+    h_title = title(grid_raster, temp_title);
+    set(h_title, 'FontSize', plotset.font_size * 1.0);
+    plotset.h_legend.FontSize = plotset.font_size;
 
-    % X Axis: Ticks & label
-    xlabel(grid_peth, 'Time of session (hours)')
-    grid_peth.XAxis.TickLabelFormat = 'h';
-    % xlabel(grid_peth, 'Time of session (h:mm)')
-    % grid_peth.XAxis.TickLabelFormat = 'hh:mm';
-    set(grid_raster, 'TickDir','out');
-    try
-        grid_raster.XAxis.TickLabelFormat = 'hh:mm';
-    catch
-        fprintf('Warning: Unable to switch x axis to duration format\n');
-        set(grid_raster, 'XTick', hours(get(grid_peth, 'XTick')));
+    % Readjust title based on X limits
+    title_width = h_title.Extent(3);
+    if isduration(plotset.x_lim)
+        plot_width = diff(days(xlim(grid_peth)));
+        if title_width > plot_width
+            title_font_ratio = plot_width / title_width;
+            set(h_title, 'FontSize', plotset.font_size * title_font_ratio);
+        end
     end
-    grid_raster.XTickLabel = '';
 
     % Y axis adjustment
     % grid_peth.YLim = [-inf inf];
