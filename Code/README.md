@@ -29,7 +29,11 @@ Files will be saved to the Data subfolder if it exists
 Or to do this all in one line:  
 %windir%\system32\cmd.exe "/c C:\ProgramData\Anaconda3\Scripts\activate.bat Camus && python camus.py"  
 
-For ease of use this is already stored in Code\camus.cmd  
+For ease of use this is already stored in Code\camus.cmd , though it might need to be changed if Anaconda did not install in the default directory.  
+
+### Multiple independent cameras
+You should be able to run multiple 
+
 
 ### Show all cameras  
 You can run camus_show_all.py, or the associated .cmd file, to show the video from all available cameras as a spot check  
