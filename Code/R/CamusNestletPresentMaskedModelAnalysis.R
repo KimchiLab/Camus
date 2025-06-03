@@ -9,6 +9,7 @@ library(MASS)        # Additional statistical functions
 library(glmmTMB)     # Generalized linear mixed models
 library(car)         # Residual diagnostics
 library(patchwork)   # Combining multiple plots
+library(lubridate)   # Time functions
 
 # ---- Set Working Directory ----
 setwd(r"(\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Analysis)")
@@ -39,16 +40,16 @@ alldata <- within(alldata, {
 })
 
 # Filter data for analysis
+# age_bin_for_analysis <- "0-6mo"  #Modify here as well for saving purposes 
+age_bin_for_analysis <- "9-17mo"  #Modify here as well for saving purposes 
+
 # str_age_bin = "0-6mo"
 subdata <- alldata %>%
-  filter(Substance == "None" & AgeBin == "0-6mo")  #Modify AgeBin for analysis 
-  # filter(Substance == "None" & AgeBin == "9-17mo")  #Modify AgeBin for analysis 
+  filter(Substance == "None" & AgeBin == age_bin_for_analysis)
 
-age_bin_for_analysis <- "0-6mo"  #Modify here as well for saving purposes 
-#age_bin_for_analysis <- "9-17mo"  #Modify here as well for saving purposes 
 
 # ---- Step 1: Visualize Raw Data ----
-raw_plot <- ggplot(subdata, aes(x = LightDark, y = Value, color = Sex)) +
+raw_plot <- ggplot(subdata, aes(x = LightDark, y = Value, color = Genotype)) +
   geom_boxplot() +
   facet_wrap(~ DayFactor) +
   labs(
@@ -199,7 +200,8 @@ subdata$DurationBinFactor = factor(subdata$DurationBin, order = TRUE, levels = c
 
 models <- list(
   # Zero-One Inflated Beta Model
-  "ZOIB" = glmmTMB(Resp_scaled ~ Genotype*DurationBinFactor + (1 | MouseID), 
+  # "ZOIB" = glmmTMB(Resp_scaled ~ Genotype*DurationBinFactor + (1 | MouseID), 
+  "ZOIB" = glmmTMB(Resp_scaled ~ Genotype*DurationBin + (1 | MouseID), 
                    family = beta_family(link = "logit"), 
                    ziformula = ~ 1,  # Model for zero-inflation
                    data = subdata)
