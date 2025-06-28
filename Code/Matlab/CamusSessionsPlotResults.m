@@ -1,4 +1,4 @@
-function [h_fig, data, x_coords] = CamusSessionsPlotResults(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors)
+function [h_fig, data, x_coords] = CamusSessionsPlotResults(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors, dir_save, size_fig)
 
 %% Define various groups & plot settings
 % Define basic plot settings
@@ -93,6 +93,8 @@ plotset.colormap = ColormapViridis();
 
 
 % General/Other plot settings
+% plotset.flag_title = true;
+plotset.flag_title = false;
 plotset.legend_loc = 'NorthEast';
 plotset.x_lim = [hours(0) hours(hour_limit(2))];
 % plotset.plot_var = false;
@@ -106,7 +108,8 @@ plotset.line_color_sep = [0.9 0 0];
 % plotset.boundaries = [0.7 0.9 0.75 0.9];
 % plotset.boundaries = [0.13 0.97, 0.08 0.95];
 % plotset.boundaries = [0.18 0.99, 0.08 0.95];
-plotset.boundaries = [0.18 0.97, 0.10 0.95];
+% plotset.boundaries = [0.18 0.97, 0.10 0.95];
+plotset.boundaries = [0.15 0.98, 0.13 0.96];
 plotset.margins = [0.02 0.02 0.02];
 plotset.frac_raster_vert = 0.4;
 plotset.c_lim_percentile = 5; % Percentile for color limits
@@ -208,7 +211,6 @@ for i_col_bin_data = 1:numel(col_bin_data)
     [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
 
     % X Axis: Ticks & label
-    xlabel(grid_peth, 'Time of session (hours)')
     % xlabel(grid_peth, 'Time of session (h:mm)')
     % grid_peth.XAxis.TickLabelFormat = 'hh:mm';
     set(grid_raster, 'TickDir','out');
@@ -220,40 +222,66 @@ for i_col_bin_data = 1:numel(col_bin_data)
     end
     grid_raster.XTickLabel = '';
     if isduration(plotset.x_lim(end))
-        if 1 < days(plotset.x_lim(end)) && days(plotset.x_lim(end)) <= 3
+        if hours(plotset.x_lim(end)) <= 3
+            grid_peth.XTick = hours(0:0.25:hours(plotset.x_lim(end)));
+            grid_peth.XAxis.TickLabelFormat = 'm';
+            xlabel(grid_peth, 'Time of session (min)')
+        elseif hours(plotset.x_lim(end)) <= 6
+            grid_peth.XTick = hours(0:0.5:6);
+            grid_peth.XAxis.TickLabelFormat = 'h';
+            % grid_peth.XAxis.TickLabelFormat = 'hh:mm';
+            xlabel(grid_peth, 'Time of session (hours)')
+        elseif hours(plotset.x_lim(end)) <= 12
+            grid_peth.XTick = hours(0:1:12);
+            grid_peth.XAxis.TickLabelFormat = 'h';
+            xlabel(grid_peth, 'Time of session (hours)')
+        elseif hours(plotset.x_lim(end)) <= 24
+            grid_peth.XTick = hours(0:2:24);
+            grid_peth.XAxis.TickLabelFormat = 'h';
+            xlabel(grid_peth, 'Time of session (hours)')
+        elseif 1 < days(plotset.x_lim(end)) && days(plotset.x_lim(end)) <= 3
             grid_peth.XTick = days(0:0.25:3);
             grid_peth.XAxis.TickLabelFormat = 'h';
+            xlabel(grid_peth, 'Time of session (hours)')
         elseif 3 < days(plotset.x_lim(end)) && days(plotset.x_lim(end)) <= 7
             grid_peth.XTick = days(0:0.5:7);
             grid_peth.XAxis.TickLabelFormat = 'h';
+            xlabel(grid_peth, 'Time of session (hours)')
+        elseif days(plotset.x_lim(end)) > 7
+            grid_peth.XAxis.TickLabelFormat = 'd';
+            xlabel(grid_peth, 'Time of session (days)')
         end
+        set(grid_raster, 'XTick', get(grid_peth, 'XTick'));
     end
 
     % Plot Title
-    % str_title = str_title;
-    % if exist('str_mask', 'var') && numel(str_mask)
-    %     str_title = sprintf('%s: %s', str_title, str_mask);
-    % end
-    if numel(str_title)
-        temp_title = sprintf('%s; ', str_title);
-    else
-        temp_title = '';
-    end
-    temp_title = sprintf('%sData:%s', temp_title, name_data);
-
-    h_title = title(grid_raster, temp_title);
-    set(h_title, 'FontSize', plotset.font_size * 1.0);
-    plotset.h_legend.FontSize = plotset.font_size;
-
-    % Readjust title based on X limits
-    title_width = h_title.Extent(3);
-    if isduration(plotset.x_lim)
-        plot_width = diff(days(xlim(grid_peth)));
-        if title_width > plot_width
-            title_font_ratio = plot_width / title_width;
-            set(h_title, 'FontSize', plotset.font_size * title_font_ratio);
+    if plotset.flag_title
+        % str_title = str_title;
+        % if exist('str_mask', 'var') && numel(str_mask)
+        %     str_title = sprintf('%s: %s', str_title, str_mask);
+        % end
+        if numel(str_title)
+            temp_title = sprintf('%s; ', str_title);
+        else
+            temp_title = '';
         end
+        temp_title = sprintf('%sData:%s', temp_title, name_data);
+
+        h_title = title(grid_raster, temp_title);
+        set(h_title, 'FontSize', plotset.font_size * 1.0);
+        % Readjust title based on X limits
+        title_width = h_title.Extent(3);
+        if isduration(plotset.x_lim)
+            plot_width = diff(days(xlim(grid_peth)));
+            if title_width > plot_width
+                title_font_ratio = plot_width / title_width;
+                set(h_title, 'FontSize', plotset.font_size * title_font_ratio);
+            end
+        end
+
     end
+
+    plotset.h_legend.FontSize = plotset.font_size;
 
     % Y axis adjustment
     % grid_peth.YLim = [-inf inf];
@@ -292,13 +320,21 @@ for i_col_bin_data = 1:numel(col_bin_data)
     temp_filename = regexprep(temp_filename, '*', ''); % makeValidName has 63 char limit
 
     % Save figure?
-    camus_dir = CamusDir();
-    filename_fig = sprintf('%s__%s__Bin%s', ...
+    if ~exist('dir_save', 'var') || isempty(dir_save)
+        camus_dir = CamusDir();
+        dir_save = camus_dir.fig;
+    end
+    filename_fig = sprintf('%s__%s__Bin%s__Hour%dto%d', ...
         temp_filename, ...
         matlab.lang.makeValidName(sprintf('Data: %s', name_data)), ...
-        strrep(sprintf('%s', dur_bin_new), ' ', ''));
+        strrep(sprintf('%s', dur_bin_new), ' ', ''), hour_limit(1), hour_limit(2));
     filename_fig = strrep(filename_fig, '>', '');
     filename_fig = strrep(filename_fig, '<', '');
-    ExportPNG(fullfile(camus_dir.fig, filename_fig));
+
+    if ~exist('size_fig', 'var')
+        size_fig = [];
+    end
+
+    ExportPNG(fullfile(dir_save, filename_fig), size_fig);
     % ExportPicFullOrient(fullfile(camus_dir.fig, filename_fig));
 end
