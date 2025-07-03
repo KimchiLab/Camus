@@ -293,6 +293,58 @@ ggsave(
 )
 
 
+# # ---- 11) VISUALIZE EMMEANS -----------------------------------------------
+# # ---- 11) VISUALIZE EMMEANS (Sex × LightDark on Flat X-axis) ----------
+# 
+## 1. Get EMMs from the model for Sex across LightDark × DayFactor combinations
+emm_df <- as.data.frame(emmeans(selected_model, ~ Sex | LightDark))
 
+## 3. Plot with ggplot2 to match the look of your Genotype plot
+# Set a common dodge position object
+dodge_width <- position_dodge(width = 0.2)
+
+final_plot <- ggplot(emm_df, aes(x = LightDark, y = emmean, group = Sex, color = Sex)) +
+  geom_line(size = 1.2, position = dodge_width) +   # Offset lines slightly
+  geom_point(size = 3, position = dodge_width) +    # Offset points slightly
+  geom_errorbar(
+    aes(ymin = lower.CL, ymax = upper.CL),
+    width = 0,         # Vertical bar only (no caps)
+    size = 2,          # Thick
+    alpha =0.5,         # Solid
+    position = dodge_width  # <- Critical!
+  ) +
+  theme_pubr() +
+  scale_color_manual(values = c("red", "blue")) +
+  theme(
+    axis.title.x     = element_blank(),
+    axis.title.y     = element_text(size = 40, face = "bold"),
+    axis.text.x      = element_text(size = 32, face = "bold"),
+    axis.text.y      = element_text(size = 32, face = "bold"),
+    legend.position  = "top",
+    legend.title     = element_text(size = 32, face = "bold"),
+    legend.text      = element_text(size = 32),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.title       = element_text(size = 36, face = "bold", hjust = 0.5)
+  ) +
+  labs(
+    title = "",
+    y     = " Velocity (au)",
+    color = "Sex"
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.1)))
+
+
+## 4. Show the plot
+print(final_plot)
+
+## 5. Save the plot as high-res PNG
+ggsave(
+  filename = paste0( "Velocity_InteractionPlot_InteractSexLightDark.png"),
+  plot = final_plot,
+  width = 14,
+  height = 14,
+  dpi = 1200
+)
 
 
