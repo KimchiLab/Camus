@@ -1,7 +1,14 @@
 % CamusDlcNestChecks
 %% Add script directory/folder
+% Get Path of current script, which should be in a GitHub folder
 addpath(fileparts(matlab.desktop.editor.getActiveFilename));
 addpath(fileparts(mfilename('fullpath')));
+filePath = matlab.desktop.editor.getActiveFilename;
+[str_match, idx_start, idx_end] = regexpi(filePath, 'GitHub', 'match');
+github_dir = filePath(1:idx_end);
+addpath(fullfile(github_dir, 'KimchiLabUtil', 'Matlab', 'Plot'));
+
+
 
 %% Define dir/folders
 dir_tbl = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Nesting Camus';
@@ -108,6 +115,16 @@ for i_movie = 1:max(hash_movie)
             temp_data = tbl_collected.NestletSquareCenter(strcmpi(tbl_collected.Var3, tbl_wide.Image{idx_movie(i_image)}));
             flag_nestlet = isnumeric(temp_data) && numel(temp_data) && ~isnan(temp_data);
             tbl_wide.LabelerNestletPresent(idx_movie(i_image)) = flag_nestlet;
+
+            temp_data = tbl_collected(strcmpi(tbl_collected.Var3, tbl_wide.Image{idx_movie(i_image)}), {'NestN', 'NestNE', 'NestE', 'NestSE', 'NestS', 'NestSW', 'NestW', 'NestNW'});
+            mask_valid = ~ismissing(temp_data);
+            temp_data = [temp_data{:, mask_valid}];
+            if numel(temp_data)
+                num_nest = sum(~isnan(temp_data));
+            else
+                num_nest = 0;
+            end
+            tbl_wide.LabelerNumNestPointsPresent(idx_movie(i_image)) = num_nest;
         end
     end
 end
@@ -116,8 +133,13 @@ end
 i_plot = 0;
 for i_scorer = 1:numel(name_scorer)
     i_plot = i_plot+1;
-    subplot(1, numel(name_scorer), i_plot);
+    subplot(2, numel(name_scorer), i_plot);
     confusionchart(tbl_wide.(name_scorer{i_scorer}), double(tbl_wide.LabelerNestletPresent));
+    ylabel(name_scorer{i_scorer});
+    xlabel('DlcLabeler');
+
+    subplot(2, numel(name_scorer), i_plot + numel(name_scorer));
+    confusionchart(tbl_wide.(name_scorer{i_scorer}), double(tbl_wide.LabelerNumNestPointsPresent));
     ylabel(name_scorer{i_scorer});
     xlabel('DlcLabeler');
 end
