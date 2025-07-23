@@ -1,4 +1,3 @@
-% CamusDlcNestChecks
 %% Add script directory/folder
 % Get Path of current script, which should be in a GitHub folder
 addpath(fileparts(matlab.desktop.editor.getActiveFilename));
@@ -7,7 +6,6 @@ filePath = matlab.desktop.editor.getActiveFilename;
 [str_match, idx_start, idx_end] = regexpi(filePath, 'GitHub', 'match');
 github_dir = filePath(1:idx_end);
 addpath(fullfile(github_dir, 'KimchiLabUtil', 'Matlab', 'Plot'));
-
 
 
 %% Define dir/folders
@@ -150,7 +148,8 @@ t_movie = TimeCounter(max(hash_movie));
 for i_movie = 1:max(hash_movie)
     idx_movie = find(hash_movie == i_movie);
     name_movie = movie_names{i_movie};
-    subj_name = name_movie(1:strfind(name_movie, '_')-1);
+    % subj_name = name_movie(1:strfind(name_movie, '_')-1);
+    subj_name = name_movie(1:find(name_movie == '_', 1)-1);
     files_csv = dir(fullfile(dir_camus, subj_name, sprintf('%sDLC_*.csv', name_movie)));
     if numel(files_csv)
         tbl_dlc = DlcLoadCsv(fullfile(files_csv(end).folder, fullfile(files_csv(end).name)));
