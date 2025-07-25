@@ -224,3 +224,52 @@ for i_scorer = 1:numel(name_scorer)
     % ylabel(name_scorer{i_scorer});
     % xlabel('DlcLabeler');
 end
+
+
+%% Plot as summary stats
+tbl_temp = tbl_wide(~isnan(tbl_wide.('Consensus')), :);
+% data_nestlet = tbl_wide.NestletSquareCenter_likelihood;
+data_nest = tbl_wide{:, col_nest(~startsWith(col_nest, 'Nestlet'))};
+data_nest = mean(data_nest, 2, 'omitnan');
+tbl_wide.NestLikelihood = data_nest;
+
+tbl_temp = tbl_wide;
+tbl_temp = tbl_temp(tbl_temp.Consensus > 0, :);
+
+clf;
+plotset = struct;
+plotset.density_bandwith = 0.05;
+plotset.avg_type = 'median';
+
+plotset.x_lim = [0.5 6];
+subplot(2, 1, 1);
+[vals, plotset] = PlotTableGroupDataStruct(tbl_temp, 'NestletSquareCenter_likelihood', 'Consensus', [], plotset);
+% , field_major, field_minor, plotset
+xlabel('Consensus Deacon Nest Score');
+ylabel(sprintf('Nestlet\nKeypoint Likelihood'));
+ylim([0 1]);
+set(gca, 'FontSize', 18);
+
+subplot(2, 1, 2);
+[vals, plotset] = PlotTableGroupDataStruct(tbl_temp, 'NestLikelihood', 'Consensus', [], plotset);
+xlabel('Consensus Deacon Nest Score');
+ylabel(sprintf('Mean Nest\nKeypoint Likelihoods'));
+ylim([0 1]);
+set(gca, 'FontSize', 18);
+
+% Export Figure
+dir_export = 'C:\Users\ekimc\OneDrive - Northwestern University\Animal Research\Camus System\Camus Paper\FirstDraft\Figures\Supplementary\Supplementary Figures';
+ExportPicFullOrient(fullfile(dir_export, 'NestValidation'));
+
+%% Export to R for ZOIB LME
+
+col_export = {'Movie', 'Image', 'Consensus', 'NestletSquareCenter_likelihood', 'NestLikelihood'};
+tbl_export = tbl_temp;
+tbl_export = tbl_export(:, col_export);
+
+mouse_names = regexp(tbl_export.Movie, '^[A-Za-z\d]*', 'match', 'ignorecase');
+tbl_export.Mouse = vertcat(mouse_names{:});
+
+dir_export = 'C:\Users\ekimc\OneDrive - Northwestern University\Animal Research\Camus System\Camus Paper\FirstDraft\Data';
+file_export = sprintf('NestValidation-%s', DateTimestamp);
+writetable(tbl_export, fullfile(dir_export, file_export));
