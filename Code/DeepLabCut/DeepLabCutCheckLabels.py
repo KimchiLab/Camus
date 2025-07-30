@@ -3,8 +3,9 @@ import os
 import glob
 import matplotlib.pyplot as plt
 
-# Find the first csv file in the specified folder and read it
-folder_path = r"\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\OpBox-S-2025-06-24\SampleResults"
+# %% Find the first csv file in the specified folder and read it
+# folder_path = r"\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\OpBox-S-2025-06-24\SampleResults"
+folder_path = r"c:\Temp\Dlc"
 # Get all CSV files in the folder
 csv_files = glob.glob(os.path.join(folder_path, "*.csv"))
 
@@ -21,7 +22,7 @@ if df is not None:
     print(f"Shape: {df.shape}")
     print(df.head())
 
-# Extract all likelihood columns
+# %% Extract all likelihood columns
 likelihood_columns = [col for col in df.columns if 'likelihood' in col[1].lower()]
 
 if likelihood_columns:
@@ -55,4 +56,5 @@ if likelihood_columns:
 else:
     print("No likelihood columns found in the data.")
 
+# %% Create GUI to go through each frame and check labels
 
