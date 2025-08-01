@@ -262,7 +262,7 @@ class FrameLabelChecker:
         """Load points for the current frame"""
         self.current_frame_points = self.get_frame_points(self.current_frame)
         # Filter to only high-confidence points
-        self.current_frame_points = [p for p in self.current_frame_points if (0.5 < p[3] and p[3] < 0.99)]
+        self.current_frame_points = [p for p in self.current_frame_points if (0.5 <= p[3] and p[3] <= 0.99)]
         self.current_point_index = 0
         
         # Initialize results for this frame if not exists
@@ -453,7 +453,7 @@ class FrameLabelChecker:
 
 # Create and run the GUI
 folder_path = r"C:\Temp\Dlc"
-filename_csv = 'K0289_20241210-180006_Box05DLC_resnet50_OpBoxJun24shuffle9_600000.csv'
+filename_csv = 'K0289_20241210-180006_Box05DLC_resnet50_OpBoxJun24shuffle10_650000.csv'
 checker = FrameLabelChecker(folder_path, filename_csv)
 results = checker.run()
 
