@@ -37,7 +37,11 @@ class FrameLabelChecker:
         # Load CSV data
         self.df = pd.read_csv(os.path.join(folder_path, csv_file), header=[1, 2], keep_default_na=False)
         self.df.columns = pd.MultiIndex.from_tuples(self.df.columns, names=['bodyparts', 'coords'])
-        
+
+        # Load Validation data
+        validation_file = os.path.join(folder_path, f"{os.path.splitext(csv_file)[0].split('.csv')[0]}_validation_results.csv")
+        self.df_validation = pd.read_csv(validation_file)
+
         # Setup GUI
         self.setup_gui()
         self.load_video(0)
@@ -126,7 +130,6 @@ class FrameLabelChecker:
         self.root.focus_set()
     
     def save_results(self):
-        """Save validation results as json and csv files"""
         if not self.results:
             messagebox.showwarning("Warning", "No results to save!")
             return
@@ -136,25 +139,8 @@ class FrameLabelChecker:
         # timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         timestamp = datetime.now().strftime("%Y%m%d") # Just save date
         
-        # Save as JSON
-        json_filename = f"{base_name}_validation_results_{timestamp}.json"
-        json_path = os.path.join(self.folder_path, json_filename)
-        
-        save_data = {
-            'metadata': {
-                'csv_file': self.csv_file,
-                'video_files': [os.path.basename(vf) for vf in self.video_files],
-                'save_timestamp': datetime.now().isoformat(),
-                'total_frames_reviewed': len(self.results)
-            },
-            'results': self.results
-        }
-        
-        with open(json_path, 'w') as f:
-            json.dump(save_data, f, indent=2)
-        
         # Save as CSV
-        csv_filename = f"{base_name}_validation_results_{timestamp}.csv"
+        csv_filename = f"{validation_filename}.csv"
         csv_path = os.path.join(self.folder_path, csv_filename)
         
         # Convert results to DataFrame
@@ -176,7 +162,11 @@ class FrameLabelChecker:
                     })
         
         results_df = pd.DataFrame(rows)
-        results_df.to_csv(csv_path, index=False)
+        # Check if file exists and append if it does, otherwise create new
+        if os.path.exists(csv_path):
+            results_df.to_csv(csv_path, mode='a', header=False, index=False)
+        else:
+            results_df.to_csv(csv_path, index=False)
         
         # # Save summary statistics
         # summary_filename = f"{base_name}_validation_summary_{timestamp}.txt"
@@ -451,28 +441,31 @@ class FrameLabelChecker:
             self.cap.release()
         return self.results
 
-# Create and run the GUI
-folder_path = r"C:\Temp\Dlc"
-filename_csv = 'K0289_20241210-180006_Box05DLC_resnet50_OpBoxJun24shuffle10_650000.csv'
-checker = FrameLabelChecker(folder_path, filename_csv)
-results = checker.run()
+#%% Main execution block
+if __name__ == "__main__":
+    # Create and run the GUI
+    folder_path = r"C:\Temp\Dlc"
+    filename_csv = 'K0289_20241210-180006_Box05DLC_resnet50_OpBoxJun24shuffle10_650000.csv'
+    
+    checker = FrameLabelChecker(folder_path, filename_csv)
+    results = checker.run()
 
-# Print summary statistics
-print(f"\nValidation results:")
-total_points = 0
-accurate_points = 0
-inaccurate_points = 0
+    # Print summary statistics
+    print(f"\nValidation results:")
+    total_points = 0
+    accurate_points = 0
+    inaccurate_points = 0
 
-for frame_num, frame_results in results.items():
-    for point_name, is_accurate in frame_results.items():
-        total_points += 1
-        if is_accurate:
-            accurate_points += 1
-        else:
-            inaccurate_points += 1
+    for frame_num, frame_results in results.items():
+        for point_name, is_accurate in frame_results.items():
+            total_points += 1
+            if is_accurate:
+                accurate_points += 1
+            else:
+                inaccurate_points += 1
 
-print(f"Total points reviewed: {total_points}")
-print(f"Accurate: {accurate_points}")
-print(f"Inaccurate: {inaccurate_points}")
-if total_points > 0:
-    print(f"Accuracy rate: {accurate_points/total_points*100:.1f}%")
+    print(f"Total points reviewed: {total_points}")
+    print(f"Accurate: {accurate_points}")
+    print(f"Inaccurate: {inaccurate_points}")
+    if total_points > 0:
+        print(f"Accuracy rate: {accurate_points/total_points*100:.1f}%")
