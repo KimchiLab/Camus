@@ -34,13 +34,14 @@ class FrameLabelChecker:
             messagebox.showerror("Error", "No video files found in the specified folder.")
             return
         
-        # Load CSV data
+        # Load Deeplabcut CSV data
         self.df = pd.read_csv(os.path.join(folder_path, csv_file), header=[1, 2], keep_default_na=False)
         self.df.columns = pd.MultiIndex.from_tuples(self.df.columns, names=['bodyparts', 'coords'])
 
         # Load Validation data
-        validation_file = os.path.join(folder_path, f"{os.path.splitext(csv_file)[0].split('.csv')[0]}_validation_results.csv")
-        self.df_validation = pd.read_csv(validation_file)
+        self.validation_filename = os.path.join(folder_path, f"{os.path.splitext(csv_file)[0].split('.csv')[0]}_validation.csv")
+        self.load_results()  # Load existing results if available
+        # self.df_validation = pd.read_csv(self.validation_filename)
 
         # Setup GUI
         self.setup_gui()
@@ -114,6 +115,7 @@ class FrameLabelChecker:
         results_frame.pack(pady=20, fill=tk.BOTH, expand=True)
         
         tk.Label(results_frame, text="All Points (likelihood screened):", font=("Arial", 10, "bold")).pack()
+        # Display all points, not just likelihood screened ###
         
         self.points_text = tk.Text(results_frame, height=15, width=50, font=("Arial", 9))
         scrollbar = tk.Scrollbar(results_frame, orient="vertical", command=self.points_text.yview)
@@ -140,9 +142,6 @@ class FrameLabelChecker:
         timestamp = datetime.now().strftime("%Y%m%d") # Just save date
         
         # Save as CSV
-        csv_filename = f"{validation_filename}.csv"
-        csv_path = os.path.join(self.folder_path, csv_filename)
-        
         # Convert results to DataFrame
         rows = []
         for frame_num, frame_results in self.results.items():
@@ -162,11 +161,7 @@ class FrameLabelChecker:
                     })
         
         results_df = pd.DataFrame(rows)
-        # Check if file exists and append if it does, otherwise create new
-        if os.path.exists(csv_path):
-            results_df.to_csv(csv_path, mode='a', header=False, index=False)
-        else:
-            results_df.to_csv(csv_path, index=False)
+        results_df.to_csv(self.validation_filename, index=False)
         
         # # Save summary statistics
         # summary_filename = f"{base_name}_validation_summary_{timestamp}.txt"
@@ -213,28 +208,24 @@ class FrameLabelChecker:
         #                    f"• {summary_filename}")
     
     def load_results(self):
-        """Load previously saved validation results"""
-        file_path = filedialog.askopenfilename(
-            title="Load Validation Results",
-            filetypes=[("JSON files", "*.json"), ("All files", "*.*")],
-            initialdir=self.folder_path
-        )
-        
-        if not file_path:
-            return
-        
         try:
-            with open(file_path, 'r') as f:
-                data = json.load(f)
-            
-            if 'results' in data:
-                # Convert string keys back to integers for frame numbers
-                self.results = {int(k): v for k, v in data['results'].items()}
+            # Try to load existing validation data if file exists
+            if os.path.exists(self.validation_filename):
+                existing_df = pd.read_csv(self.validation_filename)
+                # Convert to the results dictionary format
+                for _, row in existing_df.iterrows():
+                    frame_num = int(row['frame'])
+                    bodypart = row['bodypart']
+                    validation_result = bool(row['validation_result'])
+                    
+                    if frame_num not in self.results:
+                        self.results[frame_num] = {}
+                    self.results[frame_num][bodypart] = validation_result
+                
                 self.show_frame()  # Refresh display
-                messagebox.showinfo("Success", "Results loaded successfully!")
+                messagebox.showinfo("Success", "Existing validation results loaded successfully!")
             else:
-                messagebox.showerror("Error", "Invalid results file format!")
-        
+                messagebox.showwarning("Warning", "No existing validation file found!")
         except Exception as e:
             messagebox.showerror("Error", f"Failed to load results: {str(e)}")
     
@@ -430,8 +421,8 @@ class FrameLabelChecker:
         elif event.keysym in ['Up', 'Prior']:
             self.prev_frame()
         elif event.keysym in ['Down', 'Next']:
-            self.next_frame()
             self.save_results() # save results when moving to next frame
+            self.next_frame()
         elif event.char.lower() == 'ctrl+s':  # Save shortcut
             self.save_results()
     
@@ -444,8 +435,68 @@ class FrameLabelChecker:
 #%% Main execution block
 if __name__ == "__main__":
     # Create and run the GUI
-    folder_path = r"C:\Temp\Dlc"
-    filename_csv = 'K0289_20241210-180006_Box05DLC_resnet50_OpBoxJun24shuffle10_650000.csv'
+    # Select folder
+    folder_path = r'\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\DLC\OpBox-S-2025-06-24\SampleResults'
+
+    # Prompt user to select folder and CSV file
+    root = tk.Tk()
+    root.withdraw()  # Hide the main window
+
+    # Find CSV files in the folder
+    csv_files = glob.glob(os.path.join(folder_path, "*.csv"))
+    csv_files = [f for f in csv_files if not f.endswith("_validation.csv")]  # Exclude validation files
+
+    if not csv_files:
+        messagebox.showerror("Error", "No CSV files found in the selected folder.")
+        exit()
+
+    # If multiple CSV files, let user choose
+    if len(csv_files) == 1:
+        filename_csv = os.path.basename(csv_files[0])
+    else:
+        csv_files.sort()
+        # Create selection dialog
+        selection_window = tk.Toplevel()
+        selection_window.title("Select CSV File")
+        selection_window.geometry("600x300")
+        
+        tk.Label(selection_window, text="Select a CSV file to process:", font=("Arial", 12)).pack(pady=10)
+        
+        selected_file = tk.StringVar()
+        
+        # Create listbox with scrollbar
+        frame = tk.Frame(selection_window)
+        frame.pack(pady=10, padx=20, fill=tk.BOTH, expand=True)
+        
+        listbox = tk.Listbox(frame, font=("Arial", 10))
+        scrollbar = tk.Scrollbar(frame, orient="vertical", command=listbox.yview)
+        listbox.configure(yscrollcommand=scrollbar.set)
+        
+        for csv_file in csv_files:
+            listbox.insert(tk.END, os.path.basename(csv_file))
+        
+        listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        
+        def on_select():
+            selection = listbox.curselection()
+            if selection:
+                selected_file.set(os.path.basename(csv_files[selection[0]]))
+                selection_window.destroy()
+        
+        tk.Button(selection_window, text="Select", command=on_select, font=("Arial", 12)).pack(pady=10)
+        
+        selection_window.wait_window()
+        
+        filename_csv = selected_file.get()
+        if not filename_csv:
+            print("No CSV file selected. Exiting.")
+            exit()
+
+    root.destroy()
+
+    # folder_path = r"C:\Temp\Dlc"
+    # filename_csv = 'K0289_20241210-180006_Box05DLC_resnet50_OpBoxJun24shuffle10_650000.csv'
     
     checker = FrameLabelChecker(folder_path, filename_csv)
     results = checker.run()
