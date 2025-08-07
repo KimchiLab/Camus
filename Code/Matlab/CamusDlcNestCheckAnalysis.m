@@ -1,7 +1,12 @@
-% CamusDlcNestChecks
 %% Add script directory/folder
+% Get Path of current script, which should be in a GitHub folder
 addpath(fileparts(matlab.desktop.editor.getActiveFilename));
 addpath(fileparts(mfilename('fullpath')));
+filePath = matlab.desktop.editor.getActiveFilename;
+[str_match, idx_start, idx_end] = regexpi(filePath, 'GitHub', 'match');
+github_dir = filePath(1:idx_end);
+addpath(fullfile(github_dir, 'KimchiLabUtil', 'Matlab', 'Plot'));
+
 
 %% Define dir/folders
 dir_tbl = '\\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\Nesting Camus';
@@ -108,6 +113,16 @@ for i_movie = 1:max(hash_movie)
             temp_data = tbl_collected.NestletSquareCenter(strcmpi(tbl_collected.Var3, tbl_wide.Image{idx_movie(i_image)}));
             flag_nestlet = isnumeric(temp_data) && numel(temp_data) && ~isnan(temp_data);
             tbl_wide.LabelerNestletPresent(idx_movie(i_image)) = flag_nestlet;
+
+            temp_data = tbl_collected(strcmpi(tbl_collected.Var3, tbl_wide.Image{idx_movie(i_image)}), {'NestN', 'NestNE', 'NestE', 'NestSE', 'NestS', 'NestSW', 'NestW', 'NestNW'});
+            mask_valid = ~ismissing(temp_data);
+            temp_data = [temp_data{:, mask_valid}];
+            if numel(temp_data)
+                num_nest = sum(~isnan(temp_data));
+            else
+                num_nest = 0;
+            end
+            tbl_wide.LabelerNumNestPointsPresent(idx_movie(i_image)) = num_nest;
         end
     end
 end
@@ -116,8 +131,13 @@ end
 i_plot = 0;
 for i_scorer = 1:numel(name_scorer)
     i_plot = i_plot+1;
-    subplot(1, numel(name_scorer), i_plot);
+    subplot(2, numel(name_scorer), i_plot);
     confusionchart(tbl_wide.(name_scorer{i_scorer}), double(tbl_wide.LabelerNestletPresent));
+    ylabel(name_scorer{i_scorer});
+    xlabel('DlcLabeler');
+
+    subplot(2, numel(name_scorer), i_plot + numel(name_scorer));
+    confusionchart(tbl_wide.(name_scorer{i_scorer}), double(tbl_wide.LabelerNumNestPointsPresent));
     ylabel(name_scorer{i_scorer});
     xlabel('DlcLabeler');
 end
@@ -128,7 +148,8 @@ t_movie = TimeCounter(max(hash_movie));
 for i_movie = 1:max(hash_movie)
     idx_movie = find(hash_movie == i_movie);
     name_movie = movie_names{i_movie};
-    subj_name = name_movie(1:strfind(name_movie, '_')-1);
+    % subj_name = name_movie(1:strfind(name_movie, '_')-1);
+    subj_name = name_movie(1:find(name_movie == '_', 1)-1);
     files_csv = dir(fullfile(dir_camus, subj_name, sprintf('%sDLC_*.csv', name_movie)));
     if numel(files_csv)
         tbl_dlc = DlcLoadCsv(fullfile(files_csv(end).folder, fullfile(files_csv(end).name)));
@@ -203,3 +224,52 @@ for i_scorer = 1:numel(name_scorer)
     % ylabel(name_scorer{i_scorer});
     % xlabel('DlcLabeler');
 end
+
+
+%% Plot as summary stats
+tbl_temp = tbl_wide(~isnan(tbl_wide.('Consensus')), :);
+% data_nestlet = tbl_wide.NestletSquareCenter_likelihood;
+data_nest = tbl_wide{:, col_nest(~startsWith(col_nest, 'Nestlet'))};
+data_nest = mean(data_nest, 2, 'omitnan');
+tbl_wide.NestLikelihood = data_nest;
+
+tbl_temp = tbl_wide;
+tbl_temp = tbl_temp(tbl_temp.Consensus > 0, :);
+
+clf;
+plotset = struct;
+plotset.density_bandwith = 0.05;
+plotset.avg_type = 'median';
+
+plotset.x_lim = [0.5 6];
+subplot(2, 1, 1);
+[vals, plotset] = PlotTableGroupDataStruct(tbl_temp, 'NestletSquareCenter_likelihood', 'Consensus', [], plotset);
+% , field_major, field_minor, plotset
+xlabel('Consensus Deacon Nest Score');
+ylabel(sprintf('Nestlet\nKeypoint Likelihood'));
+ylim([0 1]);
+set(gca, 'FontSize', 18);
+
+subplot(2, 1, 2);
+[vals, plotset] = PlotTableGroupDataStruct(tbl_temp, 'NestLikelihood', 'Consensus', [], plotset);
+xlabel('Consensus Deacon Nest Score');
+ylabel(sprintf('Mean Nest\nKeypoint Likelihoods'));
+ylim([0 1]);
+set(gca, 'FontSize', 18);
+
+% Export Figure
+dir_export = 'C:\Users\ekimc\OneDrive - Northwestern University\Animal Research\Camus System\Camus Paper\FirstDraft\Figures\Supplementary\Supplementary Figures';
+ExportPicFullOrient(fullfile(dir_export, 'NestValidation'));
+
+%% Export to R for ZOIB LME
+
+col_export = {'Movie', 'Image', 'Consensus', 'NestletSquareCenter_likelihood', 'NestLikelihood'};
+tbl_export = tbl_temp;
+tbl_export = tbl_export(:, col_export);
+
+mouse_names = regexp(tbl_export.Movie, '^[A-Za-z\d]*', 'match', 'ignorecase');
+tbl_export.Mouse = vertcat(mouse_names{:});
+
+dir_export = 'C:\Users\ekimc\OneDrive - Northwestern University\Animal Research\Camus System\Camus Paper\FirstDraft\Data';
+file_export = sprintf('NestValidation-%s', DateTimestamp);
+writetable(tbl_export, fullfile(dir_export, file_export));
