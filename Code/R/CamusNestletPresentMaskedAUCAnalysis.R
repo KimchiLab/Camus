@@ -2,7 +2,6 @@
 # We load all required packages for data manipulation, modeling, and plotting
 library(dplyr)        # Data wrangling
 library(lubridate)    # Parse time durations
-library(pracma)       # Trapezoidal integration for AUC
 library(ggplot2)      # Core plotting
 library(ggpubr)       # Publication-ready themes and stat_compare_means
 library(patchwork)    # Combine multiple ggplots
@@ -112,43 +111,76 @@ for (res in test_results) {
 
 # ---- Step 4: Professional Clustered Bar Graph with SE ----
 dodge <- position_dodge(width = 0.7)
+
+# Build the plot
 auc_bar <- ggplot(auc_df, aes(x = AgeBin, y = AUC, fill = Genotype)) +
-  # bar heights = group means
-  stat_summary(fun = mean, geom = "col", position = dodge, width = 0.6, alpha = 0.8) +
-  # error bars = mean ± SE
-  stat_summary(fun.data = mean_se, geom = "errorbar", position = dodge, width = 0.2, size = 0.8) +
-  # individual mouse points
-  geom_jitter(aes(color = Genotype),
-              position = position_jitterdodge(jitter.width = 0.1, dodge.width = 0.7),
-              size = 2, show.legend = FALSE) +
-  scale_fill_manual(values = c("WT" = "black", "5xFAD" = "purple")) +
-  scale_color_manual(values = c("WT" = "black", "5xFAD" = "purple")) +
-  theme_pubr(base_size = 14) +
-  theme(
-    axis.title   = element_text(face = "bold", size = 16),
-    axis.text    = element_text(size = 14),
-    legend.title = element_text(face = "bold", size = 14),
-    legend.text  = element_text(size = 12),
-    strip.text   = element_text(face = "bold", size = 14)
+  # Bar heights = group means
+  stat_summary(
+    fun = mean,
+    geom = "col",
+    position = dodge,
+    width = 0.6,
+    alpha = 0.9
   ) +
+  
+  # Error bars = mean ± SE
+  stat_summary(
+    fun.data = mean_se,
+    geom = "errorbar",
+    position = dodge,
+    width = 0.15,
+    size = 1
+  ) +
+  
+  # Individual data points: hollow center with bold outline
+  geom_jitter(
+    aes(color = Genotype),
+    fill = "white",            # white center
+    shape = 21,                 # circle with fill + border
+    stroke = 1.2,               # bold outline
+    size = 2.6,
+    alpha = 0.9,
+    position = position_jitterdodge(jitter.width = 0.1, dodge.width = 0.7),
+    show.legend = FALSE
+  ) +
+  
+  # Custom color scales
+  scale_fill_manual(
+    name = "Genotype",
+    values = c("WT" = "gray20", "5xFAD" = "#CBA6F7")
+  ) +
+  scale_color_manual(
+    values = c("WT" = "gray20", "5xFAD" = "#CBA6F7")
+  ) +
+  
+  # Labels and theme
   labs(
-    title = "Per-Mouse AUC over 72 h by Genotype and Age Group",
+    title = "",
     x     = "Age Group",
-    y     = "AUC (Value·hours)",
+    y     = "AUC (value \u00B7 hours)",
     fill  = "Genotype"
   ) +
-  # add significance stars within each AgeBin
-  stat_compare_means(method = "t.test",
-                     comparisons = list(c("WT", "5xFAD")),
-                     label = "p.signif",
-                     hide.ns = TRUE,
-                     position = dodge)
+  theme_pubr(base_size = 14, border = TRUE) +
+  theme(
+    axis.title.x     = element_text(size = 30, face = "bold"),
+    axis.title.y     = element_text(size = 30, face = "bold"),
+    axis.text.x      = element_text(size = 26, face = "bold"),
+    axis.text.y      = element_text(size = 26),
+    legend.title     = element_text(size = 30, face = "bold"),
+    legend.text      = element_text(size = 26),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+
+# Print the plot
+print(auc_bar)
+
 
 # Save and display
 ggsave(
   filename = paste0(analysis_variable, "_AUC_Bar_AllAgeBins.png"),
   plot = auc_bar,
-  width = 12, height = 4, dpi = 300
+  width = 10, height = 10, dpi = 1000
 )
-print(auc_bar)
+
 

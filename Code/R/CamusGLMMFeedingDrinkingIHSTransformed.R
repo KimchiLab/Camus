@@ -45,7 +45,7 @@ options(contrasts = c("contr.sum", "contr.poly"))
 
 ## Specify which variable you want to analyze.
 ## Change "Drinking" to something else as needed (e.g., "Feeding").
-analysis_variable <- "Feeding"
+analysis_variable <- "Drinking"
 
 ## This small constant is added to avoid log(0) issues
 ## and ensure positivity for the IHS transform.
