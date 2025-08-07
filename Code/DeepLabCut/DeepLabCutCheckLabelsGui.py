@@ -223,9 +223,9 @@ class FrameLabelChecker:
                     self.results[frame_num][bodypart] = validation_result
                 
                 self.show_frame()  # Refresh display
-                messagebox.showinfo("Success", "Existing validation results loaded successfully!")
-            else:
-                messagebox.showwarning("Warning", "No existing validation file found!")
+                # messagebox.showinfo("Success", "Existing validation results loaded successfully!")
+            # else:
+                # messagebox.showwarning("Warning", "No existing validation file found!")
         except Exception as e:
             messagebox.showerror("Error", f"Failed to load results: {str(e)}")
     
