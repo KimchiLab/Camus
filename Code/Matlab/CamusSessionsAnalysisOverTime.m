@@ -85,8 +85,8 @@ flag_load_prior = true;
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
 % dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)
 
-flag_parallel = true; % distributes across cores, harder to debug if crash and will not save data for all things being processed at that time.
-% flag_parallel = false;
+% flag_parallel = true; % distributes across cores, harder to debug if crash and will not save data for all things being processed at that time.
+flag_parallel = false;
 
 warning('off', 'MATLAB:table:RowsAddedNewVars');
 if flag_parallel
