@@ -27,7 +27,8 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20250415-122335.mat';
 % filename_load = 'CamusSessionsDbBinFeatures-20250424-152520.mat'; % Vincent cfos 5xFAD / WT x LPS/sal cohort
 % filename_load = 'CamusSessionsDbBinFeatures-20250508-151557.mat'; % all sessions to date with tau as F1 or F2
-filename_load = 'CamusSessionsDbBinFeatures-20250522-160701.mat'; % all sessions to date with tau as F1 or F2
+% filename_load = 'CamusSessionsDbBinFeatures-20250522-160701.mat'; % all sessions to date with tau as F1 or F2
+filename_load = 'CamusSessionsDbBinFeatures-20250816-215018.mat'; % all sessions to date with tau as F1 or F2, but missing a few error sessions
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
@@ -305,7 +306,7 @@ for i_plan = 1:size(tbl_plan, 1)
     % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
-    
+    1;
 end
 fprintf('Done\n');
 

@@ -93,8 +93,8 @@ plotset.colormap = ColormapViridis();
 
 
 % General/Other plot settings
-% plotset.flag_title = true;
-plotset.flag_title = false;
+plotset.flag_title = true;
+% plotset.flag_title = false;
 plotset.legend_loc = 'NorthEast';
 plotset.x_lim = [hours(0) hours(hour_limit(2))];
 % plotset.plot_var = false;
