@@ -2,11 +2,13 @@
 import psutil
 import pynvml
 import subprocess
+import shlex
 
 # Define resource usage thresholds
 CPU_THRESHOLD = 50.0
 MEMORY_THRESHOLD = 50.0
 GPU_THRESHOLD = 10.0
+
 
 def check_cpu_memory():
     cpu = psutil.cpu_percent()
@@ -20,15 +22,14 @@ def check_cpu_memory():
         exit_flag = True
     return exit_flag
 
+
 def get_available_gpus():
     pynvml.nvmlInit()
     gpu_count = pynvml.nvmlDeviceGetCount()
-    exit_flag = False
     available = []
     if gpu_count < 1:
         print("No GPU found. DeepLabCut requires a GPU to run.")
-        return available
-    
+        return available   
     for i in range(gpu_count):
         handle = pynvml.nvmlDeviceGetHandleByIndex(i)
         usage = pynvml.nvmlDeviceGetUtilizationRates(handle)
@@ -38,7 +39,10 @@ def get_available_gpus():
             print(f"GPU {i} usage is too high to run DLC: {usage.gpu}%")
     return available
 
+
 def main():
+    log_file_prefix = "log_DlcCamusAnalyzeFoldersServerOrderNewestGpu"
+
     exit_flag = check_cpu_memory()
     available_gpus = get_available_gpus()
     if not exit_flag:
@@ -46,13 +50,26 @@ def main():
         if not available_gpus:
             print("No GPUs are available to run DeepLabCut.")
         else:
-            print(f"Available GPUs: {available_gpus}")
+            print(
+                f"Available GPUs: {available_gpus}"
+            )
             for i in available_gpus:
-                subprocess.Popen(
-                    f"C:\\GitHub\\Camus\\Code\\DeepLabCut\\DlcCamusAnalyzeFoldersServerOrderNewestGpu{i}.cmd",
-                    creationflags=subprocess.CREATE_NEW_CONSOLE
+                cmd_str = (f"%windir%\system32\cmd.exe "
+                f"""/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT "
+                f"&& python \GitHub\Camus\Code\DeepLabCut\DlcCamusAnalyzeFolders.py "
+                f"--project \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology"
+                f"\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22 "
+                f"--folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology"
+                f"\Kimchi_Lab\AnimalProjects\Camus\DataCamus "
+                f"--subfolder 1 --gpu {i} --order N --videocreation N --num_shuffle -1 --csv Y --yaml config.yaml"""
+                f">> \GitHub\Camus\{log_file_prefix}{i}.txt 2>&1"
                 )
-    input("Press Enter to exit...")
+                cmd_input = shlex.split(cmd_str)
+                subprocess.Popen(
+                    cmd_input,
+                    shell=True
+                )
+
 
 if __name__ == "__main__":
     main()
