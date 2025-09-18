@@ -1,14 +1,12 @@
 # Get the number of GPUs in the system
-$gpuCount = (Get-WmiObject win32_VideoController| Where-Object {$_.DeviceName -like "*NVIDIA*"}).Count
+$gpuCount = (Get-WmiObject win32_VideoController| Where-Object {$_.Name -like "*NVIDIA*"}).Count
 
 # Path to the script to run
-$scriptPath = "Dlc_to_foreground.ps1"
+$ScriptPath = "C:\GitHub\Camus\Code\DeepLabCut\dlc_to_foreground.ps1"
 
 # Run the script for each GPU
-for ($i = 1; $i -le $gpuCount; $i++) {
-    $logPath = "C:\Github\Camus\log_DlcCamusAnalyzeFoldersServerOrderNewestGpu$i.txt"
-    Start-Process -FilePath "powershell.exe" -ArgumentList "-File `"$scriptPath`" `"$logPath`""
+for ($i = 0; $i -lt $gpuCount; $i++) {
+    $LogFile = "log_DlcCamusAnalyzeFoldersServerOrderNewestGpu$i"
+    $LogPath = "C:\GitHub\Camus\$LogFile.txt"
+    Start-Process -FilePath "powershell.exe" -ArgumentList "-ExecutionPolicy", "Bypass",  "-NoExit", "-File", "$ScriptPath", "$LogPath"
 }
-
-# Close the current PowerShell session
-exit

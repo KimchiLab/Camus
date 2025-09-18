@@ -3,6 +3,8 @@ import psutil
 import pynvml
 import subprocess
 import shlex
+import os
+import os.path as path
 
 # Define resource usage thresholds
 CPU_THRESHOLD = 50.0
@@ -54,20 +56,24 @@ def main():
                 f"Available GPUs: {available_gpus}"
             )
             for i in available_gpus:
-                cmd_str = (f"%windir%\system32\cmd.exe "
-                f"""/c C:\ProgramData\Anaconda3\Scripts\activate.bat DEEPLABCUT "
-                f"&& python \GitHub\Camus\Code\DeepLabCut\DlcCamusAnalyzeFolders.py "
-                f"--project \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology"
-                f"\Kimchi_Lab\AnimalProjects\DLC\Camus-S-2023-12-22 "
-                f"--folder \\fsmresfiles.fsm.northwestern.edu\fsmresfiles\Neurology"
-                f"\Kimchi_Lab\AnimalProjects\Camus\DataCamus "
-                f"--subfolder 1 --gpu {i} --order N --videocreation N --num_shuffle -1 --csv Y --yaml config.yaml"""
-                f">> \GitHub\Camus\{log_file_prefix}{i}.txt 2>&1"
+                log_file_path = f"C:\\GitHub\\Camus\\{log_file_prefix}{i}.txt"
+                if path.exists(log_file_path):
+                    os.remove(log_file_path)
+
+                cmd_str = (f"%windir%\\system32\\cmd.exe "
+                f"\"/c C:\\ProgramData\\Anaconda3\\Scripts\\activate.bat DEEPLABCUT "
+                f"&& python \\GitHub\\Camus\\Code\\DeepLabCut\\DlcCamusAnalyzeFolders.py "
+                f"--project \\\\fsmresfiles.fsm.northwestern.edu\\fsmresfiles\\Neurology"
+                f"\\Kimchi_Lab\\AnimalProjects\\DLC\\Camus-S-2023-12-22 "
+                f"--folder \\\\fsmresfiles.fsm.northwestern.edu\\fsmresfiles\\Neurology"
+                f"\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus "
+                f"--subfolder 1 --gpu {i} --order N --videocreation N --num_shuffle -1 --csv Y --yaml config.yaml\""
+                f" >> {log_file_path} 2>&1"
                 )
-                cmd_input = shlex.split(cmd_str)
+                print(f"Starting DLC on GPU {i}")
                 subprocess.Popen(
-                    cmd_input,
-                    shell=True
+                    cmd_str,
+                    shell=True, creationflags=subprocess.CREATE_NEW_CONSOLE
                 )
 
 
