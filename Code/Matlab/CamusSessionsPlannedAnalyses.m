@@ -28,7 +28,7 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20250424-152520.mat'; % Vincent cfos 5xFAD / WT x LPS/sal cohort
 % filename_load = 'CamusSessionsDbBinFeatures-20250508-151557.mat'; % all sessions to date with tau as F1 or F2
 % filename_load = 'CamusSessionsDbBinFeatures-20250522-160701.mat'; % all sessions to date with tau as F1 or F2
-filename_load = 'CamusSessionsDbBinFeatures-20251003-151003.mat'; % all sessions to date with tau congenics, but missing a few error sessions
+filename_load = 'CamusSessionsDbBinFeatures-20251010-034705.mat'; % all sessions to date with tau congenics, but missing a few error sessions
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
 load(fullfile(camus_dir.summary, filename_load));
