@@ -74,13 +74,13 @@ flag_load_prior = true;
 % %% Reverse tbl_sub?
 % tbl_sub = tbl_sub(end:-1:1, :);
 
-% %% Summarize sessions counts
-% % col_unique = {'Sex', 'Strain', 'Genotype', 'Substance', 'Dose_mg_kg_', 'LightDark'};
-% col_unique = {'Strain', 'Genotype', 'Substance', 'Dose_mg_kg_', 'LightDark'};
-% tbl_group = groupcounts(tbl_sub, col_unique);
-% tbl_group = sortrows(tbl_group, "GroupCount", 'descend');
-% mask_count = tbl_group.GroupCount >=10;
-% tbl_group(mask_count, :)
+%% Summarize sessions counts
+% col_unique = {'Sex', 'Strain', 'Genotype', 'Substance', 'Dose_mg_kg_', 'LightDark'};
+col_unique = {'Strain', 'Genotype', 'Substance', 'Dose_mg_kg_', 'LightDark'};
+tbl_group = groupcounts(tbl_sub, col_unique);
+tbl_group = sortrows(tbl_group, "GroupCount", 'descend');
+mask_count = tbl_group.GroupCount >=10;
+tbl_group(mask_count, :)
 
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
 % dur_edges = hours(0):dur_bin:hours(hour_limit(2)); % start at session time, even if collected earlier (for now)
