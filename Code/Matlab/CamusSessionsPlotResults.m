@@ -122,6 +122,9 @@ plotset.legend_font_size = 14;
 plotset.flag_text_raster_labels = false;
 plotset.text_raster_labels = tbl_sub.MouseID;
 
+% If you want to display color bar "keys" next to groups of rows
+plotset.flag_line_label = true;
+plotset.line_label_width = 15;
 
 %% Prep/reformat data
 if ~exist('dur_bin_new', 'var')
