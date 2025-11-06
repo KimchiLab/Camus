@@ -1,8 +1,16 @@
 %% PATHs: Go to script/code folder (vs temporarily add to path)
-dir_script = cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
-dir_github = fullfile(dir_script, '..', '..', '..');
-addpath(fullfile(dir_github, 'KimchiLabUtil', 'Matlab', 'Plot'));
-addpath(fullfile(dir_github, 'KimchiLabUtil', 'Matlab', 'Plot', 'cmap'));
+% Get Path of current script, which should be in a GitHub folder
+filePath = matlab.desktop.editor.getActiveFilename;
+[str_match, idx_start, idx_end] = regexpi(filePath, 'GitHub', 'match');
+github_dir = filePath(1:idx_end);
+% Add path across Windows or Mac formatting
+addpath(fullfile(github_dir, 'OpBoxPhysCamus', 'Code', 'Analysis')); % Location of OpBoxPhysCamus Repo
+addpath(fullfile(github_dir, 'KimchiLabUtil', 'Matlab', 'Plot')); % Plotting scripts
+addpath(fullfile(github_dir, 'KimchiLabUtil', 'Matlab', 'Plot', 'cmap')); % Plotting scripts
+% dir_script = cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
+% dir_github = fullfile(dir_script, '..', '..', '..');
+% addpath(fullfile(dir_github, 'KimchiLabUtil', 'Matlab', 'Plot'));
+% addpath(fullfile(dir_github, 'KimchiLabUtil', 'Matlab', 'Plot', 'cmap'));
 camus_dir = CamusDir();
 
 %% Load appropriate merged database file
@@ -109,11 +117,11 @@ col_bin_data = {
     % 'bin_Drinking'           
     % 'bin_NestletPresent'   
     % 'bin_NestletLikelihood'
-    'bin_NestletPresentMasked'
+    % 'bin_NestletPresentMasked'
     % 'bin_NestletVelocityMasked'
     % 'bin_TouchNestletMasked'       
     % 'bin_NestPresent'        
-    'bin_NestLikelihood'     
+    % 'bin_NestLikelihood'     
     % 'bin_TouchNest'          
     % 'bin_DistHeadToNestlet'
     % 'bin_DistHeadToNestletMasked'
