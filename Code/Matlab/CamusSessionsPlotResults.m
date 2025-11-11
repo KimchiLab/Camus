@@ -1,4 +1,4 @@
-function [h_fig, data, x_coords] = CamusSessionsPlotResults(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors, dir_save, size_fig)
+function [h_fig, data, x_coords] = CamusSessionsPlotResults(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors, dir_save, size_fig, col_sort)
 
 %% Define various groups & plot settings
 % Define basic plot settings
@@ -37,6 +37,11 @@ plotset.colormap = ColormapViridis();
 % plotset.colormap = mako();
 % plotset.colormap = crest();
 % plotset.colormap = flare();
+
+if exist('col_sort', 'var') && numel(col_sort)
+    plotset.sort_vals = tbl_sub.(col_sort);
+    plotset.flag_sort = true;
+end
 
 % plotset.groups = '';
 % plotset.colors = {ColorPicker('darkblue')};
@@ -208,9 +213,9 @@ for i_col_bin_data = 1:numel(col_bin_data)
     end
 
     % Plot data
-    % h_fig(i_col_bin_data) = figure('Windowstyle', 'docked');
-    h_fig(i_col_bin_data) = clf;
-    h_fig(i_col_bin_data).WindowStyle = 'docked';
+    h_fig(i_col_bin_data) = figure('Windowstyle', 'docked');
+    % h_fig(i_col_bin_data) = clf;
+    % h_fig(i_col_bin_data).WindowStyle = 'docked';
     [grid_raster, grid_peth, plotset] = PlotRastersImagePethStruct(data, x_coords, plotset);
 
     % X Axis: Ticks & label
@@ -274,8 +279,21 @@ for i_col_bin_data = 1:numel(col_bin_data)
         set(h_title, 'FontSize', plotset.font_size * 1.0);
         % Readjust title based on X limits
         title_width = h_title.Extent(3);
+        ver_matlab = ver('MATLAB');
+        date_matlab = datetime(ver_matlab.Date);
         if isduration(plotset.x_lim)
-            plot_width = diff(days(xlim(grid_peth)));
+            % Not yet clear when this will be specified as hours vs days
+            if strcmp(plotset.x_lim.Format, 'h')
+                plot_width = diff(hours(xlim(grid_peth)));
+            elseif strcmp(plotset.x_lim.Format, 'd')
+                plot_width = diff(days(xlim(grid_peth)));
+            elseif strcmp(plotset.x_lim.Format, 'm')
+                plot_width = diff(minutes(xlim(grid_peth)));
+            elseif strcmp(plotset.x_lim.Format, 's')
+                plot_width = diff(seconds(xlim(grid_peth)));
+            else
+                fprintf('Duration format %s not recognized!!!\n', plotset.x_lim.Format);
+            end
             if title_width > plot_width
                 title_font_ratio = plot_width / title_width;
                 set(h_title, 'FontSize', plotset.font_size * title_font_ratio);

@@ -184,7 +184,7 @@ end
 
 %% Load and Parse planned analyses
 % file_plan_xls = 'PlannedCamusAnalyses.xlsx';
-file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
+file_plan_xls = 'PlannedCamusAnalyses_EK2.xlsx';
 tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
 if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
     tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
@@ -204,9 +204,26 @@ for i_plan = 1:size(tbl_plan, 1)
     end
     idx_semicolon = [0, idx_semicolon];
 
-    mask = true(size(tbl_db, 1), 1);
+    tbl_restrict = tbl_db;
     fprintf('\nPlan %d/%d\n', i_plan, size(tbl_plan, 1));
+    mask = true(height(tbl_restrict), 1);
     fprintf('Pre-restrict: %d sessions\n', sum(mask));
+
+    % Use different Age Bin limits? Do this before possible AgeBin restrictions
+    if ~ismissing(tbl_plan.AgeEdges(i_plan))
+        bin_edges = str2num(tbl_plan.AgeEdges{i_plan});
+        [cat_count, cat_edge, cat_temp] = histcounts(tbl_restrict.Age_moEst_, bin_edges);
+        tbl_restrict.AgeBin = repmat("", size(tbl_restrict, 1), 1);
+        for i_cat = 1:numel(cat_count)
+            tbl_restrict.AgeBin(cat_temp == i_cat) = {sprintf('%2d-%2dmo', cat_edge(i_cat), round(cat_edge(i_cat+1)))};
+            % tbl_restrict.AgeBin(cat_temp == i_cat) = {sprintf('%2d-%2dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
+        end
+        mask_agebin_restrict = cellfun(@numel, tbl_restrict.AgeBin) > 0;
+        tbl_restrict = tbl_restrict(mask_agebin_restrict, :);
+        fprintf('Post-AgeBin restrict: %d sessions\n', sum(mask_agebin_restrict));
+    end
+    mask = true(height(tbl_restrict), 1);
+
     for i_crit = 1:numel(idx_compare)
         restrict_field = str_restrict_criteria(idx_semicolon(i_crit)+1 : idx_compare(i_crit)-1);
         if contains(str_restrict_criteria(idx_compare(i_crit)), '<')
@@ -225,22 +242,22 @@ for i_plan = 1:size(tbl_plan, 1)
         end
         idx_comma = [0, idx_comma];
         % OR logic within all possible field values
-        mask_field_restrict = false(size(tbl_db, 1), 1);
+        mask_field_restrict = false(height(tbl_restrict), 1);
 
         % Check if <= or >=
         for i_value = 1:numel(idx_comma)-1
             restrict_value = str_value(idx_comma(i_value)+1:idx_comma(i_value+1)-1);
-            if isnumeric(tbl_db.(restrict_field))
+            if isnumeric(tbl_restrict.(restrict_field))
                 switch(compare)
                     case('<')
-                        mask_temp_value = tbl_db.(restrict_field) <= str2double(restrict_value);
+                        mask_temp_value = tbl_restrict.(restrict_field) <= str2double(restrict_value);
                     case('>')
-                        mask_temp_value = tbl_db.(restrict_field) >= str2double(restrict_value);
+                        mask_temp_value = tbl_restrict.(restrict_field) >= str2double(restrict_value);
                     case('=')
-                        mask_temp_value = tbl_db.(restrict_field) == str2double(restrict_value);
+                        mask_temp_value = tbl_restrict.(restrict_field) == str2double(restrict_value);
                 end
             else
-                mask_temp_value = startsWith(tbl_db.(restrict_field), restrict_value);
+                mask_temp_value = startsWith(tbl_restrict.(restrict_field), restrict_value);
             end
             fprintf('Restrict Field=%s, Value(s)%c=%s: %d sessions\n', restrict_field, compare, restrict_value, sum(mask_temp_value));
             mask_field_restrict = mask_field_restrict | mask_temp_value;
@@ -251,7 +268,7 @@ for i_plan = 1:size(tbl_plan, 1)
         % fprintf('Temp mask: %d sessions\n', sum(mask));
     end
     fprintf('Post-restrict: %d sessions\n', sum(mask));
-    tbl_restrict = tbl_db(mask, :);
+    tbl_restrict = tbl_restrict(mask, :);
     if numel(tbl_restrict) == 0
         fprintf('Skipping to next analysis due to lack of sessions\n');
         continue;
@@ -295,16 +312,6 @@ for i_plan = 1:size(tbl_plan, 1)
         end
     end
 
-    % Use different Age Bin limits?
-    if ~ismissing(tbl_plan.AgeEdges(i_plan))
-        bin_edges = str2num(tbl_plan.AgeEdges{1});
-        [cat_count, cat_edge, cat_temp] = histcounts(tbl_restrict.Age_moEst_, bin_edges);
-        tbl_restrict.AgeBin = repmat("", size(tbl_restrict, 1), 1);
-        for i_cat = 1:numel(cat_count)
-            tbl_restrict.AgeBin(cat_temp == i_cat) = {sprintf('%2d-%2dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
-        end
-    end
-
     % Plot/Analyze restricted sessions
     str_title = sprintf('Restrict:%s; Group:%s; Time:%02dto%02dhr', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan}, hour_plot(1), hour_plot(2));
     if ~ismissing(tbl_plan.Colors(i_plan))
@@ -312,7 +319,8 @@ for i_plan = 1:size(tbl_plan, 1)
     else
         colors = [];
     end
-    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
+    % FigDocked;
+    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, [], [], field_sort);
     % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
