@@ -1,6 +1,12 @@
 %% PATHs: Go to script/code folder (vs temporarily add to path)
 cd(fileparts(matlab.desktop.editor.getActiveFilename)); % Go to script directory/folder
-camus_dir = CamusDir();
+camus_dir = CamusDir('Opal');
+% Get Path of current script, which should be in a GitHub folder
+filePath = matlab.desktop.editor.getActiveFilename;
+[str_match, idx_start, idx_end] = regexpi(filePath, 'GitHub', 'match');
+github_dir = filePath(1:idx_end);
+% Add path across Windows or Mac formatting
+addpath(fullfile(github_dir, 'KimchiLabUtil', 'Matlab', 'Plot')); % Plotting scripts
 
 %% Set Parameters for which Sessions to Analyze
 name_lightdark = {}; % For all leave empty
