@@ -38,7 +38,8 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20250508-151557.mat'; % all sessions to date with tau as F1 or F2
 % filename_load = 'CamusSessionsDbBinFeatures-20250522-160701.mat'; % all sessions to date with tau as F1 or F2
 % filename_load = 'CamusSessionsDbBinFeatures-20251010-034705.mat'; % all sessions to date with tau congenics, but missing a few error sessions
-filename_load = 'CamusSessionsDbBinFeatures-20251105-143416.mat'; % all sessions to date 
+% filename_load = 'CamusSessionsDbBinFeatures-20251105-143416.mat'; % all sessions to date 
+filename_load = 'CamusSessionsDbBinFeatures-20251224-000212.mat'; % all sessions to date (end 2025)
 
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
