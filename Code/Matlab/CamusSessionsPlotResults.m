@@ -37,6 +37,8 @@ plotset.colormap = ColormapViridis();
 % plotset.colormap = mako();
 % plotset.colormap = crest();
 % plotset.colormap = flare();
+plotset.colorbar = true;
+plotset.colorbar_scale = 1;
 
 if exist('col_sort', 'var') && numel(col_sort)
     plotset.sort_vals = tbl_sub.(col_sort);
@@ -115,7 +117,8 @@ plotset.line_color_sep = [0.9 0 0];
 % plotset.boundaries = [0.18 0.99, 0.08 0.95];
 % plotset.boundaries = [0.18 0.97, 0.10 0.95];
 plotset.boundaries = [0.15 0.97, 0.13 0.96];
-plotset.margins = [0.02 0.02 0.02];
+% plotset.margins = [0.02 0.02 0.02];
+plotset.margins = [0.02 0.02 0.05];
 plotset.frac_raster_vert = 0.4;
 plotset.c_lim_percentile = 5; % Percentile for color limits
 % plotset.plot_individual = true;
@@ -123,8 +126,8 @@ plotset.c_lim_percentile = 5; % Percentile for color limits
 plotset.legend_font_size = 14;
 
 % If you want to display mouse IDs next to each row:
-plotset.flag_text_raster_labels = true;
-% plotset.flag_text_raster_labels = false;
+% plotset.flag_text_raster_labels = true;
+plotset.flag_text_raster_labels = false;
 % plotset.text_raster_labels = tbl_sub.MouseID;
 temp_mat = cell2mat(tbl_sub{:, {'MouseID', 'Sex'}});
 plotset.text_raster_labels = mat2cell(temp_mat, ones(height(temp_mat), 1), width(temp_mat));
@@ -233,7 +236,6 @@ for i_col_bin_data = 1:numel(col_bin_data)
         fprintf('Warning: Unable to switch x axis to duration format\n');
         set(grid_raster, 'XTick', hours(get(grid_peth, 'XTick')));
     end
-    grid_raster.XTickLabel = '';
     if isduration(plotset.x_lim(end))
         if hours(plotset.x_lim(end)) <= 3
             grid_peth.XTick = hours(0:0.25:hours(plotset.x_lim(end)));
@@ -265,6 +267,12 @@ for i_col_bin_data = 1:numel(col_bin_data)
             xlabel(grid_peth, 'Time of session (days)')
         end
         set(grid_raster, 'XTick', get(grid_peth, 'XTick'));
+        set(grid_raster, 'XTickLabel', get(grid_peth, 'XTickLabel'));
+        grid_raster.XTickLabel = ''; % causes problems with colorbar alignments
+        raster_pos = grid_raster.Position;
+        peth_pos = grid_peth.Position;
+        raster_pos(3) = peth_pos(3); % Match width
+        grid_raster.Position = raster_pos;
     end
 
     % Plot Title
@@ -308,6 +316,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
     end
 
     plotset.h_legend.FontSize = plotset.font_size;
+    plotset.h_colorbar_raster.FontSize = plotset.font_size/2;
 
     % Y axis adjustment
     % grid_peth.YLim = [-inf inf];
