@@ -327,8 +327,11 @@ for i_col_bin_data = 1:numel(col_bin_data)
         if contains(col_data, 'Velocity', 'IgnoreCase', true)
             grid_peth.YLim = [0 200];
             grid_raster.CLim = grid_peth.YLim; % Adjust/map set y limits
-        elseif contains(col_data, 'nest', 'IgnoreCase', true)
+        elseif contains(col_data, 'NestLike', 'IgnoreCase', true)
             grid_peth.YLim = [0 0.8];
+            grid_raster.CLim = grid_peth.YLim; % Adjust/map set y limits
+        elseif contains(col_data, 'nest', 'IgnoreCase', true)
+            grid_peth.YLim = [0 1];
             grid_raster.CLim = grid_peth.YLim; % Adjust/map set y limits
         else
             % Use regular limits
