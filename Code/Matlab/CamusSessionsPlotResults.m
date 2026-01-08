@@ -124,6 +124,7 @@ plotset.c_lim_percentile = 5; % Percentile for color limits
 % plotset.plot_individual = true;
 % plotset.smooth_win = 30;
 plotset.legend_font_size = 14;
+plotset.color_bg = repmat(0.99 , 1, 3);
 
 % If you want to display mouse IDs next to each row:
 % plotset.flag_text_raster_labels = true;
@@ -388,6 +389,8 @@ for i_col_bin_data = 1:numel(col_bin_data)
     if ~exist('size_fig', 'var')
         size_fig = [];
     end
+
+    % pause(1); % To allow settings to "take" before saving
     ExportPNG(fullfile(dir_save, filename_fig), size_fig);
     % ExportPicFullOrient(fullfile(camus_dir.fig, filename_fig));
 end
