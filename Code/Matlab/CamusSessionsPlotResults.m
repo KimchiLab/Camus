@@ -37,6 +37,8 @@ plotset.colormap = ColormapViridis();
 % plotset.colormap = mako();
 % plotset.colormap = crest();
 % plotset.colormap = flare();
+plotset.colorbar = true;
+plotset.colorbar_scale = 1;
 
 if exist('col_sort', 'var') && numel(col_sort)
     plotset.sort_vals = tbl_sub.(col_sort);
@@ -114,22 +116,29 @@ plotset.line_color_sep = [0.9 0 0];
 % plotset.boundaries = [0.13 0.97, 0.08 0.95];
 % plotset.boundaries = [0.18 0.99, 0.08 0.95];
 % plotset.boundaries = [0.18 0.97, 0.10 0.95];
-plotset.boundaries = [0.15 0.98, 0.13 0.96];
-plotset.margins = [0.02 0.02 0.02];
+plotset.boundaries = [0.15 0.97, 0.13 0.96];
+% plotset.margins = [0.02 0.02 0.02];
+plotset.margins = [0.02 0.02 0.05];
 plotset.frac_raster_vert = 0.4;
 plotset.c_lim_percentile = 5; % Percentile for color limits
 % plotset.plot_individual = true;
 % plotset.smooth_win = 30;
 plotset.legend_font_size = 14;
+plotset.color_bg = repmat(0.99 , 1, 3);
 
 % If you want to display mouse IDs next to each row:
 % plotset.flag_text_raster_labels = true;
 plotset.flag_text_raster_labels = false;
-plotset.text_raster_labels = tbl_sub.MouseID;
+% plotset.text_raster_labels = tbl_sub.MouseID;
+temp_mat = cell2mat(tbl_sub{:, {'MouseID', 'Sex'}});
+plotset.text_raster_labels = mat2cell(temp_mat, ones(height(temp_mat), 1), width(temp_mat));
 
 % If you want to display color bar "keys" next to groups of rows
 plotset.flag_line_label = true;
 plotset.line_label_width = 15;
+
+% If you want present y_limits based on field, set below
+plotset.flag_y_limits = true;
 
 %% Prep/reformat data
 if ~exist('dur_bin_new', 'var')
@@ -228,7 +237,6 @@ for i_col_bin_data = 1:numel(col_bin_data)
         fprintf('Warning: Unable to switch x axis to duration format\n');
         set(grid_raster, 'XTick', hours(get(grid_peth, 'XTick')));
     end
-    grid_raster.XTickLabel = '';
     if isduration(plotset.x_lim(end))
         if hours(plotset.x_lim(end)) <= 3
             grid_peth.XTick = hours(0:0.25:hours(plotset.x_lim(end)));
@@ -260,6 +268,12 @@ for i_col_bin_data = 1:numel(col_bin_data)
             xlabel(grid_peth, 'Time of session (days)')
         end
         set(grid_raster, 'XTick', get(grid_peth, 'XTick'));
+        set(grid_raster, 'XTickLabel', get(grid_peth, 'XTickLabel'));
+        grid_raster.XTickLabel = ''; % causes problems with colorbar alignments
+        raster_pos = grid_raster.Position;
+        peth_pos = grid_peth.Position;
+        raster_pos(3) = peth_pos(3); % Match width
+        grid_raster.Position = raster_pos;
     end
 
     % Plot Title
@@ -303,10 +317,27 @@ for i_col_bin_data = 1:numel(col_bin_data)
     end
 
     plotset.h_legend.FontSize = plotset.font_size;
+    plotset.h_colorbar_raster.FontSize = plotset.font_size/2;
 
     % Y axis adjustment
     % grid_peth.YLim = [-inf inf];
     grid_peth.YLim = [plotset.mid_data_min, plotset.mid_data_max];
+
+    % Set some standardized y limits
+    if plotset.flag_y_limits
+        if contains(col_data, 'Velocity', 'IgnoreCase', true)
+            grid_peth.YLim = [0 200];
+            grid_raster.CLim = grid_peth.YLim; % Adjust/map set y limits
+        elseif contains(col_data, 'NestLike', 'IgnoreCase', true)
+            grid_peth.YLim = [0 0.8];
+            grid_raster.CLim = grid_peth.YLim; % Adjust/map set y limits
+        elseif contains(col_data, 'nest', 'IgnoreCase', true)
+            grid_peth.YLim = [0 1];
+            grid_raster.CLim = grid_peth.YLim; % Adjust/map set y limits
+        else
+            % Use regular limits
+        end
+    end
 
     % Plot dark gray patches where lights are off
     hours_lightsoff = [9 21];
@@ -319,6 +350,9 @@ for i_col_bin_data = 1:numel(col_bin_data)
     y_lim = YLimFromDataGCA(grid_peth);
     if grid_peth.YLim(1) == 0
         y_lim(1) = 0;
+    end
+    if grid_peth.YLim(2) > y_lim(2)
+        y_lim(2) = grid_peth.YLim(2);
     end
     clear h_patch;
     for i_patch = 1:numel(dt_on)
@@ -356,6 +390,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
         size_fig = [];
     end
 
+    % pause(1); % To allow settings to "take" before saving
     ExportPNG(fullfile(dir_save, filename_fig), size_fig);
     % ExportPicFullOrient(fullfile(camus_dir.fig, filename_fig));
 end

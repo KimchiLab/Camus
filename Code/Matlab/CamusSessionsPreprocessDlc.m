@@ -156,6 +156,9 @@ for i_row = 1:size(tbl_sub, 1)
         end
         dir_save = fullfile(camus_dir.data_parent, 'Summary');
         fprintf('Saving as %s in %s...\n', file_merge_dlc, dir_save);
+        if ~exist(dir_save, 'dir')
+            mkdir(dir_save);
+        end
         save(fullfile(dir_save, file_merge_dlc), 'tbl_file', 'tbl_dlc', 'hour_limit', '-mat', '-v7.3');
     end
     %     t_row = t_row.UpdateStep;

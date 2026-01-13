@@ -38,7 +38,9 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20250508-151557.mat'; % all sessions to date with tau as F1 or F2
 % filename_load = 'CamusSessionsDbBinFeatures-20250522-160701.mat'; % all sessions to date with tau as F1 or F2
 % filename_load = 'CamusSessionsDbBinFeatures-20251010-034705.mat'; % all sessions to date with tau congenics, but missing a few error sessions
-filename_load = 'CamusSessionsDbBinFeatures-20251105-143416.mat'; % all sessions to date 
+% filename_load = 'CamusSessionsDbBinFeatures-20251105-143416.mat'; % all sessions to date 
+%  filename_load = 'CamusSessionsDbBinFeatures-20251224-000212.mat'; % all sessions to date (end 2025)
+filename_load = 'CamusSessionsDbBinFeatures-20250128-175730.mat'; % Awatramani Lab 
 
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
@@ -116,11 +118,11 @@ col_bin_data = {
     % 'bin_MouseCenter_x'
     % 'bin_MouseCenter_y'
     'bin_Velocity'
-    % 'bin_Feeding'            
-    % 'bin_Drinking'           
+    'bin_Feeding'            
+    'bin_Drinking'           
     % 'bin_NestletPresent'   
     % 'bin_NestletLikelihood'
-    % 'bin_NestletPresentMasked'
+    'bin_NestletPresentMasked'
     % 'bin_NestletVelocityMasked'
     % 'bin_TouchNestletMasked'       
     % 'bin_NestPresent'        
@@ -136,8 +138,8 @@ col_bin_data = {
 % Reformat bins if needed: Only applies if nothing specified in PlannedAnalysis spreadsheet
 % dur_bin_new = dur_bin;
 % dur_bin_new = minutes(1); % To rebin
-dur_bin_new = minutes(10); % To rebin
-% dur_bin_new = minutes(30); % To rebin
+% dur_bin_new = minutes(10); % To rebin
+dur_bin_new = minutes(30); % To rebin
 % dur_bin_new = hours(1); % To rebin
 % dur_bin_new = hours(2); % To rebin
 % dur_bin_new = hours(4); % To rebin
@@ -184,7 +186,7 @@ end
 
 %% Load and Parse planned analyses
 % file_plan_xls = 'PlannedCamusAnalyses.xlsx';
-file_plan_xls = 'PlannedCamusAnalyses_EK2.xlsx';
+file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
 tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
 if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
     tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
