@@ -116,7 +116,7 @@ plotset.line_color_sep = [0.9 0 0];
 % plotset.boundaries = [0.13 0.97, 0.08 0.95];
 % plotset.boundaries = [0.18 0.99, 0.08 0.95];
 % plotset.boundaries = [0.18 0.97, 0.10 0.95];
-plotset.boundaries = [0.15 0.97, 0.13 0.96];
+plotset.boundaries = [0.2 0.98, 0.13 0.96];
 % plotset.margins = [0.02 0.02 0.02];
 plotset.margins = [0.02 0.02 0.05];
 plotset.frac_raster_vert = 0.4;
@@ -328,8 +328,8 @@ for i_col_bin_data = 1:numel(col_bin_data)
         if contains(col_data, 'Velocity', 'IgnoreCase', true)
             grid_peth.YLim = [0 200];
             grid_raster.CLim = grid_peth.YLim; % Adjust/map set y limits
-        elseif contains(col_data, 'NestLike', 'IgnoreCase', true)
-            grid_peth.YLim = [0 0.8];
+        elseif contains(col_data, 'Likelihood', 'IgnoreCase', true)
+            grid_peth.YLim = [0 1];
             grid_raster.CLim = grid_peth.YLim; % Adjust/map set y limits
         elseif contains(col_data, 'nest', 'IgnoreCase', true)
             grid_peth.YLim = [0 1];
@@ -378,6 +378,9 @@ for i_col_bin_data = 1:numel(col_bin_data)
     if ~exist('dir_save', 'var') || isempty(dir_save)
         camus_dir = CamusDir();
         dir_save = camus_dir.fig;
+    end
+    if ~exist(dir_save, 'dir')
+        mkdir(dir_save)
     end
     filename_fig = sprintf('%s__%s__Bin%s__Hour%dto%d', ...
         temp_filename, ...

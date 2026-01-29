@@ -25,7 +25,7 @@ end
 
 % Choose which file to load
 % filename_load = tbl_log.Filename{end}; % Loads last merged file
-filename_load = 'CamusSessionsDbBinFeatures-20251118-013353.mat'; % Specify file 
+filename_load = 'CamusSessionsDbBinFeatures-20260128-235848.mat'; % Specify file 
 
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
@@ -107,7 +107,7 @@ col_bin_data = {
     % 'bin_Drinking'           
     % 'bin_NestletPresent'   
     % 'bin_NestletLikelihood'
-    % 'bin_NestletPresentMasked'
+    'bin_NestletPresentMasked'
     % 'bin_NestletVelocityMasked'
     % 'bin_TouchNestletMasked'       
     % 'bin_NestPresent'        
@@ -140,7 +140,7 @@ for i_remove = 1:numel(str_remove)
 end
 
 % Temporarily abbreviate/shorten text field
-str_shorten = {'LPS', 'Scop', 'Sal', 'Poly I:C', 'cfosLPS', 'cfosSal'};
+str_shorten = {'LPS', 'Scop', 'Sal', 'Poly I:C', 'cfosLPS', 'cfosSal', 'Veh', 'Tam'};
 for i_short = 1:numel(str_shorten)
     mask_string = startsWith(tbl_db.SubAbbrev, str_shorten{i_short}, 'IgnoreCase', true);
     tbl_db.SubAbbrev(mask_string) = repmat(str_shorten(i_short), sum(mask_string), 1);
@@ -306,7 +306,7 @@ for i_plan = 1:size(tbl_plan, 1)
         colors = [];
     end
     % FigDocked;
-    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, [], [], field_sort);
+    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, camus_dir.fig, [], field_sort);
     % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
