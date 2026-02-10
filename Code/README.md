@@ -61,3 +61,17 @@ Right click and copy this value
 Paste the value to the CamusInfo.csv file   
 
 Please note that windows will typically assign the same Device instance path to any camera of the same type connected to a specific USB port. To keep things stable, always connect the same intended camera to the same USB port. It can be helpful to label the port and any USB cable and camera with the intended number.  
+
+
+### Adjusting Capture Settings
+Capture settings are set by the following line in camus.py,  
+cap_set, CAP_CODEC = camus_util.camus_capture_settings(device_name, led_type)  
+which calls a utility function from camus_util.py  
+
+This function will preselect camera settings based on the camera device_name and capture settings based on the led_type, for example:  
+        if led_type == "Spinel":  
+            # Spinel LEDs 120 degrees x 2  
+            cap_set.update({"exposure": -8.0})  # Range -1.0 to -13.0; Default -6.0; EXP_TIME=2^(-EXP_VAL), so -6=15.6ms, -7=7.8ms, -8=3.9ms  
+            cap_set.update({"brightness": 12.0})  # Range -64.0 to 64.0; Default 0.0  
+
+Images can be made darker by making the exposure setting more negative (less time to capture an image) or by decreasing the brightness. We recommend trying a few settings to optimize contrast and avoiding over/under saturation of the camera.
