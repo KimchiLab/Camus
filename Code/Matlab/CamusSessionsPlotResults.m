@@ -129,6 +129,7 @@ plotset.color_bg = repmat(0.99 , 1, 3);
 % If you want to display mouse IDs next to each row:
 % plotset.flag_text_raster_labels = true;
 plotset.flag_text_raster_labels = false;
+% plotset.text_raster_labels_side = 'left';
 % plotset.text_raster_labels = tbl_sub.MouseID;
 temp_mat = cell2mat(tbl_sub{:, {'MouseID', 'Sex'}});
 plotset.text_raster_labels = mat2cell(temp_mat, ones(height(temp_mat), 1), width(temp_mat));

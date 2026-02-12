@@ -25,7 +25,7 @@ end
 
 % Choose which file to load
 % filename_load = tbl_log.Filename{end}; % Loads last merged file
-filename_load = 'CamusSessionsDbBinFeatures-20260128-235848.mat'; % Specify file 
+filename_load = 'CamusSessionsDbBinFeatures-20260212-090040.mat'; % Specify file 
 
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
