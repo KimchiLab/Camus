@@ -37,7 +37,8 @@ plotset.colormap = ColormapViridis();
 % plotset.colormap = mako();
 % plotset.colormap = crest();
 % plotset.colormap = flare();
-plotset.colorbar = true;
+% plotset.colorbar = true;
+plotset.colorbar = false;
 plotset.colorbar_scale = 1;
 
 if exist('col_sort', 'var') && numel(col_sort)
@@ -127,8 +128,8 @@ plotset.legend_font_size = 14;
 plotset.color_bg = repmat(0.99 , 1, 3);
 
 % If you want to display mouse IDs next to each row:
-% plotset.flag_text_raster_labels = true;
-plotset.flag_text_raster_labels = false;
+plotset.flag_text_raster_labels = true;
+% plotset.flag_text_raster_labels = false;
 % plotset.text_raster_labels_side = 'left';
 plotset.text_raster_labels = tbl_sub.MouseID;
 % temp_mat = cell2mat(tbl_sub{:, {'MouseID', 'Sex'}}); % Doesn't work with mix of numbers and letters
