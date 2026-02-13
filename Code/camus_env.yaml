@@ -12,4 +12,4 @@ dependencies:
   - openpyxl=3.0.10
   - pip=25.1.1
   - pip:
-    - opencv-contrib-python=4.11.0.86
+    - opencv-contrib-python==4.11.0.86
