@@ -60,7 +60,7 @@
       ],
       "drc_exclusions": [
         [
-          "lib_footprint_mismatch|228071500|99987300|4128cfe4-352e-471f-874e-8afdda3f1693|00000000-0000-0000-0000-000000000000",
+          "lib_footprint_mismatch|227071500|101286899|4128cfe4-352e-471f-874e-8afdda3f1693|00000000-0000-0000-0000-000000000000",
           ""
         ]
       ],
@@ -470,7 +470,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "camus_LED_board.kicad_pro",
+    "filename": "camus_LED_board_v1-5.kicad_pro",
     "version": 3
   },
   "net_settings": {
