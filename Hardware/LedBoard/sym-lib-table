@@ -1,0 +1,11 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "camus_LED_board-eagle-import")(type "KiCad")(uri "${KIPRJMOD}/camus_LED_board-eagle-import.kicad_sym")(options "")(descr ""))
+  (lib (name "VSMY3850X01-GS08")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/VSMY3850X01-GS08/2025-10-07_16-23-18.kicad_sym")(options "")(descr ""))
+  (lib (name "LED8102SXTTR")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/LED8102SXTTR/2025-10-07_17-09-21.kicad_sym")(options "")(descr "LED Driver IC 8 Output Linear PWM Dimming 100mA 16-HTSSOP"))
+  (lib (name "B2B-PH-SM4-TB")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/B2B-PH-SM4-TB/B2B-PH-SM4-TB.kicad_sym")(options "")(descr "JST Connector"))
+  (lib (name "TPS923650D2")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/TPS923650D2DGNR/2025-10-14_19-00-32.kicad_sym")(options "")(descr ""))
+  (lib (name "LM3671MF-3.3")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/LM3671MF_3_3_NOPB/LM3671MF-3.3.kicad_sym")(options "")(descr ""))
+  (lib (name "TPS62827DMQR")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/TPS62827DMQR/TPS62827DMQR.kicad_sym")(options "")(descr ""))
+  (lib (name "LD1117S33TR")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/LD1117S33TR/LD1117S33TR.kicad_sym")(options "")(descr ""))
+)

@@ -1,0 +1,11 @@
+Reference,Qty,Bulk Qty,Value,DNP,Digikey Number,Manufacturer ID,Manufacturer,Exclude from BOM,Exclude from Board,Footprint,Datasheet
+CR1,1,5,LD1117S33TR,,497-1242-1-ND,LD1117S33TR,STMicroelectronics,,,LD1117S33TR:SOT-223_STM,https://www.st.com/resource/en/datasheet/ld1117.pdf
+"C_IN1,C_OUT1,C_OUT2",3,15,22u,,1276-CL21A226MAYNNNECT-ND,CL21A226MAYNNNE,Samsung Electro-Mechanics,,,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,~
+C_OUT3,1,5,120p,,399-C0603C121K4RACAUTOCT-ND,C0603C121K4RACAUTO,KEMET,,,Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder,~
+J1,1,5,B2B-PH-SM4-TBLFSN,,455-B2B-PH-SM4-TBCT-ND,B2B-PH-SM4-TBLFSN,JST Sales America Inc.,,,B2B-PH-SM4-TB:CONN_B2B-PH-SM4-TBLFSN_JST,B2B-PH-SM4-TBLFSN
+L1,1,5,0.47u,,1276-6944-1-ND,CIGT252010LMR47MNE,Samsung Electro-Mechanics,,,Inductor_SMD:L_1008_2520Metric_Pad1.43x2.20mm_HandSolder,https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2546/CIGT252010LMR47MNE_Spec.pdf
+"LED1,LED2,LED3,LED4,LED5,LED6,LED7,LED8,LED9,LED10,LED11,LED12",12,36,SE03-LP2835S-14100,,4061-SE03-LP2835S-14100CT-ND,SE03-LP2835S-14100,"XSSY Optoelectronics Co.,Ltd.",,,VSMY3850X01-GS08:SE03-LP2835S-14100,https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf
+"R1,R2,R3",3,15,100k,,541-100KHCT-ND,CRCW0603100KFKEA,Vishay Dale,,,Resistor_SMD:R_0603_1608Metric,https://www.vishay.com/docs/20035/dcrcwe3.pdf
+R4,1,5,1.4,,541-1.40HHCT-ND,CRCW06031R40FKEA,Vishay Dale,,,Resistor_SMD:R_0603_1608Metric,https://www.ctscorp.com/Files/DataSheets/Passives/Resistors/CTS-Resistors-73Lx-73Ex-Series-Datasheet.pdf
+U1,1,5,TPS62827DMQR,,296-TPS62827DMQRCT-ND,TPS62827DMQR,Texas Instruments,,,TPS62827DMQR:DMQ0006A,https://www.ti.com/lit/gpn/tps62827
+L1_backup,1,5,2.2u,1,1276-6933-1-ND,CIGW252010GL2R2MNE,Samsung Electro-Mechanics,,1,Inductor_SMD:L_1008_2520Metric_Pad1.43x2.20mm_HandSolder,https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2175/CIGW252010GL2R2MNE_Spec.pdf

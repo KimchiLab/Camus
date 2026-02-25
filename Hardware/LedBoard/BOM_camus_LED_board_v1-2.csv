@@ -1,0 +1,8 @@
+Reference,Single Brd Qty,Multi Board Qty,Digikey ID,Manufacturer,Manufacturer ID,Value,DNP,Exclude from BOM,Exclude from Board,Footprint,Datasheet
+C_IN1,1,5,490-GRM188Z71C475KE21DCT-ND,Murata Electronics,GRM188Z71C475KE21D,4.7u,,,,Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder,https://search.murata.co.jp/Ceramy/image/img/A01X/G101/ENG/GRM188Z71C475KE21-01A.pdf
+C_OUT1,1,5,1276-1804-1-ND,Samsung Electro-Mechanics,CL31B106KAHNNNE,10u,,,,Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/658/CL31B106KAHNNNE_Spec.pdf
+J1,1,5,455-B2B-PH-SM4-TBCT-ND,JST Sales America Inc.,B2B-PH-SM4-TBLFSN,,,,,B2B-PH-SM4-TB:CONN_B2B-PH-SM4-TBLFSN_JST,https://www.jst-mfg.com/product/pdf/eng/ePH.pdf
+L1,1,5,587-LSEUC2520KKT2R2MCT-ND,Taiyo Yuden,LSEUC2520KKT2R2M,2.2u,,,,Inductor_SMD:L_1008_2520Metric_Pad1.43x2.20mm_HandSolder,https://ds.yuden.co.jp/TYCOMPAS/ut/detail?u=M&pn=LSEUC2520KKT2R2M
+"LED1,LED2,LED3,LED4,LED5,LED6,LED7,LED8,LED9,LED10,LED11,LED12",12,42,4061-SE03-LP2835S-14100CT-ND,"XSSY Optoelectronics Co.,Ltd.",SE03-LP2835S-14100,,,,,VSMY3850X01-GS08:SE03-LP2835S-14100,https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf
+R1,1,5,60-73L2R20JCT-ND,CTS Resistor Products,73L2R20J,0.2,,,,Resistor_SMD:R_0603_1608Metric,https://www.ctscorp.com/Files/DataSheets/Passives/Resistors/CTS-Resistors-73Lx-73Ex-Series-Datasheet.pdf
+U1,1,5,LM3671MF-3.3/NOPBCT-ND,Texas Instruments,LM3671MF-3.3/NOPB,,,,,LM3671MF_3_3_NOPB:SOT95P280X145-5N,https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Flm3671
