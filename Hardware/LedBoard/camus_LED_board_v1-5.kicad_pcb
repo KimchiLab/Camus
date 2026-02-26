@@ -7577,6 +7577,44 @@
 	(dimension
 		(type orthogonal)
 		(layer "Cmts.User")
+		(uuid "05124383-1b8b-4d81-97b3-a5d8138039d1")
+		(pts
+			(xy 204 109.0025) (xy 207 109.0025)
+		)
+		(height -8.0025)
+		(orientation 0)
+		(format
+			(prefix "")
+			(suffix "")
+			(units 3)
+			(units_format 0)
+			(precision 4)
+			(suppress_zeroes yes)
+		)
+		(style
+			(thickness 0.1)
+			(arrow_length 1.27)
+			(text_position_mode 0)
+			(arrow_direction outward)
+			(extension_height 0.58642)
+			(extension_offset 0.5)
+			(keep_text_aligned yes)
+		)
+		(gr_text "3"
+			(at 205.5 99.85 0)
+			(layer "Cmts.User")
+			(uuid "05124383-1b8b-4d81-97b3-a5d8138039d1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+	)
+	(dimension
+		(type orthogonal)
+		(layer "Cmts.User")
 		(uuid "0678176f-03f3-4b77-ba7e-ae571a47ab1b")
 		(pts
 			(xy 204 109.0025) (xy 193 124.0025)
@@ -7681,44 +7719,6 @@
 			(at 223.50055 135.3525 0)
 			(layer "Cmts.User")
 			(uuid "38c6d47c-507f-4650-9d6a-9b7ccef8d45a")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-	)
-	(dimension
-		(type orthogonal)
-		(layer "Cmts.User")
-		(uuid "6083cd87-07fe-4b1d-a095-593c3f6f42a0")
-		(pts
-			(xy 204 109.0025) (xy 207 109.0025)
-		)
-		(height 11)
-		(orientation 0)
-		(format
-			(prefix "")
-			(suffix "")
-			(units 3)
-			(units_format 0)
-			(precision 4)
-			(suppress_zeroes yes)
-		)
-		(style
-			(thickness 0.1)
-			(arrow_length 1.27)
-			(text_position_mode 0)
-			(arrow_direction outward)
-			(extension_height 0.58642)
-			(extension_offset 0.5)
-			(keep_text_aligned yes)
-		)
-		(gr_text "3"
-			(at 205.5 118.8525 0)
-			(layer "Cmts.User")
-			(uuid "6083cd87-07fe-4b1d-a095-593c3f6f42a0")
 			(effects
 				(font
 					(size 1 1)
