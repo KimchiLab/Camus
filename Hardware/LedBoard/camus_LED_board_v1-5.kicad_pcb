@@ -149,7 +149,7 @@
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED10"
-			(at 0 -2.5 347.2)
+			(at 0 -2.5 167.2)
 			(layer "F.SilkS")
 			(uuid "4374a2b3-3a95-4bac-b9e0-ea56ad0eb857")
 			(effects
@@ -160,7 +160,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 0 2.5 347.2)
+			(at 0 2.5 167.2)
 			(layer "F.Fab")
 			(uuid "d81a20a5-393e-45c6-9311-5d966df5f14c")
 			(effects
@@ -171,7 +171,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 347.2)
+			(at 0 0 167.2)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "3897412c-3d70-497e-9774-a9343c58a2f1")
@@ -183,13 +183,39 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 347.2)
+			(at 0 0 167.2)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "e70a83a3-8237-4f2b-9830-f10f55d9ea3e")
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fe126ebe-baf2-47e5-906a-0f2396b26560")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9f921950-ee7e-45bc-bdc9-01857edb8f81")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -319,7 +345,7 @@
 			(uuid "6a3777a8-2c0a-43be-bd4a-fcee52e11c79")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 347.2)
+			(at 0 0 167.2)
 			(layer "F.Fab")
 			(uuid "88d6adcd-3fcd-48d2-a802-0fe86d6d4524")
 			(effects
@@ -369,7 +395,7 @@
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED11"
-			(at -0.578026 -2.734664 321.5)
+			(at -0.578026 -2.734664 141.5)
 			(layer "F.SilkS")
 			(uuid "48e667d2-f702-490b-9ae6-024d387becff")
 			(effects
@@ -380,7 +406,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at -0.000001 2.5 321.5)
+			(at -0.000001 2.5 141.5)
 			(layer "F.Fab")
 			(uuid "6cf48b73-4c31-47b9-bb61-8d0379f39a38")
 			(effects
@@ -391,7 +417,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 321.5)
+			(at 0 0 141.5)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "16dbffc0-062e-4adb-b943-1084f459b8ef")
@@ -403,13 +429,39 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 321.5)
+			(at 0 0 141.5)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "44362b41-6e94-4fc5-a948-0bca58735bf2")
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d4ba7ba6-cfd0-432e-8551-1c6bded91a28")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2555f60e-6375-408f-93cd-fb48e6c712ee")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -539,7 +591,7 @@
 			(uuid "a6f445d4-3b7a-4d72-bf21-3cfb2b54db55")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 321.5)
+			(at 0 0 141.5)
 			(layer "F.Fab")
 			(uuid "984c8d00-fca0-4b5b-83b2-4847f53f4390")
 			(effects
@@ -630,6 +682,32 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8eab1558-5d8f-41d8-9b15-d067abbb5636")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f3b1e64d-9bf8-4b8c-807d-4564085699eb")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -854,6 +932,32 @@
 				)
 			)
 		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "858dfb6d-8c3b-4e7f-98ce-67647a0fa111")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ba774115-67e5-4794-8bff-eaa9f145cefc")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/9ad9bb0a-65fc-4af4-8e9b-e75b789511b7")
 		(sheetname "/")
 		(sheetfile "camus_LED_board.kicad_sch")
@@ -1070,6 +1174,32 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3aa94f2c-a55d-4a55-ab6c-711f8220fd1e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8f1eb5f1-a88f-4ec2-8786-3af1dd7ba9ff")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -1294,6 +1424,32 @@
 				)
 			)
 		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "48c42bf6-8c14-4faa-9e64-053278ede9dd")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "24944b5e-d28b-465e-a041-60547e730a84")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/b6853cbf-acd4-496c-beee-95f819f11dec")
 		(sheetname "/")
 		(sheetfile "camus_LED_board.kicad_sch")
@@ -1469,7 +1625,7 @@
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED6"
-			(at 2.503265 -2.443395 244.2)
+			(at 2.503265 -2.443395 64.2)
 			(layer "F.SilkS")
 			(uuid "ed5838b8-38c6-4ab9-8885-04dcc8a0bdfa")
 			(effects
@@ -1480,7 +1636,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 0 2.5 244.2)
+			(at 0 2.5 64.2)
 			(layer "F.Fab")
 			(uuid "bed626ac-b3a4-4309-bede-bc8a422f04c9")
 			(effects
@@ -1491,7 +1647,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 244.2)
+			(at 0 0 64.2)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "4adc11a6-6ca0-4233-b308-6e482eedc938")
@@ -1503,13 +1659,39 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 244.2)
+			(at 0 0 64.2)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "fc608611-1fd4-4166-8e38-06b35a9d4921")
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "930fca86-5297-4c8b-9653-3f6ffd8e16fb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "77901803-5068-4c06-b43d-cb0fa33a3893")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -1639,7 +1821,7 @@
 			(uuid "e7063f60-6e4e-4f56-8363-6c6d38cd0a5f")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 244.2)
+			(at 0 0 64.2)
 			(layer "F.Fab")
 			(uuid "04698b99-940a-4290-b71f-3ed7dc733aa2")
 			(effects
@@ -1689,7 +1871,7 @@
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED5"
-			(at -0.000001 -2.5 218.5)
+			(at -0.000001 -2.5 38.5)
 			(layer "F.SilkS")
 			(uuid "6d64c86d-541c-40ca-9ca1-0581c71ebe5a")
 			(effects
@@ -1700,7 +1882,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 0.000001 2.5 218.5)
+			(at 0.000001 2.5 38.5)
 			(layer "F.Fab")
 			(uuid "612aa1fd-4b1e-4930-9b43-325fffccac72")
 			(effects
@@ -1711,7 +1893,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 218.5)
+			(at 0 0 38.5)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "0984e971-209d-4da0-9333-15a6599f5213")
@@ -1723,13 +1905,39 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 218.5)
+			(at 0 0 38.5)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "a3d6e86a-f8b1-437e-8cb3-ba1d5c6f4859")
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2a7ee22b-d680-4e92-ac00-980c0d737527")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a7d68c66-6a82-440e-a341-2da5e6c069e4")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -1859,7 +2067,7 @@
 			(uuid "b5bf926c-9e9b-4086-97cd-66dddeb906ed")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 218.5)
+			(at 0 0 38.5)
 			(layer "F.Fab")
 			(uuid "ad47b076-2942-47e6-bf21-ff65c0b37ec3")
 			(effects
@@ -1950,6 +2158,32 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f87f79f8-fb98-4d6a-b689-c798d6b0c630")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "02018ca4-9853-44a2-820d-60b617430ace")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -2125,11 +2359,11 @@
 	(footprint "VSMY3850X01-GS08:SE03-LP2835S-14100"
 		(layer "F.Cu")
 		(uuid "cef91d9d-6e8e-4540-aa02-a11045f6fe51")
-		(at 197.112536 92.630455 -64.2)
+		(at 197.112536 92.630455 -64.199)
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED12"
-			(at -0.478228 -2.882983 295.801)
+			(at -0.478229 -2.882984 115.802)
 			(layer "F.SilkS")
 			(uuid "6062f75f-7bf9-4263-8fed-f3c2022ced93")
 			(effects
@@ -2140,7 +2374,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 0 2.5 295.8)
+			(at 0 2.5 115.801)
 			(layer "F.Fab")
 			(uuid "fff4c667-bdff-4d2a-952b-de8de3492fa0")
 			(effects
@@ -2151,7 +2385,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 295.8)
+			(at 0 0 115.801)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "00530190-d2c1-49c3-9807-05d26e19dc35")
@@ -2163,7 +2397,7 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 295.8)
+			(at 0 0 115.801)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "fb5ba13f-15dc-40b8-ae98-5ac58dd6d738")
@@ -2174,12 +2408,38 @@
 				)
 			)
 		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0.001)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3a8ffaf4-7475-4af1-b54f-640e83236b1c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0.001)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4312918e-421a-420b-998b-e372ccdccdf8")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/bccd48dd-1630-4b99-99b0-cafc26fd12c0")
 		(sheetname "/")
 		(sheetfile "camus_LED_board.kicad_sch")
 		(attr smd)
 		(fp_line
-			(start -3 1.499999)
+			(start -3.000001 1.5)
 			(end 1.4425 1.5)
 			(stroke
 				(width 0.12)
@@ -2190,7 +2450,7 @@
 		)
 		(fp_line
 			(start -3 -1.5)
-			(end -3 1.499999)
+			(end -3.000001 1.5)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -2199,7 +2459,7 @@
 			(uuid "6e1f3b0d-e699-41c5-a354-5b61a85d4001")
 		)
 		(fp_line
-			(start 1.4425 -1.5)
+			(start 1.442499 -1.5)
 			(end -3 -1.5)
 			(stroke
 				(width 0.12)
@@ -2209,7 +2469,7 @@
 			(uuid "6a767caf-9ab3-4322-a825-73ff6120ee9f")
 		)
 		(fp_line
-			(start -2.28 1.13)
+			(start -2.28 1.129999)
 			(end -2.28 -1.13)
 			(stroke
 				(width 0.05)
@@ -2220,7 +2480,7 @@
 		)
 		(fp_line
 			(start 2.28 1.13)
-			(end -2.28 1.13)
+			(end -2.28 1.129999)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -2230,7 +2490,7 @@
 		)
 		(fp_line
 			(start -2.28 -1.13)
-			(end 2.28 -1.13)
+			(end 2.28 -1.129999)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -2239,7 +2499,7 @@
 			(uuid "9bafcbf2-8363-4987-836c-b217c096bfb5")
 		)
 		(fp_line
-			(start 2.28 -1.13)
+			(start 2.28 -1.129999)
 			(end 2.28 1.13)
 			(stroke
 				(width 0.05)
@@ -2279,7 +2539,7 @@
 			(uuid "7c9683b3-3378-404f-8560-a409d2b5131c")
 		)
 		(fp_line
-			(start -1.2 -0.8)
+			(start -1.199999 -0.8)
 			(end -1.599999 -0.4)
 			(stroke
 				(width 0.1)
@@ -2290,7 +2550,7 @@
 		)
 		(fp_line
 			(start 1.6 -0.8)
-			(end -1.2 -0.8)
+			(end -1.199999 -0.8)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -2299,7 +2559,7 @@
 			(uuid "6858f222-d1e6-4993-9930-bb4f7a823c55")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 295.8)
+			(at 0 0 115.801)
 			(layer "F.Fab")
 			(uuid "a5fd1144-e1e1-4925-a7bb-160406b4be0a")
 			(effects
@@ -2310,7 +2570,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.4 0.000001 295.8)
+			(at -1.4 0.000001 295.801)
 			(size 2.14 2.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
@@ -2320,7 +2580,7 @@
 			(uuid "720c347f-3c4d-4d23-aa78-c3c6890b5cca")
 		)
 		(pad "2" smd roundrect
-			(at 0.805 0 295.8)
+			(at 0.805001 0 295.801)
 			(size 1.37 2.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
@@ -2349,7 +2609,7 @@
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED4"
-			(at 0 -2.5 192.8)
+			(at 0 -2.5 12.8)
 			(layer "F.SilkS")
 			(uuid "870db022-24f2-4b35-b111-ce79731f3e14")
 			(effects
@@ -2360,7 +2620,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 0 2.5 192.8)
+			(at 0 2.5 12.8)
 			(layer "F.Fab")
 			(uuid "4db3fb68-7e54-4fcb-92d1-0417fe3bc3c1")
 			(effects
@@ -2371,7 +2631,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 192.8)
+			(at 0 0 12.8)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "bac2e1c0-a6ff-4568-8175-ffcbcb7a5344")
@@ -2383,13 +2643,39 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 192.8)
+			(at 0 0 12.8)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "f2100255-0785-4603-84bc-f09c36b9cd20")
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5985fba2-70ce-4e81-8ace-d1a7c5209e57")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "946eef25-e0d2-47ab-9054-10e7a919d841")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -2519,7 +2805,7 @@
 			(uuid "918bb464-bcc6-41ec-98ae-79cbfe35d03e")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 192.8)
+			(at 0 0 12.8)
 			(layer "F.Fab")
 			(uuid "96cde746-c09e-4d74-810d-2f4cbf715a62")
 			(effects
@@ -2610,6 +2896,32 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6397aa1e-eea2-4b4a-8bda-1855c3897ea7")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8104b876-9612-4d7d-bf22-5d5eb35b196d")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -2795,7 +3107,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -2807,7 +3119,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -2833,6 +3145,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "KEMET "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "53af939b-91ae-45d8-b05a-091bfe5a8e8e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "C0603C121K4RACAUTO "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c38d60d7-edda-41c0-8b88-0829eba3d472")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -2999,7 +3339,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -3011,12 +3351,12 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "https://www.ctscorp.com/Files/DataSheets/Passives/Resistors/CTS-Resistors-73Lx-73Ex-Series-Datasheet.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf "
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -3042,7 +3382,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufactuer" "CTS Resistor Products"
+		(property "Manufacturer" "Vishay Dale "
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -3056,7 +3396,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part No." "73L2R20J"
+		(property "Part No" "CRCW0603100KFKEA "
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -3231,7 +3571,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -3270,6 +3610,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "STMicroelectronics "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "b9b9a570-dae0-4270-8cc3-153bef38ca5b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "LD1117S33TR "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c6f7919b-36b2-49b9-8660-634bdad13a3a")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -3793,7 +4161,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -3805,7 +4173,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -3831,6 +4199,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "2f2bc7f8-9e49-4094-88ed-0219c8d4b6f9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "CL21A226MAYNNNE "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "3e2ba2ab-e2d0-4315-b321-d6cbd041559e")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -3997,7 +4393,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4009,7 +4405,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4035,6 +4431,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "a4b62e8e-322d-41ba-b3ee-edcbef8542fb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "CL21A226MAYNNNE "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "bf989d55-722a-41a6-9d1c-90eee957a9e4")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -4201,7 +4625,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4213,12 +4637,12 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "https://www.ctscorp.com/Files/DataSheets/Passives/Resistors/CTS-Resistors-73Lx-73Ex-Series-Datasheet.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf "
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -4244,7 +4668,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufactuer" "CTS Resistor Products"
+		(property "Manufacturer" "Vishay Dale "
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -4258,7 +4682,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part No." "73L2R20J"
+		(property "Part No" "CRCW0603100KFKEA "
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -4433,7 +4857,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4446,7 +4870,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4472,6 +4896,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "10075741-1276-4697-aea9-ddb090506d20")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "TPS62827DMQR "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "582c2758-fde2-4a76-aa1d-b621aa4aaa9f")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -4713,7 +5165,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4725,12 +5177,12 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "https://ds.yuden.co.jp/TYCOMPAS/ut/detail?u=M&pn=LSEUC2520KKT2R2M"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2546/CIGT252010LMR47MNE_Spec.pdf "
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -4756,7 +5208,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "Taiyo Yuden"
+		(property "Manufacturer" "Samsung Electro-Mechanics "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -4770,7 +5222,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part No" "LSEUC2520KKT2R2M"
+		(property "Part No" "CIGT252010LMR47MNE "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -4947,7 +5399,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4959,7 +5411,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4985,6 +5437,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1618912f-4c94-419b-97d8-da9e58ee6b44")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "CL21A226MAYNNNE "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c1e138e7-0cb0-46c5-a555-e6699240f7e0")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -5156,7 +5636,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "S2B-PH-K-S"
+		(property "Value" "S2B-PH-SM4-TB"
 			(at 0 -5.8 270)
 			(layer "B.Fab")
 			(uuid "dd022981-67d5-46d6-9b10-b373fec99f10")
@@ -5168,7 +5648,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf "
 			(at 0 0 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -5189,6 +5669,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "aef4f9ed-c783-4978-b77a-7fca3df54eb6")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "S2B-PH-SM4-TB"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1016bd7d-6588-47d5-b08b-bd68697dcf6f")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -5631,7 +6139,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -5643,12 +6151,12 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "https://www.ctscorp.com/Files/DataSheets/Passives/Resistors/CTS-Resistors-73Lx-73Ex-Series-Datasheet.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf "
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -5674,7 +6182,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufactuer" "CTS Resistor Products"
+		(property "Manufacturer" "Vishay Dale "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -5688,7 +6196,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part No." "73L2R20J"
+		(property "Part No" "CRCW0603100KFKEA "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -5868,7 +6376,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "S2B-PH-K-S"
+		(property "Value" "S2B-PH-SM4-TB"
 			(at 0 -5.8 90)
 			(layer "B.Fab")
 			(uuid "d1c14a36-9128-4088-9906-dbf6252fe6c0")
@@ -5880,7 +6388,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf "
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -5901,6 +6409,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "ad62b7c2-9a90-4e63-9d7e-bc3101898ed7")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "S2B-PH-SM4-TB"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "bc27db20-c178-4a64-90c5-542ad3324211")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -6343,7 +6879,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -6360,7 +6896,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "https://www.ctscorp.com/Files/DataSheets/Passives/Resistors/CTS-Resistors-73Lx-73Ex-Series-Datasheet.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf "
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -6386,7 +6922,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufactuer" "CTS Resistor Products"
+		(property "Manufacturer" "Vishay Dale "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -6400,7 +6936,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part No." "73L2R20J"
+		(property "Part No" "CRCW06031R60FKEA "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -6580,7 +7116,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "S2B-PH-K-S"
+		(property "Value" "S2B-PH-SM4-TB"
 			(at 0 -5.8 270)
 			(layer "B.Fab")
 			(uuid "2ca77d12-112a-4af5-8dc2-39be12f5cb06")
@@ -6592,7 +7128,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf"
 			(at 0 0 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -6613,6 +7149,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "65bb52d8-e4a9-4393-bc8f-3db35cec446f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "S2B-PH-SM4-TB"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "da888deb-190a-4e34-91f5-cffd2c5ec472")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
