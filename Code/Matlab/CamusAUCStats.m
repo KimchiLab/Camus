@@ -173,19 +173,26 @@ for i_feat = 1:n_features
         end
 
         % Run appropriate test
+        % Check minimum valid observations per group
+        n_valid_per_group = cellfun(@(x) sum(~isnan(x)), group_data);
         if n_compare == 2
-            [p_rs, ~, stats_rs] = ranksum(group_data{1}, group_data{2});
-            n1 = sum(~isnan(group_data{1}));
-            n2 = sum(~isnan(group_data{2}));
-            if isfield(stats_rs, 'ranksum') && n1 > 0 && n2 > 0
-                U = stats_rs.ranksum - n1*(n1+1)/2;
-                r_rb = 1 - (2*U)/(n1*n2);
+            if min(n_valid_per_group) < 2
+                fprintf('    ** Skipped: one or both groups have <2 valid observations (%s)\n', ...
+                    strjoin(arrayfun(@(n) sprintf('%d', n), n_valid_per_group, 'UniformOutput', false), ', '));
             else
-                r_rb = NaN;
+                [p_rs, ~, stats_rs] = ranksum(group_data{1}, group_data{2});
+                n1 = n_valid_per_group(1);
+                n2 = n_valid_per_group(2);
+                if isfield(stats_rs, 'ranksum') && n1 > 0 && n2 > 0
+                    U = stats_rs.ranksum - n1*(n1+1)/2;
+                    r_rb = 1 - (2*U)/(n1*n2);
+                else
+                    r_rb = NaN;
+                end
+                [~, p_tt] = ttest2(group_data{1}, group_data{2});
+                fprintf('    Rank-sum: p=%.4f %s | r=%.3f | t-test: p=%.4f\n', ...
+                    p_rs, p2star(p_rs), r_rb, p_tt);
             end
-            [~, p_tt] = ttest2(group_data{1}, group_data{2});
-            fprintf('    Rank-sum: p=%.4f %s | r=%.3f | t-test: p=%.4f\n', ...
-                p_rs, p2star(p_rs), r_rb, p_tt);
 
         elseif n_compare >= 3
             all_d = vertcat(group_data{:});
@@ -204,10 +211,15 @@ for i_feat = 1:n_features
                 n_pairs = n_compare*(n_compare-1)/2;
                 for i_a = 1:n_compare
                     for i_b = (i_a+1):n_compare
-                        [p_pair,~,~] = ranksum(group_data{i_a}, group_data{i_b});
-                        p_corr = min(1, p_pair * n_pairs);
-                        fprintf('      %s vs %s: p_raw=%.4f p_corr=%.4f %s\n', ...
-                            compare_labels{i_a}, compare_labels{i_b}, p_pair, p_corr, p2star(p_corr));
+                        if n_valid_per_group(i_a) >= 2 && n_valid_per_group(i_b) >= 2
+                            [p_pair,~,~] = ranksum(group_data{i_a}, group_data{i_b});
+                            p_corr = min(1, p_pair * n_pairs);
+                            fprintf('      %s vs %s: p_raw=%.4f p_corr=%.4f %s\n', ...
+                                compare_labels{i_a}, compare_labels{i_b}, p_pair, p_corr, p2star(p_corr));
+                        else
+                            fprintf('      %s vs %s: skipped (<2 valid obs)\n', ...
+                                compare_labels{i_a}, compare_labels{i_b});
+                        end
                     end
                 end
             else
