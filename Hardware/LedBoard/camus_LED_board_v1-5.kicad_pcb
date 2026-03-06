@@ -149,7 +149,7 @@
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED10"
-			(at 0 -2.5 347.2)
+			(at 0 -2.5 167.2)
 			(layer "F.SilkS")
 			(uuid "4374a2b3-3a95-4bac-b9e0-ea56ad0eb857")
 			(effects
@@ -160,7 +160,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 0 2.5 347.2)
+			(at 0 2.5 167.2)
 			(layer "F.Fab")
 			(uuid "d81a20a5-393e-45c6-9311-5d966df5f14c")
 			(effects
@@ -171,7 +171,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 347.2)
+			(at 0 0 167.2)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "3897412c-3d70-497e-9774-a9343c58a2f1")
@@ -183,13 +183,39 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 347.2)
+			(at 0 0 167.2)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "e70a83a3-8237-4f2b-9830-f10f55d9ea3e")
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fe126ebe-baf2-47e5-906a-0f2396b26560")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9f921950-ee7e-45bc-bdc9-01857edb8f81")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -206,7 +232,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "d55c3149-43b3-4c51-84c4-38bd626bc2a3")
+			(uuid "2c6b8814-328e-41a1-ba49-1616a1577819")
 		)
 		(fp_line
 			(start -3 -1.500001)
@@ -216,7 +242,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "9d484b3f-e19c-4476-a48d-ae6405ea4820")
+			(uuid "d453a816-412a-4a56-82f6-982d721b1db9")
 		)
 		(fp_line
 			(start 1.4425 -1.5)
@@ -226,7 +252,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "8169322d-e927-44d4-b7ef-3b8d988c9012")
+			(uuid "7836481c-71dc-4a57-ab28-145db0656284")
 		)
 		(fp_line
 			(start -2.28 1.13)
@@ -236,7 +262,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "266dc767-0252-475f-9b74-0091cf2152f2")
+			(uuid "261c14d8-8449-4f35-bbf3-850732dfdfca")
 		)
 		(fp_line
 			(start -2.28 -1.13)
@@ -246,7 +272,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "20375541-61e1-4484-bf25-8c5f57807472")
+			(uuid "3de4f2ec-6141-4ef3-b678-732cf28d3eaf")
 		)
 		(fp_line
 			(start 2.28 1.13)
@@ -256,7 +282,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "626c1019-fc9a-402e-a318-5c20520e5e94")
+			(uuid "50bce279-ac5f-4b7c-b74f-34c251a5d00e")
 		)
 		(fp_line
 			(start 2.28 -1.13)
@@ -266,7 +292,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "25d6076e-0294-4d74-a4e9-e4db8f13618f")
+			(uuid "fbb8e472-1d79-4300-9be5-3f38bb09eae8")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -276,7 +302,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "94c30ee1-669d-46df-80d5-b74ce1104157")
+			(uuid "f56b0c7c-a7bc-4222-8fdd-f55c8946cb0e")
 		)
 		(fp_line
 			(start -1.6 -0.4)
@@ -286,7 +312,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "7b262b70-2c13-4685-827d-10e063eabb7f")
+			(uuid "32579a98-0a82-454a-952d-c0a5ee53fe30")
 		)
 		(fp_line
 			(start -1.2 -0.8)
@@ -296,7 +322,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "04ab25ce-c1cc-49c9-bc60-9216d136b776")
+			(uuid "87fb9014-5522-440d-9921-1d2d6b83ec13")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -306,7 +332,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "9f1c469e-5ca7-44a0-bd3a-97e7de1086eb")
+			(uuid "1721aef3-0c7b-48ab-8222-ca6e9c54989b")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -316,10 +342,10 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "6a3777a8-2c0a-43be-bd4a-fcee52e11c79")
+			(uuid "6b1fd8bb-2b4d-4929-8bb8-2d5b4f7f29cd")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 347.2)
+			(at 0 0 167.2)
 			(layer "F.Fab")
 			(uuid "88d6adcd-3fcd-48d2-a802-0fe86d6d4524")
 			(effects
@@ -369,7 +395,7 @@
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED11"
-			(at -0.578026 -2.734664 321.5)
+			(at -0.578026 -2.734664 141.5)
 			(layer "F.SilkS")
 			(uuid "48e667d2-f702-490b-9ae6-024d387becff")
 			(effects
@@ -380,7 +406,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at -0.000001 2.5 321.5)
+			(at -0.000001 2.5 141.5)
 			(layer "F.Fab")
 			(uuid "6cf48b73-4c31-47b9-bb61-8d0379f39a38")
 			(effects
@@ -391,7 +417,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 321.5)
+			(at 0 0 141.5)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "16dbffc0-062e-4adb-b943-1084f459b8ef")
@@ -403,13 +429,39 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 321.5)
+			(at 0 0 141.5)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "44362b41-6e94-4fc5-a948-0bca58735bf2")
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d4ba7ba6-cfd0-432e-8551-1c6bded91a28")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2555f60e-6375-408f-93cd-fb48e6c712ee")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -426,7 +478,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "2d58629b-0edf-44ce-b3ca-c77e248878ff")
+			(uuid "4038c655-9743-4ff6-baba-e96ab172123b")
 		)
 		(fp_line
 			(start -3 -1.5)
@@ -436,7 +488,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "83fe86d2-5977-43e1-a60f-4e3e62995fbf")
+			(uuid "a0bbe5e2-322e-4130-bc59-22fcb8967e3b")
 		)
 		(fp_line
 			(start 1.4425 -1.5)
@@ -446,7 +498,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "705ec437-f3b1-4555-9f34-0df923cc5b3a")
+			(uuid "f70dc028-01af-461e-9588-dbfc66c70187")
 		)
 		(fp_line
 			(start -2.28 1.13)
@@ -456,7 +508,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "93ca139d-64cf-4a60-8b82-447ff3e25e9f")
+			(uuid "82286e6f-77e9-4088-8cba-51ff63ee5067")
 		)
 		(fp_line
 			(start -2.28 -1.13)
@@ -466,7 +518,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "217bf2cb-6258-4fd8-8cbf-58b59482a4aa")
+			(uuid "39980922-0a88-48fc-8730-c871ea2042fd")
 		)
 		(fp_line
 			(start 2.28 1.13)
@@ -476,7 +528,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "c74e36fa-af6d-4d75-9cad-619c1288dc84")
+			(uuid "a9dfcf88-72d6-4e9e-a5bc-7ec58e02d2f6")
 		)
 		(fp_line
 			(start 2.28 -1.13)
@@ -486,7 +538,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "6d3e5d5b-2baf-4d84-a20d-302ad72be904")
+			(uuid "218475d1-9047-4164-a6d7-bf9c84b44571")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -496,7 +548,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "96493d42-2b7a-42c1-8478-5b646dc2e4af")
+			(uuid "a4a80cde-73b9-4e05-8e7b-ff3f176fb551")
 		)
 		(fp_line
 			(start -1.6 -0.4)
@@ -506,7 +558,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "def32928-154f-468c-87b6-39068b76cea1")
+			(uuid "1c9b2794-a083-4629-bde6-d38a1dfa50b3")
 		)
 		(fp_line
 			(start -1.2 -0.8)
@@ -516,7 +568,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "4bb7aa8f-5267-4cdc-9eba-717501f7a990")
+			(uuid "2ec03cef-23c4-4825-9557-7cc59ec1fff3")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -526,7 +578,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "5a6d15c4-2854-4b1e-8348-c27093cab024")
+			(uuid "19aee171-7319-49f1-b8dc-35f155120560")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -536,10 +588,10 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "a6f445d4-3b7a-4d72-bf21-3cfb2b54db55")
+			(uuid "d0701872-4b24-4ae3-8af3-6299b4919aed")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 321.5)
+			(at 0 0 141.5)
 			(layer "F.Fab")
 			(uuid "984c8d00-fca0-4b5b-83b2-4847f53f4390")
 			(effects
@@ -634,6 +686,32 @@
 				)
 			)
 		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8eab1558-5d8f-41d8-9b15-d067abbb5636")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f3b1e64d-9bf8-4b8c-807d-4564085699eb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/19e273b7-2e49-470d-9133-3a103efa7e5e")
 		(sheetname "/")
 		(sheetfile "camus_LED_board.kicad_sch")
@@ -646,7 +724,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "8ba7f4d9-50fd-49f3-bb73-b182272f4aa3")
+			(uuid "f4979cdd-2751-4e34-a530-f7705496b77a")
 		)
 		(fp_line
 			(start 1.4425 -1.5)
@@ -656,7 +734,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "e7dba03d-4ecc-4c64-9d79-624cd4c5e39b")
+			(uuid "f93a0349-cafc-4d8d-89db-91445abc19a7")
 		)
 		(fp_line
 			(start -3 1.5)
@@ -666,7 +744,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "652b68f3-2703-4d00-b238-7b4a9dcbcb65")
+			(uuid "baa1df92-fc26-47e0-9923-96261f191b01")
 		)
 		(fp_line
 			(start -2.28 -1.13)
@@ -676,7 +754,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "ede8bef4-f430-40ea-be9f-3b72a89b2690")
+			(uuid "f852674e-553d-4ace-8673-cca11ac53fa2")
 		)
 		(fp_line
 			(start 2.28 -1.13)
@@ -686,7 +764,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "5e01d3cf-140d-4165-92a8-2795d761f51b")
+			(uuid "3ae2f562-86c7-465e-b24d-eab1ef7a6f23")
 		)
 		(fp_line
 			(start -2.28 1.13)
@@ -696,7 +774,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "0fb7513e-de77-4bb0-9a10-21fb7b9d515f")
+			(uuid "1f11c04d-8608-4139-865a-22dea5959a56")
 		)
 		(fp_line
 			(start 2.28 1.13)
@@ -706,7 +784,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "465f3fa2-e3e0-4d62-94f0-8626cd50eab3")
+			(uuid "9e31c9f9-369b-4d87-88be-96ccacd2a778")
 		)
 		(fp_line
 			(start -1.2 -0.800001)
@@ -716,7 +794,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "4dbea278-d254-4748-8032-70925f29db1d")
+			(uuid "6245739f-b09a-4f49-bdf4-e679b880d65a")
 		)
 		(fp_line
 			(start -1.6 -0.4)
@@ -726,7 +804,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "2b487cbf-a820-4992-a1b8-70a0617b8b19")
+			(uuid "c5e75d04-4b6f-41d5-9440-124ee5dcfe1d")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -736,7 +814,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "88803eb6-bea2-4af9-bd0c-aeecb2d18102")
+			(uuid "dddeb024-b6a7-400d-ad53-ecc351f44c2d")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -746,7 +824,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "645895aa-e9ee-419f-b31c-b833e6e8dba8")
+			(uuid "7cbe3648-91e1-4740-9b25-58b856282a54")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -756,7 +834,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "f25eff12-16e0-4620-9e1b-dd9d73b338f3")
+			(uuid "0455c48f-c335-4a5b-a85d-9eb8a0533b17")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 64.3)
@@ -854,6 +932,32 @@
 				)
 			)
 		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "858dfb6d-8c3b-4e7f-98ce-67647a0fa111")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ba774115-67e5-4794-8bff-eaa9f145cefc")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/9ad9bb0a-65fc-4af4-8e9b-e75b789511b7")
 		(sheetname "/")
 		(sheetfile "camus_LED_board.kicad_sch")
@@ -866,7 +970,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "6e77efed-6092-4fa6-a78d-742e6819cf2c")
+			(uuid "3cb89655-f09b-44db-9e3e-96166feda4ef")
 		)
 		(fp_line
 			(start -3 -1.5)
@@ -876,7 +980,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "12dc0342-9136-4710-aa1b-43857926d2b7")
+			(uuid "34f81338-35a1-4af7-b301-82045c646073")
 		)
 		(fp_line
 			(start -3 1.5)
@@ -886,7 +990,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "26ac88f5-bd85-44cb-9551-4425788c945c")
+			(uuid "5d30875c-340c-4980-af5b-b61b7a5ba14a")
 		)
 		(fp_line
 			(start 2.28 -1.13)
@@ -896,7 +1000,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "a1e01d99-27f7-45ed-845d-ca5541a41d85")
+			(uuid "aaaf60ae-a999-4ed5-8835-0bdaef4456e5")
 		)
 		(fp_line
 			(start -2.28 -1.13)
@@ -906,7 +1010,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "8f3b8063-4aaa-446d-94f3-b623a705fc11")
+			(uuid "c4b92f65-20b8-4817-854e-d28c83d414ef")
 		)
 		(fp_line
 			(start 2.28 1.13)
@@ -916,7 +1020,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "1167411e-110b-4dd7-928c-d25d9dcf4701")
+			(uuid "b1c2b9f2-2815-4693-a30c-b3df07e3a157")
 		)
 		(fp_line
 			(start -2.28 1.13)
@@ -926,7 +1030,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "dfac7823-959f-4bcb-b035-e412ca9fa464")
+			(uuid "897d209e-cedd-412a-bc93-69917771187e")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -936,7 +1040,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "84c74cde-cd1f-4259-a9e7-bf6404772a96")
+			(uuid "db6bbf72-53c0-4fbe-b98d-4682e40bd1e5")
 		)
 		(fp_line
 			(start -1.2 -0.8)
@@ -946,7 +1050,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "21f81ee6-2009-4981-a2b1-fa8ea7248649")
+			(uuid "46e01b54-02de-4a3e-9c8a-a3cee787b5a6")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -956,7 +1060,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "cd5719e4-8b41-455d-8958-1198ad01f350")
+			(uuid "adefcf9a-637a-48ce-a2fa-a49acc10faac")
 		)
 		(fp_line
 			(start -1.6 -0.4)
@@ -966,7 +1070,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "153476b7-f373-41cd-953d-3ecb8a0b5507")
+			(uuid "30bf7292-4850-4a0e-9496-73cd112f2d1e")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -976,7 +1080,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "2cf7798d-82e1-4b36-a4ab-266d7cae4f0a")
+			(uuid "718bd5a4-9446-438e-9e1e-c024e2d3c4f8")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 115.7)
@@ -1074,6 +1178,32 @@
 				)
 			)
 		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3aa94f2c-a55d-4a55-ab6c-711f8220fd1e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8f1eb5f1-a88f-4ec2-8786-3af1dd7ba9ff")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/10b6a6b6-d39d-4f8a-8bc2-6c20715efa3c")
 		(sheetname "/")
 		(sheetfile "camus_LED_board.kicad_sch")
@@ -1086,7 +1216,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "6de0edde-cecd-433c-a361-4d47b0af0a58")
+			(uuid "253e772d-f73f-4446-882a-1ffa9ce07af0")
 		)
 		(fp_line
 			(start -3 1.5)
@@ -1096,7 +1226,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "13b1f58c-11f0-42a6-9b55-9d9a0ce58e8d")
+			(uuid "bb92c29f-41e4-4e4d-a680-2db0e99d987b")
 		)
 		(fp_line
 			(start 1.4425 -1.5)
@@ -1106,7 +1236,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "cdff62ef-2a7f-4880-a1c1-2b866110f96f")
+			(uuid "89ef1092-e262-45ad-9c42-e93c1b1fe125")
 		)
 		(fp_line
 			(start -2.28 -1.130001)
@@ -1116,7 +1246,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "510a65fd-e720-4111-a312-4c97cb22eadb")
+			(uuid "735079d1-1675-4594-a955-e21004be0285")
 		)
 		(fp_line
 			(start -2.28 1.13)
@@ -1126,7 +1256,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "d18d045b-b05c-4b68-9ad6-01906072028b")
+			(uuid "0b4b61a6-91f7-466f-9eb1-41b9a11c106d")
 		)
 		(fp_line
 			(start 2.28 -1.13)
@@ -1136,7 +1266,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "b5ddcf05-7bda-4dab-834d-218da604d8b6")
+			(uuid "fc7c98c0-6d99-4eae-b585-5927d0f16f5d")
 		)
 		(fp_line
 			(start 2.28 1.130001)
@@ -1146,7 +1276,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "6bb58ef6-8ef4-4597-b2bc-749585a8bdd9")
+			(uuid "40f11455-6cdd-4c7a-88a0-6ff2c325cd14")
 		)
 		(fp_line
 			(start -1.6 -0.4)
@@ -1156,7 +1286,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "77d54151-64bb-41bf-a470-f153a03ae90e")
+			(uuid "4dca774b-fc36-4318-ad25-010c98a2355e")
 		)
 		(fp_line
 			(start -1.2 -0.8)
@@ -1166,7 +1296,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "2ba9cf75-4a84-4dfd-929b-f92c85fd58b7")
+			(uuid "a2badb4d-34a9-486e-a19b-6a0ab30e3948")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -1176,7 +1306,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "75be52a0-62fa-4cd6-9d58-0f90a1aa0d4b")
+			(uuid "26ed4e7a-f13c-46fd-9015-1e22d7b627d4")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -1186,7 +1316,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "534188e0-3d9a-44f3-b58c-5a096a998453")
+			(uuid "e6956c1e-024e-4856-bfd0-775036be1510")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -1196,7 +1326,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "004e483e-a8eb-4f88-8252-401dac2e805f")
+			(uuid "6a032469-820c-432a-b1c9-e3c32ed31641")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 38.6)
@@ -1294,6 +1424,32 @@
 				)
 			)
 		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "48c42bf6-8c14-4faa-9e64-053278ede9dd")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "24944b5e-d28b-465e-a041-60547e730a84")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/b6853cbf-acd4-496c-beee-95f819f11dec")
 		(sheetname "/")
 		(sheetfile "camus_LED_board.kicad_sch")
@@ -1306,7 +1462,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "fea0943c-5fd0-416f-a23b-675dcf453d0f")
+			(uuid "baf67d3b-e840-4e5d-b1b3-d3e2ecb46953")
 		)
 		(fp_line
 			(start -3 1.5)
@@ -1316,7 +1472,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "c8c5db47-1aed-47ae-a879-e5cd1f66b204")
+			(uuid "4a74f6f6-8dc7-43bd-abbd-2e30bbd781e8")
 		)
 		(fp_line
 			(start 1.4425 -1.5)
@@ -1326,7 +1482,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "1c96e061-e219-48f4-bd57-1c0853908bce")
+			(uuid "b6a17016-6d68-4fd4-ba04-19e63967141e")
 		)
 		(fp_line
 			(start -2.28 -1.13)
@@ -1336,7 +1492,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "6fe77fa8-8737-4a14-b3ff-b9f3de9f0744")
+			(uuid "446e18e8-4588-479f-a536-320ed9c73307")
 		)
 		(fp_line
 			(start -2.28 1.13)
@@ -1346,7 +1502,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "2ebb72f2-ff52-47ea-b70f-87e61bf58199")
+			(uuid "7ca1e47e-3df1-46c2-a35d-4cc2fa187ce7")
 		)
 		(fp_line
 			(start 2.28 -1.13)
@@ -1356,7 +1512,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "bacd97af-4b95-4a8c-986d-a68936faa78e")
+			(uuid "b18533ff-0146-4884-a207-be3f71f5d9e1")
 		)
 		(fp_line
 			(start 2.28 1.13)
@@ -1366,7 +1522,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "07a522f9-62aa-452c-b202-58b2c27b3e22")
+			(uuid "61a51496-bc3c-4766-a2f7-61256bb61cf9")
 		)
 		(fp_line
 			(start -1.6 -0.4)
@@ -1376,7 +1532,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "0aca9e0f-b8c4-4416-87c8-b9441a569eaf")
+			(uuid "0392e3a7-42da-4b0f-bca1-a4873b6c5025")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -1386,7 +1542,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "13501a3f-04af-4e2b-8a39-a1cdbf85dc61")
+			(uuid "236a5b68-bfcc-4120-acb4-a22b2b2397a1")
 		)
 		(fp_line
 			(start -1.2 -0.8)
@@ -1396,7 +1552,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "f86f8ad5-d3eb-4b7b-8a12-d10ddf9ac7e4")
+			(uuid "8d0367dd-ecf1-4f43-a9e8-deec1a62e531")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -1406,7 +1562,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "216c17c1-027d-4381-b5b7-4e6d7dbb8721")
+			(uuid "c39b7209-cd46-409e-aff6-19617d30fce5")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -1416,7 +1572,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "ebea0efa-c44a-4d26-95b6-404427e094ef")
+			(uuid "95acb86f-2632-49c0-a08d-2f85884cbd2b")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 12.9)
@@ -1469,7 +1625,7 @@
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED6"
-			(at 2.503265 -2.443395 244.2)
+			(at 2.503265 -2.443395 64.2)
 			(layer "F.SilkS")
 			(uuid "ed5838b8-38c6-4ab9-8885-04dcc8a0bdfa")
 			(effects
@@ -1480,7 +1636,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 0 2.5 244.2)
+			(at 0 2.5 64.2)
 			(layer "F.Fab")
 			(uuid "bed626ac-b3a4-4309-bede-bc8a422f04c9")
 			(effects
@@ -1491,7 +1647,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 244.2)
+			(at 0 0 64.2)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "4adc11a6-6ca0-4233-b308-6e482eedc938")
@@ -1503,13 +1659,39 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 244.2)
+			(at 0 0 64.2)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "fc608611-1fd4-4166-8e38-06b35a9d4921")
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "930fca86-5297-4c8b-9653-3f6ffd8e16fb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "77901803-5068-4c06-b43d-cb0fa33a3893")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -1526,7 +1708,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "06b70e3d-aaf9-4570-bf4c-f02cd6d4cf00")
+			(uuid "6ea8035d-8119-410e-9cb0-e2b095e9b4e1")
 		)
 		(fp_line
 			(start 1.4425 -1.5)
@@ -1536,7 +1718,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "d29803a6-9ebc-4778-aeef-b10087975058")
+			(uuid "d84746fd-bd81-4b54-87be-c879d82739aa")
 		)
 		(fp_line
 			(start -3 -1.499999)
@@ -1546,7 +1728,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "51ee698f-9456-47b8-b6a5-3b8eb705d57c")
+			(uuid "704e992e-fc48-4ba1-9408-3b757950a2fe")
 		)
 		(fp_line
 			(start 2.28 1.13)
@@ -1556,7 +1738,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "52b0ddc3-2e4f-4ab2-9ce4-0eb4ced4bd62")
+			(uuid "9be28f4e-8c3b-441f-8fe8-0e6df067a68b")
 		)
 		(fp_line
 			(start -2.28 1.13)
@@ -1566,7 +1748,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "a15e949c-ece4-4606-9ea8-3b7cc4257a2d")
+			(uuid "a1e9f6bb-f3ca-4974-b791-5de01622a3e0")
 		)
 		(fp_line
 			(start 2.28 -1.13)
@@ -1576,7 +1758,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "37c32276-5520-40ff-a1d0-ef269d0d7008")
+			(uuid "7a8f693c-d1a6-42cb-8817-87c5538ccc6b")
 		)
 		(fp_line
 			(start -2.28 -1.13)
@@ -1586,7 +1768,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "b2d67601-4fc0-4afc-85b6-e0ef0f26968c")
+			(uuid "36d87519-ddfb-4780-b0a9-87b9d90d03b5")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -1596,7 +1778,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "4c532e99-66cf-4721-a0b6-1acbf0f2e77d")
+			(uuid "6f71bebc-c18b-4e6d-9e0a-66cbe3770f71")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -1606,7 +1788,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "6ebbc6c3-48fa-48eb-a1b4-98e7acf754b3")
+			(uuid "35105ff6-dfee-4243-bb0f-64b3c5fc873c")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -1616,7 +1798,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "0616df86-bc96-41e0-bcdb-5f6a630e52f1")
+			(uuid "7ca8ed49-8713-41b8-be69-34fadfe39c0c")
 		)
 		(fp_line
 			(start -1.6 -0.4)
@@ -1626,7 +1808,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "a626059b-b22c-4fde-b9d0-bdc3786e2029")
+			(uuid "c1d34710-afd9-499a-a8b5-f2b53d6fbea2")
 		)
 		(fp_line
 			(start -1.2 -0.8)
@@ -1636,10 +1818,10 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "e7063f60-6e4e-4f56-8363-6c6d38cd0a5f")
+			(uuid "5aa4e323-11b8-4f71-b708-06406ead8e08")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 244.2)
+			(at 0 0 64.2)
 			(layer "F.Fab")
 			(uuid "04698b99-940a-4290-b71f-3ed7dc733aa2")
 			(effects
@@ -1689,7 +1871,7 @@
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED5"
-			(at -0.000001 -2.5 218.5)
+			(at -0.000001 -2.5 38.5)
 			(layer "F.SilkS")
 			(uuid "6d64c86d-541c-40ca-9ca1-0581c71ebe5a")
 			(effects
@@ -1700,7 +1882,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 0.000001 2.5 218.5)
+			(at 0.000001 2.5 38.5)
 			(layer "F.Fab")
 			(uuid "612aa1fd-4b1e-4930-9b43-325fffccac72")
 			(effects
@@ -1711,7 +1893,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 218.5)
+			(at 0 0 38.5)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "0984e971-209d-4da0-9333-15a6599f5213")
@@ -1723,13 +1905,39 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 218.5)
+			(at 0 0 38.5)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "a3d6e86a-f8b1-437e-8cb3-ba1d5c6f4859")
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2a7ee22b-d680-4e92-ac00-980c0d737527")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a7d68c66-6a82-440e-a341-2da5e6c069e4")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -1746,7 +1954,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "ed37e451-ee0a-4496-8182-e2043b01ced3")
+			(uuid "f5c73b58-be01-44e2-bd35-067a24e75915")
 		)
 		(fp_line
 			(start -3 1.5)
@@ -1756,7 +1964,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "b4e8bb80-4742-497f-8c3d-4566feb89288")
+			(uuid "232a22f9-3bd3-42e9-b987-02b9a7b28232")
 		)
 		(fp_line
 			(start -3 -1.499999)
@@ -1766,7 +1974,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "1a6a5251-dc28-4e52-bbe9-af70dc12722c")
+			(uuid "3e34fb1a-e4b9-4283-817e-c61da018483d")
 		)
 		(fp_line
 			(start 2.28 1.13)
@@ -1776,7 +1984,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "fdf2aec2-8666-47e1-b883-de3857ec0a9c")
+			(uuid "c430fd77-a243-4c1d-8d5e-ced94daaec30")
 		)
 		(fp_line
 			(start 2.28 -1.13)
@@ -1786,7 +1994,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "3aee99c5-ce8b-4fda-a954-646bc83601a2")
+			(uuid "31e659d6-dc82-4fb7-84d2-0a400d1af045")
 		)
 		(fp_line
 			(start -2.28 1.13)
@@ -1796,7 +2004,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "a82b46cc-ad80-4c4c-9f28-33fef858cade")
+			(uuid "ab36c929-c263-4acc-b96c-f3a5922c3634")
 		)
 		(fp_line
 			(start -2.28 -1.13)
@@ -1806,7 +2014,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "518a3aa1-4be7-4d4b-a627-b8f9e5350505")
+			(uuid "dfc45c09-5cff-4925-b1ea-c16efa1e22e6")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -1816,7 +2024,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "1bc10106-e215-43ad-a2f8-b06edf81cf4a")
+			(uuid "bce354f8-557b-44c2-a68a-695e28bb5da5")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -1826,7 +2034,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "5d39af17-7017-498b-9eb8-6b556990358b")
+			(uuid "84af04fa-3d32-4644-9e02-5b5d62b7d048")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -1836,7 +2044,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "2886e3ee-2731-466c-912b-d0defd8d0898")
+			(uuid "2bbf1623-1139-438b-9e24-4da64a2fd39b")
 		)
 		(fp_line
 			(start -1.2 -0.8)
@@ -1846,7 +2054,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "62bdb8ca-c38d-4295-867b-d2d3fcb7f08f")
+			(uuid "2ffca819-0546-4218-aca5-cd96239c13b3")
 		)
 		(fp_line
 			(start -1.6 -0.4)
@@ -1856,10 +2064,10 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "b5bf926c-9e9b-4086-97cd-66dddeb906ed")
+			(uuid "5918d857-8682-4cdc-8c2b-f571293725ce")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 218.5)
+			(at 0 0 38.5)
 			(layer "F.Fab")
 			(uuid "ad47b076-2942-47e6-bf21-ff65c0b37ec3")
 			(effects
@@ -1954,6 +2162,32 @@
 				)
 			)
 		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f87f79f8-fb98-4d6a-b689-c798d6b0c630")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "02018ca4-9853-44a2-820d-60b617430ace")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/a4fb5c44-796b-43bf-885f-64484991a7cb")
 		(sheetname "/")
 		(sheetfile "camus_LED_board.kicad_sch")
@@ -1966,7 +2200,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "14a469cf-5d36-44cd-ad5c-77546e2dacd3")
+			(uuid "363502c9-c6f4-4c5b-9137-8a6116f35bcc")
 		)
 		(fp_line
 			(start -3 -1.5)
@@ -1976,7 +2210,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "c03f801b-8aea-4018-aa0d-685cab2b97c0")
+			(uuid "e9c7bc7d-5187-48f6-aa4d-7c4469026101")
 		)
 		(fp_line
 			(start -3 1.5)
@@ -1986,7 +2220,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "e078637f-0464-439f-a0b6-b570f739d9d6")
+			(uuid "51848a51-3ae2-457d-9af9-a3b83eef584a")
 		)
 		(fp_line
 			(start 2.28 -1.13)
@@ -1996,7 +2230,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "56bd1111-9c06-4add-9f87-e334ba0a21d6")
+			(uuid "637b8053-0253-45de-9005-c5f0393b405a")
 		)
 		(fp_line
 			(start 2.28 1.13)
@@ -2006,7 +2240,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "e12dc495-4ea4-4ef9-9373-8d65dbdeb76f")
+			(uuid "d10daf6d-85e6-4512-8a12-60e7334845be")
 		)
 		(fp_line
 			(start -2.28 -1.13)
@@ -2016,7 +2250,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "2e9d2a06-73f6-4eb2-ba66-ef2179e43d5b")
+			(uuid "279070ee-d9e4-4867-a63e-3a5b9ebad97a")
 		)
 		(fp_line
 			(start -2.28 1.13)
@@ -2026,7 +2260,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "ad2c5411-6159-4e4f-a59b-a2c4bb8fe02d")
+			(uuid "e0d58ae1-83ed-4c46-aecc-daa90bb820b3")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -2036,7 +2270,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "f963a341-762c-4c00-a3f2-07ccb8daa7e5")
+			(uuid "67fd8019-356a-4100-8a2e-920791e45b80")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -2046,7 +2280,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "5a3ce86a-dde8-46f7-9b55-3a7c9cef9336")
+			(uuid "f835ac59-49af-4f79-a60d-c486e848f6dd")
 		)
 		(fp_line
 			(start -1.2 -0.8)
@@ -2056,7 +2290,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "1a249537-c21e-4227-a964-d4f3f6127061")
+			(uuid "1723414a-c511-4970-a2f8-13b297bbe47e")
 		)
 		(fp_line
 			(start -1.6 -0.4)
@@ -2066,7 +2300,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "e9312bcd-5e40-4ff7-82af-0fd663aaa302")
+			(uuid "430f9d3e-35be-47af-9b7f-de62e8323d6a")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -2076,7 +2310,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "b3106119-3432-4e8e-af14-e5e0789c1109")
+			(uuid "83e27593-0b28-4cea-b1e5-26c74f3981fe")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 167.1)
@@ -2125,11 +2359,11 @@
 	(footprint "VSMY3850X01-GS08:SE03-LP2835S-14100"
 		(layer "F.Cu")
 		(uuid "cef91d9d-6e8e-4540-aa02-a11045f6fe51")
-		(at 197.112536 92.630455 -64.2)
+		(at 197.112536 92.630455 -64.199)
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED12"
-			(at -0.478228 -2.882983 295.801)
+			(at -0.478229 -2.882984 115.802)
 			(layer "F.SilkS")
 			(uuid "6062f75f-7bf9-4263-8fed-f3c2022ced93")
 			(effects
@@ -2140,7 +2374,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 0 2.5 295.8)
+			(at 0 2.5 115.801)
 			(layer "F.Fab")
 			(uuid "fff4c667-bdff-4d2a-952b-de8de3492fa0")
 			(effects
@@ -2151,7 +2385,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 295.8)
+			(at 0 0 115.801)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "00530190-d2c1-49c3-9807-05d26e19dc35")
@@ -2163,7 +2397,7 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 295.8)
+			(at 0 0 115.801)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "fb5ba13f-15dc-40b8-ae98-5ac58dd6d738")
@@ -2174,29 +2408,55 @@
 				)
 			)
 		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0.001)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3a8ffaf4-7475-4af1-b54f-640e83236b1c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0.001)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4312918e-421a-420b-998b-e372ccdccdf8")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/bccd48dd-1630-4b99-99b0-cafc26fd12c0")
 		(sheetname "/")
 		(sheetfile "camus_LED_board.kicad_sch")
 		(attr smd)
 		(fp_line
-			(start -3 1.499999)
+			(start -3 1.5)
 			(end 1.4425 1.5)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "a3b786ee-409c-4323-b00c-f78773557cfa")
+			(uuid "8c6b2588-0cb0-4720-95bc-56e970c9360f")
 		)
 		(fp_line
 			(start -3 -1.5)
-			(end -3 1.499999)
+			(end -3 1.5)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "6e1f3b0d-e699-41c5-a354-5b61a85d4001")
+			(uuid "2557cd9a-a214-4ab1-b746-cf09b2c56684")
 		)
 		(fp_line
 			(start 1.4425 -1.5)
@@ -2206,47 +2466,47 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "6a767caf-9ab3-4322-a825-73ff6120ee9f")
+			(uuid "7c1e8e44-4cda-413b-870a-da5dfc22e50c")
 		)
 		(fp_line
-			(start -2.28 1.13)
+			(start -2.28 1.129999)
 			(end -2.28 -1.13)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "36b48dfe-ded1-4dc8-bed2-6e318d326cc1")
+			(uuid "7c9e197b-5712-4f28-be76-f44627f7aeda")
 		)
 		(fp_line
 			(start 2.28 1.13)
-			(end -2.28 1.13)
+			(end -2.28 1.129999)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "b2a61577-d502-4e09-bc0c-e348d79d1bc6")
+			(uuid "23823982-f044-4d57-9d96-313bc95f3f1e")
 		)
 		(fp_line
 			(start -2.28 -1.13)
-			(end 2.28 -1.13)
+			(end 2.28 -1.129999)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "9bafcbf2-8363-4987-836c-b217c096bfb5")
+			(uuid "40136d4c-334c-484c-b937-e815f3fae6cc")
 		)
 		(fp_line
-			(start 2.28 -1.13)
+			(start 2.28 -1.129999)
 			(end 2.28 1.13)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "e6db719a-bce5-4404-84ee-99bf5635e11c")
+			(uuid "d0793d47-e084-4509-ab87-4eccba6e2292")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -2256,17 +2516,17 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "e768061e-ab3f-4abc-8fa9-6ff0a49bc555")
+			(uuid "0e1f799b-a7da-44d7-b8bc-96aa8e3de55b")
 		)
 		(fp_line
-			(start -1.599999 -0.4)
+			(start -1.6 -0.400001)
 			(end -1.6 0.8)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "43b758e6-361c-4e54-a74c-f172237eb839")
+			(uuid "ac6cd3fe-d6c3-47d1-b7ac-f8964b2f9245")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -2276,17 +2536,17 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "7c9683b3-3378-404f-8560-a409d2b5131c")
+			(uuid "c0ab5c00-b155-4a13-851d-d34ee4112bdd")
 		)
 		(fp_line
 			(start -1.2 -0.8)
-			(end -1.599999 -0.4)
+			(end -1.6 -0.400001)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "b9690586-e053-4de2-864a-e64ad3eb9453")
+			(uuid "a656bf29-481d-4177-83cf-4a3a383fbb71")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -2296,10 +2556,10 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "6858f222-d1e6-4993-9930-bb4f7a823c55")
+			(uuid "797e60c9-ef77-4b7a-80a0-e5125c801935")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 295.8)
+			(at 0 0 115.801)
 			(layer "F.Fab")
 			(uuid "a5fd1144-e1e1-4925-a7bb-160406b4be0a")
 			(effects
@@ -2310,7 +2570,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.4 0.000001 295.8)
+			(at -1.400001 0 295.801)
 			(size 2.14 2.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
@@ -2320,7 +2580,7 @@
 			(uuid "720c347f-3c4d-4d23-aa78-c3c6890b5cca")
 		)
 		(pad "2" smd roundrect
-			(at 0.805 0 295.8)
+			(at 0.805 -0.000001 295.801)
 			(size 1.37 2.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
@@ -2349,7 +2609,7 @@
 		(descr "LED SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
 		(tags "LED")
 		(property "Reference" "LED4"
-			(at 0 -2.5 192.8)
+			(at 0 -2.5 12.8)
 			(layer "F.SilkS")
 			(uuid "870db022-24f2-4b35-b111-ce79731f3e14")
 			(effects
@@ -2360,7 +2620,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 0 2.5 192.8)
+			(at 0 2.5 12.8)
 			(layer "F.Fab")
 			(uuid "4db3fb68-7e54-4fcb-92d1-0417fe3bc3c1")
 			(effects
@@ -2371,7 +2631,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 0 0 192.8)
+			(at 0 0 12.8)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "bac2e1c0-a6ff-4568-8175-ffcbcb7a5344")
@@ -2383,13 +2643,39 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 0 0 192.8)
+			(at 0 0 12.8)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "f2100255-0785-4603-84bc-f09c36b9cd20")
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5985fba2-70ce-4e81-8ace-d1a7c5209e57")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "946eef25-e0d2-47ab-9054-10e7a919d841")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -2406,7 +2692,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "338cdff5-b0b5-4fc3-8f47-489b5e3a3e3e")
+			(uuid "3a4316d3-2f84-4c06-85ef-bfa2399e87d1")
 		)
 		(fp_line
 			(start -3 1.500001)
@@ -2416,7 +2702,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "d31600d5-1ac5-4bff-ad67-72dc32779109")
+			(uuid "db7e7dc3-fa3c-4b66-af4a-4eb9a701a7b9")
 		)
 		(fp_line
 			(start -3 -1.5)
@@ -2426,7 +2712,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "feec6e6e-a946-450b-b8b0-b9f74fc784ca")
+			(uuid "8835bac2-5274-4a7a-9483-691a92196a3d")
 		)
 		(fp_line
 			(start 2.28 1.13)
@@ -2436,7 +2722,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "167cbc65-722d-4eea-94b8-240bbcb36560")
+			(uuid "2af07c7b-895a-4cde-b267-6e67d509b760")
 		)
 		(fp_line
 			(start 2.28 -1.13)
@@ -2446,7 +2732,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "b510b19e-883f-4b1a-93b2-b9aace09a27a")
+			(uuid "4efae2f4-0b16-4247-bd4a-a9d76fbcc1a0")
 		)
 		(fp_line
 			(start -2.28 1.13)
@@ -2456,7 +2742,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "e69377e7-fb87-4cc8-93a0-b2072d878af8")
+			(uuid "1b10ccf1-b488-43b1-87a3-27b13c334e38")
 		)
 		(fp_line
 			(start -2.28 -1.13)
@@ -2466,7 +2752,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "51807d1d-4e91-4b07-b755-d4891d2d42f2")
+			(uuid "d2738502-6409-4ae7-b54a-c2e19c17f337")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -2476,7 +2762,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "aaa2d39b-f34f-4005-88ef-930e7cdfc516")
+			(uuid "46c422e1-2850-468b-bed1-b8a4af21c5c1")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -2486,7 +2772,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "2cecb5a5-370d-4639-b68b-5a03be163967")
+			(uuid "39580692-a55a-4f9f-b12c-a2340011fa78")
 		)
 		(fp_line
 			(start -1.2 -0.8)
@@ -2496,7 +2782,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "5288ba73-78b2-469c-868b-3a8fbb9949b0")
+			(uuid "86e7a0fa-1094-485e-bbee-b31084c98f65")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -2506,7 +2792,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "49d9b7d6-fc22-4d4f-a249-64c4bffeb739")
+			(uuid "cb3b40d1-70ae-472a-b82b-5eca0afa4b77")
 		)
 		(fp_line
 			(start -1.6 -0.4)
@@ -2516,10 +2802,10 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "918bb464-bcc6-41ec-98ae-79cbfe35d03e")
+			(uuid "f76746d2-951d-4e3d-8f7f-71a0e7e9296c")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 192.8)
+			(at 0 0 12.8)
 			(layer "F.Fab")
 			(uuid "96cde746-c09e-4d74-810d-2f4cbf715a62")
 			(effects
@@ -2614,6 +2900,32 @@
 				)
 			)
 		)
+		(property "Manufacturer" "XSSY Optoelectronics Co.,Ltd."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6397aa1e-eea2-4b4a-8bda-1855c3897ea7")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Part No" "SE03-LP2835S-14100"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8104b876-9612-4d7d-bf22-5d5eb35b196d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/55abf3d0-48fc-4b86-88fe-24d4718d043e")
 		(sheetname "/")
 		(sheetfile "camus_LED_board.kicad_sch")
@@ -2626,7 +2938,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "949f69a8-8b1e-4b8d-b253-550c133b4578")
+			(uuid "a9196b33-608e-49c6-a62a-d1c6b23b8c0c")
 		)
 		(fp_line
 			(start -3 -1.5)
@@ -2636,7 +2948,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "5c85a72c-0510-441d-b3fc-2e8d1ff4c251")
+			(uuid "6bc82a1d-6eaa-4b16-99e9-417e70d1d166")
 		)
 		(fp_line
 			(start -3 1.5)
@@ -2646,7 +2958,7 @@
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "9cc330db-9cd5-44e5-b7f0-6fbf1b128259")
+			(uuid "f6bf3b0e-eaf4-403c-8bc3-70e8cc4932e7")
 		)
 		(fp_line
 			(start 2.28 -1.130001)
@@ -2656,7 +2968,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "661c8a49-717a-4f6f-9d81-75fa8460f5d3")
+			(uuid "f6095cad-cd1b-434a-b3ec-416d08ca0723")
 		)
 		(fp_line
 			(start 2.28 1.13)
@@ -2666,7 +2978,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "81f62880-9c3c-4da3-bea6-9f0e4119c0b7")
+			(uuid "65d30c80-b1e5-4bed-91b1-cecee8088ef9")
 		)
 		(fp_line
 			(start -2.28 -1.13)
@@ -2676,7 +2988,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "55d7548a-3280-4b46-adfe-2ce4d1b44410")
+			(uuid "4884289f-bea0-4259-9004-7e0934216c93")
 		)
 		(fp_line
 			(start -2.28 1.130001)
@@ -2686,7 +2998,7 @@
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "1a5fbee7-91c0-4774-bb2b-98d9531c6d4f")
+			(uuid "4455f0a0-5b52-417a-bf0e-8fcd43d8e371")
 		)
 		(fp_line
 			(start 1.6 -0.8)
@@ -2696,7 +3008,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "dcf1d3e7-c4dd-4b56-94ef-b6dab358524c")
+			(uuid "a5bbc324-a74f-4ccc-bd6f-99425b0edd79")
 		)
 		(fp_line
 			(start 1.6 0.8)
@@ -2706,7 +3018,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "be29fff9-7f26-440d-b15d-0db4e0bb6014")
+			(uuid "462a3de5-1399-4620-82f1-bd6066ed34d2")
 		)
 		(fp_line
 			(start -1.2 -0.8)
@@ -2716,7 +3028,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "78a4ce1d-a31a-4fb8-bf5c-36029f60fcc6")
+			(uuid "164b06a3-ade8-4fcc-ab1b-1b83462fb070")
 		)
 		(fp_line
 			(start -1.6 -0.4)
@@ -2726,7 +3038,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "f04bf65e-7786-4721-a537-bc9f9b67467c")
+			(uuid "6d62bd5d-90e8-4dd9-a06a-4178d88996b9")
 		)
 		(fp_line
 			(start -1.6 0.8)
@@ -2736,7 +3048,7 @@
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "5e60bcde-a212-4ace-a111-5c9acd3ea845")
+			(uuid "ad3f30c9-6cfb-4a11-a650-85ebcfd7cc16")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 141.4)
@@ -2795,7 +3107,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -2807,7 +3119,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -2833,6 +3145,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "KEMET "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "53af939b-91ae-45d8-b05a-091bfe5a8e8e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "C0603C121K4RACAUTO "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c38d60d7-edda-41c0-8b88-0829eba3d472")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -2999,7 +3339,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -3011,12 +3351,12 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "https://www.ctscorp.com/Files/DataSheets/Passives/Resistors/CTS-Resistors-73Lx-73Ex-Series-Datasheet.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf "
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -3042,7 +3382,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufactuer" "CTS Resistor Products"
+		(property "Manufacturer" "Vishay Dale "
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -3056,7 +3396,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part No." "73L2R20J"
+		(property "Part No" "CRCW0603100KFKEA "
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -3231,7 +3571,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -3270,6 +3610,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "STMicroelectronics "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "b9b9a570-dae0-4270-8cc3-153bef38ca5b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "LD1117S33TR "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c6f7919b-36b2-49b9-8660-634bdad13a3a")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -3793,7 +4161,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -3805,7 +4173,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -3831,6 +4199,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "2f2bc7f8-9e49-4094-88ed-0219c8d4b6f9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "CL21A226MAYNNNE "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "3e2ba2ab-e2d0-4315-b321-d6cbd041559e")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -3997,7 +4393,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4009,7 +4405,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4035,6 +4431,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "a4b62e8e-322d-41ba-b3ee-edcbef8542fb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "CL21A226MAYNNNE "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "bf989d55-722a-41a6-9d1c-90eee957a9e4")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -4201,7 +4625,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4213,12 +4637,12 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "https://www.ctscorp.com/Files/DataSheets/Passives/Resistors/CTS-Resistors-73Lx-73Ex-Series-Datasheet.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf "
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -4244,7 +4668,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufactuer" "CTS Resistor Products"
+		(property "Manufacturer" "Vishay Dale "
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -4258,7 +4682,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part No." "73L2R20J"
+		(property "Part No" "CRCW0603100KFKEA "
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -4433,7 +4857,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4446,7 +4870,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4472,6 +4896,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "10075741-1276-4697-aea9-ddb090506d20")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "TPS62827DMQR "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "582c2758-fde2-4a76-aa1d-b621aa4aaa9f")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -4713,7 +5165,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4725,12 +5177,12 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "https://ds.yuden.co.jp/TYCOMPAS/ut/detail?u=M&pn=LSEUC2520KKT2R2M"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2546/CIGT252010LMR47MNE_Spec.pdf "
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -4756,7 +5208,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "Taiyo Yuden"
+		(property "Manufacturer" "Samsung Electro-Mechanics "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -4770,7 +5222,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part No" "LSEUC2520KKT2R2M"
+		(property "Part No" "CIGT252010LMR47MNE "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -4947,7 +5399,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4959,7 +5411,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -4985,6 +5437,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1618912f-4c94-419b-97d8-da9e58ee6b44")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "CL21A226MAYNNNE "
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c1e138e7-0cb0-46c5-a555-e6699240f7e0")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -5156,7 +5636,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "S2B-PH-K-S"
+		(property "Value" "S2B-PH-SM4-TB"
 			(at 0 -5.8 270)
 			(layer "B.Fab")
 			(uuid "dd022981-67d5-46d6-9b10-b373fec99f10")
@@ -5168,7 +5648,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf "
 			(at 0 0 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -5189,6 +5669,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "aef4f9ed-c783-4978-b77a-7fca3df54eb6")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "S2B-PH-SM4-TB"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1016bd7d-6588-47d5-b08b-bd68697dcf6f")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -5631,7 +6139,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -5643,12 +6151,12 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "https://www.ctscorp.com/Files/DataSheets/Passives/Resistors/CTS-Resistors-73Lx-73Ex-Series-Datasheet.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf "
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -5674,7 +6182,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufactuer" "CTS Resistor Products"
+		(property "Manufacturer" "Vishay Dale "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -5688,7 +6196,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part No." "73L2R20J"
+		(property "Part No" "CRCW0603100KFKEA "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -5868,7 +6376,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "S2B-PH-K-S"
+		(property "Value" "S2B-PH-SM4-TB"
 			(at 0 -5.8 90)
 			(layer "B.Fab")
 			(uuid "d1c14a36-9128-4088-9906-dbf6252fe6c0")
@@ -5880,7 +6388,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf "
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -5901,6 +6409,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "ad62b7c2-9a90-4e63-9d7e-bc3101898ed7")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "S2B-PH-SM4-TB"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "bc27db20-c178-4a64-90c5-542ad3324211")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -6343,7 +6879,7 @@
 			(effects
 				(font
 					(size 0.8 0.8)
-					(thickness 1)
+					(thickness 0.2)
 				)
 				(justify mirror)
 			)
@@ -6360,7 +6896,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" "https://www.ctscorp.com/Files/DataSheets/Passives/Resistors/CTS-Resistors-73Lx-73Ex-Series-Datasheet.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/20035/dcrcwe3.pdf "
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -6386,7 +6922,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufactuer" "CTS Resistor Products"
+		(property "Manufacturer" "Vishay Dale "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -6400,7 +6936,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Part No." "73L2R20J"
+		(property "Part No" "CRCW06031R60FKEA "
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -6580,7 +7116,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "S2B-PH-K-S"
+		(property "Value" "S2B-PH-SM4-TB"
 			(at 0 -5.8 270)
 			(layer "B.Fab")
 			(uuid "2ca77d12-112a-4af5-8dc2-39be12f5cb06")
@@ -6592,7 +7128,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.jst-mfg.com/product/pdf/eng/ePH.pdf"
 			(at 0 0 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -6613,6 +7149,34 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "65bb52d8-e4a9-4393-bc8f-3db35cec446f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Part No" "S2B-PH-SM4-TB"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "da888deb-190a-4e34-91f5-cffd2c5ec472")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 				(justify mirror)
@@ -7577,6 +8141,44 @@
 	(dimension
 		(type orthogonal)
 		(layer "Cmts.User")
+		(uuid "05124383-1b8b-4d81-97b3-a5d8138039d1")
+		(pts
+			(xy 204 109.0025) (xy 207 109.0025)
+		)
+		(height -8.0025)
+		(orientation 0)
+		(format
+			(prefix "")
+			(suffix "")
+			(units 3)
+			(units_format 0)
+			(precision 4)
+			(suppress_zeroes yes)
+		)
+		(style
+			(thickness 0.1)
+			(arrow_length 1.27)
+			(text_position_mode 0)
+			(arrow_direction outward)
+			(extension_height 0.58642)
+			(extension_offset 0.5)
+			(keep_text_aligned yes)
+		)
+		(gr_text "3"
+			(at 205.5 99.85 0)
+			(layer "Cmts.User")
+			(uuid "05124383-1b8b-4d81-97b3-a5d8138039d1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+	)
+	(dimension
+		(type orthogonal)
+		(layer "Cmts.User")
 		(uuid "0678176f-03f3-4b77-ba7e-ae571a47ab1b")
 		(pts
 			(xy 204 109.0025) (xy 193 124.0025)
@@ -7681,44 +8283,6 @@
 			(at 223.50055 135.3525 0)
 			(layer "Cmts.User")
 			(uuid "38c6d47c-507f-4650-9d6a-9b7ccef8d45a")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-	)
-	(dimension
-		(type orthogonal)
-		(layer "Cmts.User")
-		(uuid "6083cd87-07fe-4b1d-a095-593c3f6f42a0")
-		(pts
-			(xy 204 109.0025) (xy 207 109.0025)
-		)
-		(height 11)
-		(orientation 0)
-		(format
-			(prefix "")
-			(suffix "")
-			(units 3)
-			(units_format 0)
-			(precision 4)
-			(suppress_zeroes yes)
-		)
-		(style
-			(thickness 0.1)
-			(arrow_length 1.27)
-			(text_position_mode 0)
-			(arrow_direction outward)
-			(extension_height 0.58642)
-			(extension_offset 0.5)
-			(keep_text_aligned yes)
-		)
-		(gr_text "3"
-			(at 205.5 118.8525 0)
-			(layer "Cmts.User")
-			(uuid "6083cd87-07fe-4b1d-a095-593c3f6f42a0")
 			(effects
 				(font
 					(size 1 1)
@@ -8981,105 +9545,103 @@
 		(filled_polygon
 			(layer "B.Cu")
 			(pts
-				(xy 222.016934 93.519685) (xy 222.03604 93.534809) (xy 222.734038 94.208965) (xy 222.768583 94.269697)
-				(xy 222.76481 94.339465) (xy 222.758378 94.354451) (xy 222.702105 94.464893) (xy 222.702103 94.464896)
-				(xy 222.633985 94.674547) (xy 222.5995 94.892278) (xy 222.5995 95.112721) (xy 222.633985 95.330452)
-				(xy 222.702103 95.540103) (xy 222.702104 95.540106) (xy 222.743079 95.620522) (xy 222.787446 95.707596)
-				(xy 222.802187 95.736525) (xy 222.931752 95.914858) (xy 222.931756 95.914863) (xy 223.087636 96.070743)
-				(xy 223.087641 96.070747) (xy 223.243192 96.18376) (xy 223.265978 96.200315) (xy 223.394375 96.265737)
-				(xy 223.462393 96.300395) (xy 223.462396 96.300396) (xy 223.567221 96.334455) (xy 223.672049 96.368515)
-				(xy 223.889778 96.403) (xy 223.889779 96.403) (xy 224.110221 96.403) (xy 224.110222 96.403) (xy 224.327951 96.368515)
-				(xy 224.537606 96.300395) (xy 224.695659 96.219861) (xy 224.764327 96.206965) (xy 224.829068 96.233241)
-				(xy 224.838099 96.241155) (xy 225.189349 96.580408) (xy 225.223894 96.64114) (xy 225.220121 96.710908)
-				(xy 225.179228 96.76756) (xy 225.114197 96.793111) (xy 225.103204 96.793599) (xy 224.899797 96.793599)
-				(xy 224.827859 96.798743) (xy 224.689805 96.839281) (xy 224.568769 96.917066) (xy 224.568765 96.91707)
-				(xy 224.47455 97.025799) (xy 224.474544 97.025808) (xy 224.414776 97.156679) (xy 224.414775 97.156684)
-				(xy 224.3943 97.299098) (xy 224.3943 98.899301) (xy 224.399444 98.971239) (xy 224.439982 99.109293)
-				(xy 224.517767 99.230329) (xy 224.517769 99.230331) (xy 224.626506 99.324553) (xy 224.666974 99.343034)
-				(xy 224.75738 99.384322) (xy 224.757383 99.384322) (xy 224.757384 99.384323) (xy 224.8998 99.404799)
-				(xy 224.899803 99.404799) (xy 228.100199 99.404799) (xy 228.1002 99.404799) (xy 228.135851 99.402249)
-				(xy 228.204123 99.4171) (xy 228.22899 99.43499) (xy 229.809505 100.900016) (xy 229.917382 101.00001)
-				(xy 229.917392 101.000018) (xy 232.543915 103.199399) (xy 233.084448 103.652028) (xy 233.455609 103.962828)
-				(xy 233.49437 104.02096) (xy 233.5 104.057898) (xy 233.5 110.973739) (xy 233.480315 111.040778)
-				(xy 233.427511 111.086533) (xy 233.358353 111.096477) (xy 233.321954 111.083469) (xy 233.321445 111.0846)
-				(xy 233.31461 111.081524) (xy 233.314608 111.081523) (xy 233.314606 111.081522) (xy 233.152196 111.030914)
-				(xy 233.152194 111.030913) (xy 233.152192 111.030913) (xy 233.102778 111.026423) (xy 233.081616 111.0245)
-				(xy 232.568384 111.0245) (xy 232.549145 111.026248) (xy 232.497807 111.030913) (xy 232.335393 111.081522)
-				(xy 232.189811 111.16953) (xy 232.18981 111.169531) (xy 232.087681 111.271661) (xy 232.079735 111.275999)
-				(xy 232.07431 111.283247) (xy 232.04955 111.292481) (xy 232.026358 111.305146) (xy 232.017328 111.3045)
-				(xy 232.008846 111.307664) (xy 231.983025 111.302047) (xy 231.956666 111.300162) (xy 231.947612 111.294343)
-				(xy 231.940573 111.292812) (xy 231.912319 111.271661) (xy 231.811819 111.171161) (xy 231.778334 111.109838)
-				(xy 231.7755 111.08348) (xy 231.7755 110.481433) (xy 231.775501 110.48142) (xy 231.775501 110.313319)
-				(xy 231.775501 110.313317) (xy 231.734577 110.160589) (xy 231.687504 110.079057) (xy 231.65552 110.023658)
-				(xy 231.543716 109.911854) (xy 231.543715 109.911853) (xy 231.539385 109.907523) (xy 231.539374 109.907513)
-				(xy 229.770216 108.138355) (xy 229.763147 108.131286) (xy 229.763146 108.131284) (xy 229.735904 108.104042)
-				(xy 229.735892 108.104021) (xy 229.705203 108.053254) (xy 229.668478 107.935394) (xy 229.658384 107.918696)
-				(xy 229.640549 107.851145) (xy 229.662066 107.784671) (xy 229.676811 107.766878) (xy 229.74534 107.69835)
-				(xy 229.835908 107.551516) (xy 229.890174 107.387753) (xy 229.9005 107.286677) (xy 229.900499 106.713324)
-				(xy 229.890174 106.612247) (xy 229.835908 106.448484) (xy 229.74534 106.30165) (xy 229.62335 106.17966)
-				(xy 229.476516 106.089092) (xy 229.312753 106.034826) (xy 229.312751 106.034825) (xy 229.211684 106.0245)
-				(xy 229.211677 106.0245) (xy 228.925098 106.0245) (xy 228.858059 106.004815) (xy 228.837417 105.988181)
-				(xy 227.494018 104.644782) (xy 227.460533 104.583459) (xy 227.457699 104.557101) (xy 227.457699 103.652029)
-				(xy 227.457698 103.652023) (xy 227.457697 103.652016) (xy 227.451291 103.592417) (xy 227.45129 103.592415)
-				(xy 227.400997 103.457571) (xy 227.400993 103.457564) (xy 227.314747 103.342355) (xy 227.314744 103.342352)
-				(xy 227.199535 103.256106) (xy 227.199528 103.256102) (xy 227.064682 103.205808) (xy 227.064683 103.205808)
-				(xy 227.005083 103.199401) (xy 227.005081 103.1994) (xy 227.005073 103.1994) (xy 227.005064 103.1994)
-				(xy 225.994929 103.1994) (xy 225.994923 103.199401) (xy 225.935316 103.205808) (xy 225.800471 103.256102)
-				(xy 225.800464 103.256106) (xy 225.685255 103.342352) (xy 225.685252 103.342355) (xy 225.599006 103.457564)
-				(xy 225.599002 103.457571) (xy 225.548708 103.592417) (xy 225.542301 103.652015) (xy 225.542301 103.652023)
-				(xy 225.5423 103.652035) (xy 225.5423 105.34797) (xy 225.542301 105.347976) (xy 225.548708 105.407583)
-				(xy 225.599002 105.542428) (xy 225.599006 105.542435) (xy 225.685252 105.657644) (xy 225.685255 105.657647)
-				(xy 225.800464 105.743893) (xy 225.800471 105.743897) (xy 225.935317 105.794191) (xy 225.935316 105.794191)
-				(xy 225.942244 105.794935) (xy 225.994927 105.8006) (xy 226.625672 105.800599) (xy 226.69271 105.820283)
-				(xy 226.738465 105.873087) (xy 226.748409 105.942246) (xy 226.719384 106.005802) (xy 226.664676 106.042305)
-				(xy 226.523484 106.089092) (xy 226.523481 106.089093) (xy 226.376648 106.179661) (xy 226.254661 106.301648)
-				(xy 226.164093 106.448481) (xy 226.164092 106.448484) (xy 226.109826 106.612247) (xy 226.109826 106.612248)
-				(xy 226.109825 106.612248) (xy 226.0995 106.713315) (xy 226.0995 107.286669) (xy 226.099501 107.286687)
-				(xy 226.109825 107.387752) (xy 226.164092 107.551515) (xy 226.164093 107.551518) (xy 226.254661 107.698351)
-				(xy 226.323178 107.766868) (xy 226.356663 107.828191) (xy 226.351679 107.897883) (xy 226.341616 107.918696)
-				(xy 226.331522 107.935393) (xy 226.280913 108.097807) (xy 226.2745 108.168386) (xy 226.2745 108.831613)
-				(xy 226.280913 108.902192) (xy 226.280913 108.902194) (xy 226.280914 108.902196) (xy 226.331522 109.064606)
-				(xy 226.404817 109.185851) (xy 226.408512 109.199847) (xy 226.416672 109.211807) (xy 226.417253 109.232951)
-				(xy 226.422653 109.253403) (xy 226.418229 109.268469) (xy 226.418592 109.281651) (xy 226.404819 109.314146)
-				(xy 226.389402 109.339648) (xy 226.337877 109.386836) (xy 226.283285 109.3995) (xy 224.92094 109.3995)
-				(xy 224.880019 109.410464) (xy 224.880019 109.410465) (xy 224.850118 109.418477) (xy 224.768214 109.440423)
-				(xy 224.768209 109.440426) (xy 224.63129 109.519475) (xy 224.631282 109.519481) (xy 224.21948 109.931283)
-				(xy 224.219476 109.931288) (xy 224.208566 109.950186) (xy 224.208561 109.950194) (xy 224.20628 109.954147)
-				(xy 224.140422 110.068216) (xy 224.126534 110.12004) (xy 224.121447 110.130576) (xy 224.105535 110.148159)
-				(xy 224.093195 110.168405) (xy 224.082527 110.173586) (xy 224.074567 110.182384) (xy 224.051673 110.188574)
-				(xy 224.030348 110.198933) (xy 224.02304 110.19994) (xy 223.96325 110.206367) (xy 223.936743 110.206367)
-				(xy 223.932484 110.205909) (xy 223.872874 110.1995) (xy 223.872868 110.1995) (xy 223.800098 110.1995)
-				(xy 223.770657 110.190855) (xy 223.740671 110.184332) (xy 223.735655 110.180577) (xy 223.733059 110.179815)
-				(xy 223.712417 110.163181) (xy 223.690091 110.140855) (xy 223.690089 110.140852) (xy 223.571218 110.021981)
-				(xy 223.57121 110.021975) (xy 223.453727 109.954147) (xy 223.453727 109.954146) (xy 223.453722 109.954145)
-				(xy 223.446866 109.950186) (xy 223.434287 109.942923) (xy 223.390853 109.931285) (xy 223.281558 109.901999)
-				(xy 223.123444 109.901999) (xy 223.115848 109.901999) (xy 223.115832 109.902) (xy 222.211623 109.902)
-				(xy 222.147473 109.884117) (xy 222.064606 109.834022) (xy 222.008744 109.816615) (xy 221.902196 109.783414)
-				(xy 221.902194 109.783413) (xy 221.902192 109.783413) (xy 221.852778 109.778923) (xy 221.831616 109.777)
-				(xy 221.168384 109.777) (xy 221.149145 109.778748) (xy 221.097807 109.783413) (xy 220.935393 109.834022)
-				(xy 220.78865 109.922732) (xy 220.721095 109.940568) (xy 220.654621 109.91905) (xy 220.610334 109.86501)
-				(xy 220.6005 109.816615) (xy 220.6005 109.000095) (xy 220.620185 108.933056) (xy 220.636814 108.912419)
-				(xy 223.712316 105.836916) (xy 223.773639 105.803432) (xy 223.799997 105.800598) (xy 224.705071 105.800598)
-				(xy 224.705072 105.800598) (xy 224.764683 105.79419) (xy 224.899531 105.743895) (xy 225.014746 105.657645)
-				(xy 225.100996 105.54243) (xy 225.151291 105.407582) (xy 225.1577 105.347972) (xy 225.157699 103.652027)
-				(xy 225.151291 103.592416) (xy 225.100996 103.457568) (xy 225.100995 103.457567) (xy 225.100993 103.457563)
-				(xy 225.014747 103.342354) (xy 225.014744 103.342351) (xy 224.899535 103.256105) (xy 224.899528 103.256101)
-				(xy 224.764682 103.205807) (xy 224.764683 103.205807) (xy 224.705083 103.1994) (xy 224.705081 103.199399)
-				(xy 224.705073 103.199399) (xy 224.705064 103.199399) (xy 223.694929 103.199399) (xy 223.694923 103.1994)
-				(xy 223.635316 103.205807) (xy 223.500471 103.256101) (xy 223.500464 103.256105) (xy 223.385255 103.342351)
-				(xy 223.385252 103.342354) (xy 223.299006 103.457563) (xy 223.299002 103.45757) (xy 223.248708 103.592416)
-				(xy 223.242301 103.652015) (xy 223.242301 103.652023) (xy 223.2423 103.652034) (xy 223.2423 104.557101)
-				(xy 223.222615 104.62414) (xy 223.205981 104.644782) (xy 220.662181 107.188582) (xy 220.600858 107.222067)
-				(xy 220.531166 107.217083) (xy 220.475233 107.175211) (xy 220.450816 107.109747) (xy 220.4505 107.100901)
-				(xy 220.4505 101.724499) (xy 220.470185 101.65746) (xy 220.522989 101.611705) (xy 220.5745 101.600499)
-				(xy 221.400002 101.600499) (xy 221.400008 101.600499) (xy 221.502797 101.589999) (xy 221.669334 101.534814)
-				(xy 221.818656 101.442712) (xy 221.942712 101.318656) (xy 222.034814 101.169334) (xy 222.089999 101.002797)
-				(xy 222.1005 100.900009) (xy 222.100499 100.299992) (xy 222.089999 100.197203) (xy 222.034814 100.030666)
-				(xy 221.942712 99.881344) (xy 221.818656 99.757288) (xy 221.669334 99.665186) (xy 221.502797 99.610001)
-				(xy 221.502795 99.61) (xy 221.40001 99.5995) (xy 218.299998 99.5995) (xy 218.299981 99.599501) (xy 218.197203 99.61)
-				(xy 218.197199 99.610001) (xy 218.163004 99.621333) (xy 218.093175 99.623735) (xy 218.033133 99.588003)
-				(xy 218.001941 99.525482) (xy 218 99.503627) (xy 218 95.051362) (xy 218.019685 94.984323) (xy 218.036319 94.963681)
-				(xy 219.463681 93.536319) (xy 219.525004 93.502834) (xy 219.551362 93.5) (xy 221.949895 93.5)
+				(xy 222.016934 93.519685) (xy 222.03604 93.534809) (xy 222.56336 94.044117) (xy 222.597905 94.104848)
+				(xy 222.599688 94.113909) (xy 222.633985 94.330452) (xy 222.702103 94.540103) (xy 222.702104 94.540106)
+				(xy 222.743079 94.620522) (xy 222.787446 94.707596) (xy 222.802187 94.736525) (xy 222.931752 94.914858)
+				(xy 222.931756 94.914863) (xy 223.087636 95.070743) (xy 223.087641 95.070747) (xy 223.243192 95.18376)
+				(xy 223.265978 95.200315) (xy 223.394375 95.265737) (xy 223.462393 95.300395) (xy 223.462396 95.300396)
+				(xy 223.567221 95.334455) (xy 223.672049 95.368515) (xy 223.889778 95.403) (xy 223.889779 95.403)
+				(xy 223.920196 95.403) (xy 223.987235 95.422685) (xy 224.006341 95.437809) (xy 225.189349 96.580408)
+				(xy 225.223894 96.64114) (xy 225.220121 96.710908) (xy 225.179228 96.76756) (xy 225.114197 96.793111)
+				(xy 225.103204 96.793599) (xy 224.899797 96.793599) (xy 224.827859 96.798743) (xy 224.689805 96.839281)
+				(xy 224.568769 96.917066) (xy 224.568765 96.91707) (xy 224.47455 97.025799) (xy 224.474544 97.025808)
+				(xy 224.414776 97.156679) (xy 224.414775 97.156684) (xy 224.3943 97.299098) (xy 224.3943 98.899301)
+				(xy 224.399444 98.971239) (xy 224.439982 99.109293) (xy 224.517767 99.230329) (xy 224.517769 99.230331)
+				(xy 224.626506 99.324553) (xy 224.666974 99.343034) (xy 224.75738 99.384322) (xy 224.757383 99.384322)
+				(xy 224.757384 99.384323) (xy 224.8998 99.404799) (xy 224.899803 99.404799) (xy 228.100199 99.404799)
+				(xy 228.1002 99.404799) (xy 228.135851 99.402249) (xy 228.204123 99.4171) (xy 228.22899 99.43499)
+				(xy 229.809505 100.900016) (xy 229.917382 101.00001) (xy 229.917392 101.000018) (xy 232.543915 103.199399)
+				(xy 233.084448 103.652028) (xy 233.455609 103.962828) (xy 233.49437 104.02096) (xy 233.5 104.057898)
+				(xy 233.5 110.973739) (xy 233.480315 111.040778) (xy 233.427511 111.086533) (xy 233.358353 111.096477)
+				(xy 233.321954 111.083469) (xy 233.321445 111.0846) (xy 233.31461 111.081524) (xy 233.314608 111.081523)
+				(xy 233.314606 111.081522) (xy 233.152196 111.030914) (xy 233.152194 111.030913) (xy 233.152192 111.030913)
+				(xy 233.102778 111.026423) (xy 233.081616 111.0245) (xy 232.568384 111.0245) (xy 232.549145 111.026248)
+				(xy 232.497807 111.030913) (xy 232.335393 111.081522) (xy 232.189811 111.16953) (xy 232.18981 111.169531)
+				(xy 232.087681 111.271661) (xy 232.079735 111.275999) (xy 232.07431 111.283247) (xy 232.04955 111.292481)
+				(xy 232.026358 111.305146) (xy 232.017328 111.3045) (xy 232.008846 111.307664) (xy 231.983025 111.302047)
+				(xy 231.956666 111.300162) (xy 231.947612 111.294343) (xy 231.940573 111.292812) (xy 231.912319 111.271661)
+				(xy 231.811819 111.171161) (xy 231.778334 111.109838) (xy 231.7755 111.08348) (xy 231.7755 110.481433)
+				(xy 231.775501 110.48142) (xy 231.775501 110.313319) (xy 231.775501 110.313317) (xy 231.734577 110.160589)
+				(xy 231.687504 110.079057) (xy 231.65552 110.023658) (xy 231.543716 109.911854) (xy 231.543715 109.911853)
+				(xy 231.539385 109.907523) (xy 231.539374 109.907513) (xy 229.770216 108.138355) (xy 229.763147 108.131286)
+				(xy 229.763146 108.131284) (xy 229.735904 108.104042) (xy 229.735892 108.104021) (xy 229.705203 108.053254)
+				(xy 229.668478 107.935394) (xy 229.658384 107.918696) (xy 229.640549 107.851145) (xy 229.662066 107.784671)
+				(xy 229.676811 107.766878) (xy 229.74534 107.69835) (xy 229.835908 107.551516) (xy 229.890174 107.387753)
+				(xy 229.9005 107.286677) (xy 229.900499 106.713324) (xy 229.890174 106.612247) (xy 229.835908 106.448484)
+				(xy 229.74534 106.30165) (xy 229.62335 106.17966) (xy 229.476516 106.089092) (xy 229.312753 106.034826)
+				(xy 229.312751 106.034825) (xy 229.211684 106.0245) (xy 229.211677 106.0245) (xy 228.925098 106.0245)
+				(xy 228.858059 106.004815) (xy 228.837417 105.988181) (xy 227.494018 104.644782) (xy 227.460533 104.583459)
+				(xy 227.457699 104.557101) (xy 227.457699 103.652029) (xy 227.457698 103.652023) (xy 227.457697 103.652016)
+				(xy 227.451291 103.592417) (xy 227.45129 103.592415) (xy 227.400997 103.457571) (xy 227.400993 103.457564)
+				(xy 227.314747 103.342355) (xy 227.314744 103.342352) (xy 227.199535 103.256106) (xy 227.199528 103.256102)
+				(xy 227.064682 103.205808) (xy 227.064683 103.205808) (xy 227.005083 103.199401) (xy 227.005081 103.1994)
+				(xy 227.005073 103.1994) (xy 227.005064 103.1994) (xy 225.994929 103.1994) (xy 225.994923 103.199401)
+				(xy 225.935316 103.205808) (xy 225.800471 103.256102) (xy 225.800464 103.256106) (xy 225.685255 103.342352)
+				(xy 225.685252 103.342355) (xy 225.599006 103.457564) (xy 225.599002 103.457571) (xy 225.548708 103.592417)
+				(xy 225.542301 103.652015) (xy 225.542301 103.652023) (xy 225.5423 103.652035) (xy 225.5423 105.34797)
+				(xy 225.542301 105.347976) (xy 225.548708 105.407583) (xy 225.599002 105.542428) (xy 225.599006 105.542435)
+				(xy 225.685252 105.657644) (xy 225.685255 105.657647) (xy 225.800464 105.743893) (xy 225.800471 105.743897)
+				(xy 225.935317 105.794191) (xy 225.935316 105.794191) (xy 225.942244 105.794935) (xy 225.994927 105.8006)
+				(xy 226.625672 105.800599) (xy 226.69271 105.820283) (xy 226.738465 105.873087) (xy 226.748409 105.942246)
+				(xy 226.719384 106.005802) (xy 226.664676 106.042305) (xy 226.523484 106.089092) (xy 226.523481 106.089093)
+				(xy 226.376648 106.179661) (xy 226.254661 106.301648) (xy 226.164093 106.448481) (xy 226.164092 106.448484)
+				(xy 226.109826 106.612247) (xy 226.109826 106.612248) (xy 226.109825 106.612248) (xy 226.0995 106.713315)
+				(xy 226.0995 107.286669) (xy 226.099501 107.286687) (xy 226.109825 107.387752) (xy 226.164092 107.551515)
+				(xy 226.164093 107.551518) (xy 226.254661 107.698351) (xy 226.323178 107.766868) (xy 226.356663 107.828191)
+				(xy 226.351679 107.897883) (xy 226.341616 107.918696) (xy 226.331522 107.935393) (xy 226.280913 108.097807)
+				(xy 226.2745 108.168386) (xy 226.2745 108.831613) (xy 226.280913 108.902192) (xy 226.280913 108.902194)
+				(xy 226.280914 108.902196) (xy 226.331522 109.064606) (xy 226.404817 109.185851) (xy 226.408512 109.199847)
+				(xy 226.416672 109.211807) (xy 226.417253 109.232951) (xy 226.422653 109.253403) (xy 226.418229 109.268469)
+				(xy 226.418592 109.281651) (xy 226.404819 109.314146) (xy 226.389402 109.339648) (xy 226.337877 109.386836)
+				(xy 226.283285 109.3995) (xy 224.92094 109.3995) (xy 224.880019 109.410464) (xy 224.880019 109.410465)
+				(xy 224.850118 109.418477) (xy 224.768214 109.440423) (xy 224.768209 109.440426) (xy 224.63129 109.519475)
+				(xy 224.631282 109.519481) (xy 224.21948 109.931283) (xy 224.219476 109.931288) (xy 224.208566 109.950186)
+				(xy 224.208561 109.950194) (xy 224.20628 109.954147) (xy 224.140422 110.068216) (xy 224.126534 110.12004)
+				(xy 224.121447 110.130576) (xy 224.105535 110.148159) (xy 224.093195 110.168405) (xy 224.082527 110.173586)
+				(xy 224.074567 110.182384) (xy 224.051673 110.188574) (xy 224.030348 110.198933) (xy 224.02304 110.19994)
+				(xy 223.96325 110.206367) (xy 223.936743 110.206367) (xy 223.932484 110.205909) (xy 223.872874 110.1995)
+				(xy 223.872868 110.1995) (xy 223.800098 110.1995) (xy 223.770657 110.190855) (xy 223.740671 110.184332)
+				(xy 223.735655 110.180577) (xy 223.733059 110.179815) (xy 223.712417 110.163181) (xy 223.690091 110.140855)
+				(xy 223.690089 110.140852) (xy 223.571218 110.021981) (xy 223.57121 110.021975) (xy 223.453727 109.954147)
+				(xy 223.453727 109.954146) (xy 223.453722 109.954145) (xy 223.446866 109.950186) (xy 223.434287 109.942923)
+				(xy 223.390853 109.931285) (xy 223.281558 109.901999) (xy 223.123444 109.901999) (xy 223.115848 109.901999)
+				(xy 223.115832 109.902) (xy 222.211623 109.902) (xy 222.147473 109.884117) (xy 222.064606 109.834022)
+				(xy 222.008744 109.816615) (xy 221.902196 109.783414) (xy 221.902194 109.783413) (xy 221.902192 109.783413)
+				(xy 221.852778 109.778923) (xy 221.831616 109.777) (xy 221.168384 109.777) (xy 221.149145 109.778748)
+				(xy 221.097807 109.783413) (xy 220.935393 109.834022) (xy 220.78865 109.922732) (xy 220.721095 109.940568)
+				(xy 220.654621 109.91905) (xy 220.610334 109.86501) (xy 220.6005 109.816615) (xy 220.6005 109.000095)
+				(xy 220.620185 108.933056) (xy 220.636814 108.912419) (xy 223.712316 105.836916) (xy 223.773639 105.803432)
+				(xy 223.799997 105.800598) (xy 224.705071 105.800598) (xy 224.705072 105.800598) (xy 224.764683 105.79419)
+				(xy 224.899531 105.743895) (xy 225.014746 105.657645) (xy 225.100996 105.54243) (xy 225.151291 105.407582)
+				(xy 225.1577 105.347972) (xy 225.157699 103.652027) (xy 225.151291 103.592416) (xy 225.100996 103.457568)
+				(xy 225.100995 103.457567) (xy 225.100993 103.457563) (xy 225.014747 103.342354) (xy 225.014744 103.342351)
+				(xy 224.899535 103.256105) (xy 224.899528 103.256101) (xy 224.764682 103.205807) (xy 224.764683 103.205807)
+				(xy 224.705083 103.1994) (xy 224.705081 103.199399) (xy 224.705073 103.199399) (xy 224.705064 103.199399)
+				(xy 223.694929 103.199399) (xy 223.694923 103.1994) (xy 223.635316 103.205807) (xy 223.500471 103.256101)
+				(xy 223.500464 103.256105) (xy 223.385255 103.342351) (xy 223.385252 103.342354) (xy 223.299006 103.457563)
+				(xy 223.299002 103.45757) (xy 223.248708 103.592416) (xy 223.242301 103.652015) (xy 223.242301 103.652023)
+				(xy 223.2423 103.652034) (xy 223.2423 104.557101) (xy 223.222615 104.62414) (xy 223.205981 104.644782)
+				(xy 220.662181 107.188582) (xy 220.600858 107.222067) (xy 220.531166 107.217083) (xy 220.475233 107.175211)
+				(xy 220.450816 107.109747) (xy 220.4505 107.100901) (xy 220.4505 101.724499) (xy 220.470185 101.65746)
+				(xy 220.522989 101.611705) (xy 220.5745 101.600499) (xy 221.400002 101.600499) (xy 221.400008 101.600499)
+				(xy 221.502797 101.589999) (xy 221.669334 101.534814) (xy 221.818656 101.442712) (xy 221.942712 101.318656)
+				(xy 222.034814 101.169334) (xy 222.089999 101.002797) (xy 222.1005 100.900009) (xy 222.100499 100.299992)
+				(xy 222.089999 100.197203) (xy 222.034814 100.030666) (xy 221.942712 99.881344) (xy 221.818656 99.757288)
+				(xy 221.669334 99.665186) (xy 221.502797 99.610001) (xy 221.502795 99.61) (xy 221.40001 99.5995)
+				(xy 218.299998 99.5995) (xy 218.299981 99.599501) (xy 218.197203 99.61) (xy 218.197199 99.610001)
+				(xy 218.163004 99.621333) (xy 218.093175 99.623735) (xy 218.033133 99.588003) (xy 218.001941 99.525482)
+				(xy 218 99.503627) (xy 218 95.051362) (xy 218.019685 94.984323) (xy 218.036319 94.963681) (xy 219.463681 93.536319)
+				(xy 219.525004 93.502834) (xy 219.551362 93.5) (xy 221.949895 93.5)
 			)
 		)
 	)
