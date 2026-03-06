@@ -76,10 +76,22 @@ flag_load_prior = true;
 
 %% Summarize sessions counts
 % col_unique = {'Sex', 'Strain', 'Genotype', 'Substance', 'Dose_mg_kg_', 'LightDark'};
-col_unique = {'Strain', 'Genotype', 'Substance', 'Dose_mg_kg_', 'LightDark'};
+col_unique = {'Strain', 'LightDark', 'Substance', 'Dose_mg_kg_', 'Genotype', 'Sex'};
 tbl_group = groupcounts(tbl_sub, col_unique);
-tbl_group = sortrows(tbl_group, "GroupCount", 'descend');
-mask_count = tbl_group.GroupCount >=10;
+% tbl_group = sortrows(tbl_group, "GroupCount", 'descend');
+tbl_group = sortrows(tbl_group, col_unique);
+mask_count = true(height(tbl_group), 1);
+% mask_count = tbl_group.GroupCount >=10;
+cell_exclude = {'Poly', 'Surgery', 'Widefield', 'Salmonella', '?', 'cfos', 'EEG', 'BupER', 'None'};
+mask_count = mask_count & ~contains(tbl_group.Substance, cell_exclude, 'IgnoreCase', true);
+cell_exclude = {'Light'};
+mask_count = mask_count & ~contains(tbl_group.LightDark, cell_exclude, 'IgnoreCase', true);
+cell_exclude = {'F2'};
+mask_count = mask_count & ~contains(tbl_group.Strain, cell_exclude, 'IgnoreCase', true);
+num_exclude = 0.2;
+mask_count = mask_count & tbl_group.Dose_mg_kg_ ~= num_exclude;
+num_exclude = 0.01;
+mask_count = mask_count & tbl_group.Dose_mg_kg_ ~= num_exclude;
 tbl_group(mask_count, :)
 
 %% Begin analysis of DLC data to extract usable features/data, e.g. velocity over frames/time
