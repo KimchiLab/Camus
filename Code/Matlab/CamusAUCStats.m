@@ -1,4 +1,4 @@
-function tbl_auc = CamusAUCStats(tbl_restrict, field_group, col_bin_data, hour_auc, dur_bin, dur_bin_new, str_context)
+function [tbl_auc, tbl_stats] = CamusAUCStats(tbl_restrict, field_group, col_bin_data, hour_auc, dur_bin, dur_bin_new, str_context)
 % CamusAUCStats - Compute AUC over a time window, stratify, and run stats
 %
 % USAGE:
@@ -16,9 +16,6 @@ function tbl_auc = CamusAUCStats(tbl_restrict, field_group, col_bin_data, hour_a
 %   dur_bin_new   - Duration to rebin to before AUC, e.g. minutes(30)
 %   str_context   - (Optional) string printed as header context
 %
-% OUTPUTS:
-%   tbl_auc       - Table: one row per session, AUC values per feature + grouping + MouseID
-%
 % LOGIC for field_group = {'Genotype', 'SubAbbrev'}:
 %   For each unique Genotype (e.g. WT, PS19):
 %     Compare SubAbbrev groups (e.g. Sal vs LPS) with rank-sum or KW
@@ -28,6 +25,14 @@ function tbl_auc = CamusAUCStats(tbl_restrict, field_group, col_bin_data, hour_a
 %   2 groups:  Wilcoxon rank-sum + rank-biserial r + t-test (ref)
 %   3+ groups: Kruskal-Wallis + post-hoc pairwise (Bonferroni)
 %   Interaction: 2-way ANOVA (unbalanced) on AUC
+%
+% OUTPUTS:
+%   tbl_auc   - Table: one row per session, AUC values per feature + grouping + MouseID
+%   tbl_stats - Table: one row per statistical test performed, with columns:
+%               Context, Feature, Stratum, TestType, Group1, Group2,
+%               N1, N2, Mean1, SEM1, Mean2, SEM2,
+%               pValue, pCorrected, EffectSize, EffectSizeName,
+%               H_or_F, StarStr, WindowStart, WindowEnd
 
 if nargin < 7 || isempty(str_context)
     str_context = '';
@@ -132,6 +137,9 @@ else
     strata_unique = {'ALL'};
 end
 
+%% ---- Initialize stats accumulator ----
+stats_rows = {};  % Will collect rows as cell arrays, convert to table at end
+
 %% ---- Print header ----
 fprintf('\n');
 fprintf('================================================================================\n');
@@ -162,23 +170,30 @@ for i_feat = 1:n_features
 
         % Collect per-comparison-group data within this stratum
         group_data = cell(n_compare, 1);
+        group_n = zeros(n_compare, 1);
+        group_mean = NaN(n_compare, 1);
+        group_sem = NaN(n_compare, 1);
         for i_g = 1:n_compare
             mask_g = mask_strat & strcmp(groups_compare, compare_labels{i_g});
             group_data{i_g} = auc_vals(mask_g);
             n_val = sum(~isnan(group_data{i_g}));
-            m = nanmean(group_data{i_g});
-            s = nanstd(group_data{i_g}) / sqrt(max(1, n_val));
+            group_n(i_g) = n_val;
+            group_mean(i_g) = nanmean(group_data{i_g});
+            group_sem(i_g) = nanstd(group_data{i_g}) / sqrt(max(1, n_val));
             fprintf('    %-25s  N=%3d (valid=%3d)  Mean=%10.4f  SEM=%8.4f\n', ...
-                compare_labels{i_g}, numel(group_data{i_g}), n_val, m, s);
+                compare_labels{i_g}, numel(group_data{i_g}), n_val, group_mean(i_g), group_sem(i_g));
         end
 
         % Run appropriate test
-        % Check minimum valid observations per group
         n_valid_per_group = cellfun(@(x) sum(~isnan(x)), group_data);
         if n_compare == 2
             if min(n_valid_per_group) < 2
                 fprintf('    ** Skipped: one or both groups have <2 valid observations (%s)\n', ...
                     strjoin(arrayfun(@(n) sprintf('%d', n), n_valid_per_group, 'UniformOutput', false), ', '));
+                stats_rows{end+1} = make_row(str_context, auc_names{i_feat}, strat_name, ...
+                    'Skipped', compare_labels{1}, compare_labels{2}, ...
+                    group_n(1), group_n(2), group_mean(1), group_sem(1), group_mean(2), group_sem(2), ...
+                    NaN, NaN, NaN, '', NaN, 'n/a', hour_auc(1), hour_auc(2)); %#ok<AGROW>
             else
                 [p_rs, ~, stats_rs] = ranksum(group_data{1}, group_data{2});
                 n1 = n_valid_per_group(1);
@@ -192,6 +207,17 @@ for i_feat = 1:n_features
                 [~, p_tt] = ttest2(group_data{1}, group_data{2});
                 fprintf('    Rank-sum: p=%.4f %s | r=%.3f | t-test: p=%.4f\n', ...
                     p_rs, p2star(p_rs), r_rb, p_tt);
+
+                % Store rank-sum row
+                stats_rows{end+1} = make_row(str_context, auc_names{i_feat}, strat_name, ...
+                    'RankSum', compare_labels{1}, compare_labels{2}, ...
+                    group_n(1), group_n(2), group_mean(1), group_sem(1), group_mean(2), group_sem(2), ...
+                    p_rs, NaN, r_rb, 'rank_biserial_r', NaN, p2star(p_rs), hour_auc(1), hour_auc(2)); %#ok<AGROW>
+                % Store t-test row
+                stats_rows{end+1} = make_row(str_context, auc_names{i_feat}, strat_name, ...
+                    'ttest2', compare_labels{1}, compare_labels{2}, ...
+                    group_n(1), group_n(2), group_mean(1), group_sem(1), group_mean(2), group_sem(2), ...
+                    p_tt, NaN, NaN, '', NaN, p2star(p_tt), hour_auc(1), hour_auc(2)); %#ok<AGROW>
             end
 
         elseif n_compare >= 3
@@ -207,6 +233,12 @@ for i_feat = 1:n_features
                 eta2 = (H - n_compare + 1) / (sum(v) - n_compare);
                 fprintf('    Kruskal-Wallis: p=%.4f %s | H=%.2f | eta2=%.3f\n', p_kw, p2star(p_kw), H, eta2);
 
+                % Store KW omnibus row
+                stats_rows{end+1} = make_row(str_context, auc_names{i_feat}, strat_name, ...
+                    'KruskalWallis', strjoin(compare_labels, ' vs '), '', ...
+                    sum(n_valid_per_group), NaN, NaN, NaN, NaN, NaN, ...
+                    p_kw, NaN, eta2, 'eta2', H, p2star(p_kw), hour_auc(1), hour_auc(2)); %#ok<AGROW>
+
                 % Post-hoc pairwise
                 n_pairs = n_compare*(n_compare-1)/2;
                 for i_a = 1:n_compare
@@ -216,6 +248,12 @@ for i_feat = 1:n_features
                             p_corr = min(1, p_pair * n_pairs);
                             fprintf('      %s vs %s: p_raw=%.4f p_corr=%.4f %s\n', ...
                                 compare_labels{i_a}, compare_labels{i_b}, p_pair, p_corr, p2star(p_corr));
+
+                            stats_rows{end+1} = make_row(str_context, auc_names{i_feat}, strat_name, ...
+                                'KW_PostHoc', compare_labels{i_a}, compare_labels{i_b}, ...
+                                n_valid_per_group(i_a), n_valid_per_group(i_b), ...
+                                group_mean(i_a), group_sem(i_a), group_mean(i_b), group_sem(i_b), ...
+                                p_pair, p_corr, NaN, '', NaN, p2star(p_corr), hour_auc(1), hour_auc(2)); %#ok<AGROW>
                         else
                             fprintf('      %s vs %s: skipped (<2 valid obs)\n', ...
                                 compare_labels{i_a}, compare_labels{i_b});
@@ -244,13 +282,29 @@ for i_feat = 1:n_features
                     'model', 'interaction', ...
                     'varnames', {strjoin(field_strata,'_'), field_compare}, ...
                     'display', 'off');
-                % Rows: 1=header, 2=strata, 3=compare, 4=interaction, 5=error, 6=total
                 p_strat = tbl_anova{2, 7};
                 p_comp  = tbl_anova{3, 7};
                 p_inter = tbl_anova{4, 7};
+                F_strat = tbl_anova{2, 6};
+                F_comp  = tbl_anova{3, 6};
+                F_inter = tbl_anova{4, 6};
                 fprintf('    %-20s  p=%.4f %s\n', strjoin(field_strata,'_'), p_strat, p2star(p_strat));
                 fprintf('    %-20s  p=%.4f %s\n', field_compare, p_comp, p2star(p_comp));
                 fprintf('    Interaction         p=%.4f %s\n', p_inter, p2star(p_inter));
+
+                strat_label = strjoin(field_strata, '_');
+                stats_rows{end+1} = make_row(str_context, auc_names{i_feat}, 'ANOVA_MainEffect', ...
+                    'ANOVA2_Strata', strat_label, '', ...
+                    NaN, NaN, NaN, NaN, NaN, NaN, ...
+                    p_strat, NaN, NaN, '', F_strat, p2star(p_strat), hour_auc(1), hour_auc(2)); %#ok<AGROW>
+                stats_rows{end+1} = make_row(str_context, auc_names{i_feat}, 'ANOVA_MainEffect', ...
+                    'ANOVA2_Compare', field_compare, '', ...
+                    NaN, NaN, NaN, NaN, NaN, NaN, ...
+                    p_comp, NaN, NaN, '', F_comp, p2star(p_comp), hour_auc(1), hour_auc(2)); %#ok<AGROW>
+                stats_rows{end+1} = make_row(str_context, auc_names{i_feat}, 'ANOVA_Interaction', ...
+                    'ANOVA2_Interaction', [strat_label ' x ' field_compare], '', ...
+                    NaN, NaN, NaN, NaN, NaN, NaN, ...
+                    p_inter, NaN, NaN, '', F_inter, p2star(p_inter), hour_auc(1), hour_auc(2)); %#ok<AGROW>
             else
                 fprintf('    Too few observations for 2-way ANOVA.\n');
             end
@@ -261,6 +315,32 @@ for i_feat = 1:n_features
 end
 
 fprintf('\n================================================================================\n\n');
+
+%% ---- Assemble stats table ----
+if isempty(stats_rows)
+    tbl_stats = table;
+else
+    tbl_stats = vertcat(stats_rows{:});
+end
+
+end
+
+%% ======== Row builder ========
+function row = make_row(context, feature, stratum, test_type, group1, group2, ...
+    n1, n2, mean1, sem1, mean2, sem2, p_val, p_corr, effect_size, effect_name, stat_val, star_str, win_start, win_end)
+
+    row = table( ...
+        {context}, {feature}, {stratum}, {test_type}, ...
+        {group1}, {group2}, ...
+        n1, n2, mean1, sem1, mean2, sem2, ...
+        p_val, p_corr, effect_size, {effect_name}, stat_val, {star_str}, ...
+        win_start, win_end, ...
+        'VariableNames', { ...
+        'Context', 'Feature', 'Stratum', 'TestType', ...
+        'Group1', 'Group2', ...
+        'N1', 'N2', 'Mean1', 'SEM1', 'Mean2', 'SEM2', ...
+        'pValue', 'pCorrected', 'EffectSize', 'EffectSizeName', 'StatValue', 'Stars', ...
+        'WindowStartHr', 'WindowEndHr'});
 end
 
 %% ======== Helpers ========
@@ -274,7 +354,6 @@ function str = p2star(p)
 end
 
 function c = cellstr_force(x)
-% Convert any column type to cell array of char vectors
     if iscell(x)
         c = cellfun(@(v) char(string(v)), x, 'UniformOutput', false);
     elseif isstring(x)

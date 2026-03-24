@@ -193,6 +193,8 @@ if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
     tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
 end
 
+tbl_all_stats = table;  % Accumulates AUC stats across all planned analyses
+ 
 % %% Go through each planned analysis
 for i_plan = 1:size(tbl_plan, 1)
     % Restrict sessions
@@ -329,22 +331,28 @@ for i_plan = 1:size(tbl_plan, 1)
     % h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
   %% ---- AUC Stats Block ----
-    flag_auc = true;
+  flag_auc = true;
     % flag_auc = false;
     if flag_auc && height(tbl_restrict) > 0 && numel(field_group) > 0
-
+ 
         % Define time windows of interest (can add/remove as needed)
         hour_auc_windows = {[0 6], [0 24], [0 72]};
-        % hour_auc_windows = {[0 6]};
-        % hour_auc_windows = {[0 6], [6 24], [24 48], [48 72]};
-        % hour_auc_windows = {[0 12], [12 24], [24 48]};
-        
+ 
         for i_win = 1:numel(hour_auc_windows)
             hour_auc = hour_auc_windows{i_win};
             hour_auc_clamped = [max(hour_auc(1), hour_plot(1)), min(hour_auc(2), hour_plot(2))];
             if hour_auc_clamped(2) <= hour_auc_clamped(1); continue; end
-            tbl_auc = CamusAUCStats(tbl_restrict, field_group, col_bin_data, ...
+ 
+            % Now capture the second output (tbl_stats)
+            [tbl_auc, tbl_stats] = CamusAUCStats(tbl_restrict, field_group, col_bin_data, ...
                 hour_auc_clamped, dur_bin, dur_bin_new, str_title);
+ 
+            % Append to running accumulator
+            if ~isempty(tbl_stats) && height(tbl_stats) > 0
+                % Add plan index so you can trace back
+                tbl_stats.PlanIndex = repmat(i_plan, height(tbl_stats), 1);
+                tbl_all_stats = [tbl_all_stats; tbl_stats]; %#ok<AGROW>
+            end
         end
     end
     %% ---- End AUC Stats Block ----
@@ -353,3 +361,16 @@ for i_plan = 1:size(tbl_plan, 1)
     1;
 end
 fprintf('Done\n');
+
+%% Save accumulated AUC stats to CSV
+if height(tbl_all_stats) > 0
+    % Put PlanIndex as first column for readability
+    tbl_all_stats = movevars(tbl_all_stats, 'PlanIndex', 'Before', 1);
+ 
+    csv_filename = sprintf('CamusAUCStats-%s.csv', datestr(now, 'yyyymmdd-HHMMSS'));
+    csv_fullpath = fullfile(camus_dir.summary, csv_filename);
+    writetable(tbl_all_stats, csv_fullpath);
+    fprintf('Saved %d stat rows to:\n  %s\n', height(tbl_all_stats), csv_fullpath);
+else
+    fprintf('No AUC stats were generated.\n');
+end
