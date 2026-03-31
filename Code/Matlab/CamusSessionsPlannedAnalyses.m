@@ -356,8 +356,43 @@ for i_plan = 1:size(tbl_plan, 1)
         end
     end
     %% ---- End AUC Stats Block ----
+    %% ---- AUC Plot Block ----
+    flag_auc_plot = true;
+    % flag_auc_plot = false;
+    if flag_auc_plot && flag_auc && height(tbl_restrict) > 0 && numel(field_group) > 0
+        
+        % Save directory for Eyal's AUC figures
+        dir_auc_fig = fullfile(camus_dir.analysis, 'Fig', 'CamusAUCAnalysis');
+        
+        for i_win = 1:numel(hour_auc_windows)
+            hour_auc = hour_auc_windows{i_win};
+            hour_auc_clamped = [max(hour_auc(1), hour_plot(1)), min(hour_auc(2), hour_plot(2))];
+            if hour_auc_clamped(2) <= hour_auc_clamped(1); continue; end
+            
+            h_auc_figs = CamusAUCPlot(tbl_restrict, field_group, col_bin_data, ...
+                hour_auc_clamped, dur_bin, dur_bin_new, str_title, dir_auc_fig);
+            
+            % Optional: close figures to avoid accumulation
+            % close(h_auc_figs);
+        end
+    end
+    %% ---- End AUC Plot Block ----
 
-    % close(h_fig);
+    % %% ---- GAMM Export Block (add after AUC Stats Block) ----
+    % flag_gamm_export = true;
+    % % flag_gamm_export = false;
+    % if flag_gamm_export && height(tbl_restrict) > 0 && numel(field_group) > 0
+    %     gamm_csv = CamusExportForGAMM(tbl_restrict, field_group, col_bin_data, ...
+    %         hour_plot, dur_bin, dur_bin_new, str_title, camus_dir);
+    %     % Store path for reference
+    %     if ~exist('gamm_files', 'var')
+    %         gamm_files = {};
+    %     end
+    %     gamm_files{end+1} = gamm_csv; %#ok<SAGROW>
+    % end
+    %% ---- End GAMM Export Block ----
+
+    close(h_fig);
     1;
 end
 fprintf('Done\n');
