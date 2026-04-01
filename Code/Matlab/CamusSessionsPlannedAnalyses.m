@@ -336,7 +336,7 @@ for i_plan = 1:size(tbl_plan, 1)
     if flag_auc && height(tbl_restrict) > 0 && numel(field_group) > 0
  
         % Define time windows of interest (can add/remove as needed)
-        hour_auc_windows = {[0 6], [0 24], [0 72]};
+        hour_auc_windows = {[1 6], [2 20], [0 72], [63 72]};
  
         for i_win = 1:numel(hour_auc_windows)
             hour_auc = hour_auc_windows{i_win};
