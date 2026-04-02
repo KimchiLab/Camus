@@ -331,96 +331,23 @@ for i_plan = 1:size(tbl_plan, 1)
     end
 
     % Plot/Analyze restricted sessions
-    str_title = sprintf('Restrict:%s; Group:%s; Time:%02dto%02dhr', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan}, hour_plot(1), hour_plot(2));
+    str_filename = sprintf('Restrict:%s; Group:%s; Time:%02dto%02dhr', tbl_plan.RestrictCriteria{i_plan}, tbl_plan.AnalyzeField{i_plan}, hour_plot(1), hour_plot(2));
+    str_title = sprintf('Restrict:%s', tbl_plan.RestrictCriteria{i_plan});
     if ~ismissing(tbl_plan.Colors(i_plan))
         colors = split(tbl_plan.Colors{i_plan}, ';');
     else
         colors = [];
     end
     % FigDocked;
-    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, [], [], field_sort);
+    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, [], [], field_sort, str_filename);
     % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
-  
-    % ---- AUC Stats Block ----
-    flag_auc = true;
-    % flag_auc = false;
-    if flag_auc && height(tbl_restrict) > 0 && numel(field_group) > 0
- 
-        % Define time windows of interest (can add/remove as needed)
-        hour_auc_windows = {[1 6], [2 20], [0 72], [63 72]};
- 
-        for i_win = 1:numel(hour_auc_windows)
-            hour_auc = hour_auc_windows{i_win};
-            hour_auc_clamped = [max(hour_auc(1), hour_plot(1)), min(hour_auc(2), hour_plot(2))];
-            if hour_auc_clamped(2) <= hour_auc_clamped(1); continue; end
- 
-            % Now capture the second output (tbl_stats)
-            [tbl_auc, tbl_stats] = CamusAUCStats(tbl_restrict, field_group, col_bin_data, ...
-                hour_auc_clamped, dur_bin, dur_bin_new, str_title);
- 
-            % Append to running accumulator
-            if ~isempty(tbl_stats) && height(tbl_stats) > 0
-                % Add plan index so you can trace back
-                tbl_stats.PlanIndex = repmat(i_plan, height(tbl_stats), 1);
-                tbl_all_stats = [tbl_all_stats; tbl_stats]; %#ok<AGROW>
-            end
-        end
-    end
-    % ---- End AUC Stats Block ----
-	
-    % ---- AUC Plot Block ----
-    flag_auc_plot = true;
-    % flag_auc_plot = false;
-    if flag_auc_plot && flag_auc && height(tbl_restrict) > 0 && numel(field_group) > 0
-        
-        % Save directory for Eyal's AUC figures
-        dir_auc_fig = fullfile(camus_dir.analysis, 'Fig', 'CamusAUCAnalysis');
-        
-        for i_win = 1:numel(hour_auc_windows)
-            hour_auc = hour_auc_windows{i_win};
-            hour_auc_clamped = [max(hour_auc(1), hour_plot(1)), min(hour_auc(2), hour_plot(2))];
-            if hour_auc_clamped(2) <= hour_auc_clamped(1); continue; end
-            
-            h_auc_figs = CamusAUCPlot(tbl_restrict, field_group, col_bin_data, ...
-                hour_auc_clamped, dur_bin, dur_bin_new, str_title, dir_auc_fig);
-            
-            % Optional: close figures to avoid accumulation
-            % close(h_auc_figs);
-        end
-    end
-    % ---- End AUC Stats Block ----
-
-    % % ---- GAMM Export Block (add after AUC Stats Block) ----
-    % flag_gamm_export = true;
-    % % flag_gamm_export = false;
-    % if flag_gamm_export && height(tbl_restrict) > 0 && numel(field_group) > 0
-    %     gamm_csv = CamusExportForGAMM(tbl_restrict, field_group, col_bin_data, ...
-    %         hour_plot, dur_bin, dur_bin_new, str_title, camus_dir);
-    %     % Store path for reference
-    %     if ~exist('gamm_files', 'var')
-    %         gamm_files = {};
-    %     end
-    %     gamm_files{end+1} = gamm_csv; %#ok<SAGROW>
-    % end
-    % ---- End GAMM Export Block ----
-
-    close(h_fig);
-    1;
+    
+    % Window: Mean value analyses (AUC like, but mean in case data is missing)
+    dur_limit = hours([60 72]);
+    col_random_effect = 'MouseID';
+    CamusSessionsPlannedAnalysesLmem(tbl_restrict, field_group, dur_limit, str_title, col_bin_data, col_random_effect);
 end
 fprintf('Done\n');
-
-%% Save accumulated AUC stats to CSV
-if height(tbl_all_stats) > 0
-    % Put PlanIndex as first column for readability
-    tbl_all_stats = movevars(tbl_all_stats, 'PlanIndex', 'Before', 1);
- 
-    csv_filename = sprintf('CamusAUCStats-%s.csv', datestr(now, 'yyyymmdd-HHMMSS'));
-    csv_fullpath = fullfile(camus_dir.summary, csv_filename);
-    writetable(tbl_all_stats, csv_fullpath);
-    fprintf('Saved %d stat rows to:\n  %s\n', height(tbl_all_stats), csv_fullpath);
-else
-    fprintf('No AUC stats were generated.\n');
-end

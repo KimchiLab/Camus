@@ -1,4 +1,4 @@
-function [h_fig, data, x_coords] = CamusSessionsPlotResults(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors, dir_save, size_fig, col_sort)
+function [h_fig, data, x_coords] = CamusSessionsPlotResults(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors, dir_save, size_fig, col_sort, str_filename)
 
 %% Define various groups & plot settings
 % Define basic plot settings
@@ -285,11 +285,13 @@ for i_col_bin_data = 1:numel(col_bin_data)
         %     str_title = sprintf('%s: %s', str_title, str_mask);
         % end
         if numel(str_title)
-            temp_title = sprintf('%s; ', str_title);
+            % temp_title = sprintf('%s; ', str_title);
+            temp_title = sprintf('%s', str_title);
         else
-            temp_title = '';
+            % temp_title = '';
+            temp_title = sprintf('Data:%s', temp_title, name_data);
         end
-        temp_title = sprintf('%sData:%s', temp_title, name_data);
+        % temp_title = sprintf('%sData:%s', temp_title, name_data);
 
         h_title = title(grid_raster, temp_title);
         set(h_title, 'FontSize', plotset.font_size * 1.0);
@@ -370,7 +372,11 @@ for i_col_bin_data = 1:numel(col_bin_data)
     grid_peth.Children = ch(idx_sort);
 
     % Convert str_title to filename
-    temp_filename = str_title;
+    if exist('str_filename', 'var') && numel(str_filename)
+        temp_filename = str_filename;
+    else
+        temp_filename = str_title;
+    end
     temp_filename = regexprep(temp_filename, '[ :=;,]', '_'); % makeValidName has 63 char limit
     temp_filename = regexprep(temp_filename, '\.', ''); % makeValidName has 63 char limit
     temp_filename = regexprep(temp_filename, '/', ''); % makeValidName has 63 char limit
