@@ -348,6 +348,6 @@ for i_plan = 1:size(tbl_plan, 1)
     % Window: Mean value analyses (AUC like, but mean in case data is missing)
     dur_limit = hours([60 72]);
     col_random_effect = 'MouseID';
-    CamusSessionsPlannedAnalysesLmem(tbl_restrict, field_group, dur_limit, str_title, col_bin_data, col_random_effect);
+    CamusSessionsPlannedAnalysesMixedEffects(tbl_restrict, field_group, dur_limit, str_title, col_bin_data, col_random_effect);
 end
 fprintf('Done\n');

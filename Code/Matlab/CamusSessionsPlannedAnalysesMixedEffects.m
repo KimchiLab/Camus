@@ -1,4 +1,4 @@
-function CamusSessionsPlannedAnalysesLmem(tbl_sub, col_fixed_effects, dur_limit, str_title, col_bin_data, col_random_effect)
+function CamusSessionsPlannedAnalysesMixedEffects(tbl_sub, col_fixed_effects, dur_limit, str_title, col_bin_data, col_random_effect)
 % Window: Mean value analyses (AUC like, but mean in case data is missing)
 
 %% Potential next edits
