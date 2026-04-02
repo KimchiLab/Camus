@@ -42,28 +42,28 @@ for i_col = 1:numel(col_bin_data)
     fprintf('%s-%s\n', dur_limit(1), dur_limit(2));
     disp(mdl.Coefficients)
 
-    % % Plot model diagnostics
-    % figure;
-    % subplot(2,2,1);
-    % mdl.plotResiduals;
-    % xlabel('Residuals')
-    % title(mean_field);
-    % 
-    % subplot(2,2,2);
-    % r = residuals(mdl);
-    % histfit(r);
-    % xlabel('Residuals')
-    % title(mean_field);
-    % 
-    % subplot(2,2,3);
-    % qqplot(r);
-    % title(mean_field);
-    % axis square;what 
-    % 
-    % subplot(2,2,4);
-    % plot(fitted(mdl), residuals(mdl), 'bo')
-    % xlabel('Fitted Values')
-    % ylabel('Residuals')
-    % title(mean_field);
+    % Plot model diagnostics
+    figure;
+    subplot(2,2,1);
+    mdl.plotResiduals;
+    xlabel('Residuals')
+    title(mean_field);
+
+    subplot(2,2,2);
+    r = residuals(mdl);
+    histfit(r);
+    xlabel('Residuals')
+    title(mean_field);
+
+    subplot(2,2,3);
+    qqplot(r);
+    title(mean_field);
+    axis square;what 
+
+    subplot(2,2,4);
+    plot(fitted(mdl), residuals(mdl), 'bo')
+    xlabel('Fitted Values')
+    ylabel('Residuals')
+    title(mean_field);
 end
 

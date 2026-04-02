@@ -107,8 +107,8 @@ plotset.legend_loc = 'NorthEast';
 plotset.x_lim = [hours(0) hours(hour_limit(2))];
 % plotset.plot_var = false;
 plotset.plot_var = true;
-plotset.font_size = 18;
-% plotset.font_size = 8;
+plotset.font_size = 14;
+plotset.title_font_size = 9;
 plotset.text_raster_fontsize = 8;
 % plotset.line_width = 0.5;
 plotset.line_width = 1;
@@ -294,7 +294,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
         % temp_title = sprintf('%sData:%s', temp_title, name_data);
 
         h_title = title(grid_raster, temp_title);
-        set(h_title, 'FontSize', plotset.font_size * 1.0);
+        set(h_title, 'FontSize', plotset.title_font_size);
         % Readjust title based on X limits
         title_width = h_title.Extent(3);
         ver_matlab = ver('MATLAB');

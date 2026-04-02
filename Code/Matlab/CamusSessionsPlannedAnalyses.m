@@ -124,7 +124,7 @@ col_bin_data = {
     % 'bin_Drinking'           
     % 'bin_NestletPresent'   
     % 'bin_NestletLikelihood'
-    'bin_NestletPresentMasked'
+    % 'bin_NestletPresentMasked'
     % 'bin_NestletVelocityMasked'
     % 'bin_TouchNestletMasked'       
     % 'bin_NestPresent'        
@@ -339,7 +339,8 @@ for i_plan = 1:size(tbl_plan, 1)
         colors = [];
     end
     % FigDocked;
-    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, [], [], field_sort, str_filename);
+    size_fig = [11 6.5];
+    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, [], size_fig, field_sort, str_filename);
     % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
@@ -348,6 +349,6 @@ for i_plan = 1:size(tbl_plan, 1)
     % Window: Mean value analyses (AUC like, but mean in case data is missing)
     dur_limit = hours([60 72]);
     col_random_effect = 'MouseID';
-    CamusSessionsPlannedAnalysesMixedEffects(tbl_restrict, field_group, dur_limit, str_title, col_bin_data, col_random_effect);
+    % CamusSessionsPlannedAnalysesMixedEffects(tbl_restrict, field_group, dur_limit, str_title, col_bin_data, col_random_effect);
 end
 fprintf('Done\n');
