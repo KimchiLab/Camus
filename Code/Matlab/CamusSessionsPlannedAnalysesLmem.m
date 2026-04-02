@@ -2,7 +2,7 @@ function CamusSessionsPlannedAnalysesLmem(tbl_sub, col_fixed_effects, dur_limit,
 % Window: Mean value analyses (AUC like, but mean in case data is missing)
 
 %% Potential next edits
-% 1. Zero inflation for nest 
+% 1. Zero inflation for nest / glmm / glme
 % 2. support passing in multiple windows
 
 %% Check inputs
