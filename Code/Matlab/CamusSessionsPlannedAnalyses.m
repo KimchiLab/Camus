@@ -41,7 +41,8 @@ end
 % filename_load = 'CamusSessionsDbBinFeatures-20251105-143416.mat'; % all sessions to date 
 %  filename_load = 'CamusSessionsDbBinFeatures-20251224-000212.mat'; % all sessions to date (end 2025)
 % filename_load = 'CamusSessionsDbBinFeatures-20250128-175730.mat'; % Awatramani Lab 
-filename_load = 'CamusSessionsDbBinFeatures-20260211-094908.mat'; % Kimchi Lab to this point (early 2026)
+% filename_load = 'CamusSessionsDbBinFeatures-20260211-094908.mat'; % Kimchi Lab to this point (early 2026)
+filename_load = 'CamusSessionsDbBinFeatures-20260401-191431.mat'; % Kimchi Lab to 2026/04/01, currently all planned
 
 tic;
 fprintf('Loading %s from %s ...\n', filename_load, camus_dir.summary);
@@ -214,12 +215,24 @@ for i_plan = 1:size(tbl_plan, 1)
 
     % Use different Age Bin limits? Do this before possible AgeBin restrictions
     if ~ismissing(tbl_plan.AgeEdges(i_plan))
-        bin_edges = str2num(tbl_plan.AgeEdges{i_plan});
+        if any(tbl_plan.AgeEdges{i_plan} == ';')
+            str_bin = tbl_plan.AgeEdges{i_plan};
+            idx_edge = find(str_bin == ',');
+            idx_split = find(str_bin == ';');
+            str_bin_replace = str_bin;
+            str_bin_replace(str_bin_replace == ';') = ',';
+            bin_edges = str2num(str_bin_replace);
+            bin_drop = find(ismember(sort([idx_edge, idx_split]), idx_split));
+        else
+            bin_edges = str2num(tbl_plan.AgeEdges{i_plan});
+        end
         [cat_count, cat_edge, cat_temp] = histcounts(tbl_restrict.Age_moEst_, bin_edges);
+        if any(tbl_plan.AgeEdges{i_plan} == ';')
+            cat_temp(ismember(cat_temp, bin_drop)) = 0;
+        end
         tbl_restrict.AgeBin = repmat("", size(tbl_restrict, 1), 1);
         for i_cat = 1:numel(cat_count)
             tbl_restrict.AgeBin(cat_temp == i_cat) = {sprintf('%2d-%2dmo', cat_edge(i_cat), round(cat_edge(i_cat+1)))};
-            % tbl_restrict.AgeBin(cat_temp == i_cat) = {sprintf('%2d-%2dmo', cat_edge(i_cat), cat_edge(i_cat+1))};
         end
         mask_agebin_restrict = cellfun(@numel, tbl_restrict.AgeBin) > 0;
         tbl_restrict = tbl_restrict(mask_agebin_restrict, :);
@@ -328,7 +341,8 @@ for i_plan = 1:size(tbl_plan, 1)
     % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
-  %% ---- AUC Stats Block ----
+  
+    % ---- AUC Stats Block ----
     flag_auc = true;
     % flag_auc = false;
     if flag_auc && height(tbl_restrict) > 0 && numel(field_group) > 0
@@ -347,7 +361,7 @@ for i_plan = 1:size(tbl_plan, 1)
                 hour_auc_clamped, dur_bin, dur_bin_new, str_title);
         end
     end
-    %% ---- End AUC Stats Block ----
+    % ---- End AUC Stats Block ----
 
     % close(h_fig);
     1;
