@@ -1,4 +1,4 @@
-function CamusSessionsPlannedAnalysesMixedEffects(tbl_sub, col_fixed_effects, dur_limit, str_title, col_bin_data, col_random_effect)
+function CamusSessionsPlannedAnalysesMixedEffects(tbl_sub, col_fixed_effects, dur_limit, str_title, col_bin_data, col_random_effect, colors)
 % Window: Mean value analyses (AUC like, but mean in case data is missing)
 
 %% Potential next edits
@@ -58,12 +58,23 @@ for i_col = 1:numel(col_bin_data)
     subplot(2,2,3);
     qqplot(r);
     title(mean_field);
-    axis square;what 
+    axis square;
 
     subplot(2,2,4);
     plot(fitted(mdl), residuals(mdl), 'bo')
     xlabel('Fitted Values')
     ylabel('Residuals')
     title(mean_field);
+
+    figure;
+    plotset = struct();
+    plotset.y_lim = [0 1];
+    plotset.density_bandwith = 0.05;
+    for i_color_row = 1:size(colors, 1)
+        for i_color_col = 1:size(colors, 2)
+            plotset.colors{i_color_row, i_color_col} = ColorPicker(colors{i_color_row, i_color_col});
+        end
+    end
+    [vals, plotset] = PlotTableGroupDataStruct(tbl_sub, mean_field, col_fixed_effects{1}, col_fixed_effects{2}, plotset);
 end
 
