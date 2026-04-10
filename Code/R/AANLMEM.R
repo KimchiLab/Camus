@@ -9,10 +9,10 @@ library(tidyverse)
 
 # USER CONFIG — only these two control everything downstream
 
-csv_path <- "\\fsmresfiles\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\Summary\GAMM\GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125512.csv"  # Congenic 6-12 mo
-# csv_path <- "\\fsmresfiles\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\Summary\GAMM\GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125505.csv" # Congenic 3-6 mo
-# csv_path <- "\\fsmresfiles\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\Summary\GAMM\GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125500.csv"  # F1 6-12 mo
-# csv_path <- "\\fsmresfiles\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\Summary\GAMM\GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125454.csv"  # F1 3-6 mo
+# csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125512.csv"  # Congenic 6-12 mo
+# csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125505.csv" # Congenic 3-6 mo
+csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125500.csv"
+# csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125454.csv"  # F1 3-6 mo
 
 FEATURE  <- "Velocity"     # <-- Single feature to analyze
 HOUR_BIN <- c(60, 72)                   # <-- Hour window e.g. c(6, 30)
@@ -107,3 +107,4 @@ plot(fit, r, pch = 16, col = "steelblue", cex = 0.5,
 abline(h = 0, col = "red", lty = 2)
 
 cat("\n====== DONE ======\n")
+

@@ -18,12 +18,12 @@ library(DHARMa)    # Simulation-based residual diagnostics for GLMMs - https://c
 
 
 # USER CONFIG
-csv_path <- "\\fsmresfiles\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\Summary\GAMM\GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125512.csv"  # Congenic 6-12 mo
-# csv_path <- "\\fsmresfiles\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\Summary\GAMM\GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125505.csv" # Congenic 3-6 mo
-# csv_path <- "\\fsmresfiles\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\Summary\GAMM\GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125500.csv"  # F1 6-12 mo
-# csv_path <- "\\fsmresfiles\fsmresfiles\Neurology\Kimchi_Lab\AnimalProjects\Camus\DataCamus\Summary\GAMM\GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125454.csv"  # F1 3-6 mo
+# csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125512.csv"  # Congenic 6-12 mo
+# csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125505.csv" # Congenic 3-6 mo
+csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125500.csv"
+# csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125454.csv"  # F1 3-6 mo
 
-# FEAUTURE <- "NestletPresentMasked"
+FEAUTURE <- "NestLikelihood" # NestLikelihood, NestletPresentMasked
 HOUR_BIN <- c(60, 72)                  # <-- Hour window
 FAMILY   <- "zoibeta"                  # <-- See options above
 
