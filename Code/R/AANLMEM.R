@@ -1,30 +1,40 @@
 # CamusLME.R — Linear Mixed Effects Model (Genotype x Substance)
-# REQUIREMENTS: install.packages(c("lme4", "lmerTest", "tidyverse", "emmeans"))
+
+# REQUIREMENTS: install.packages(c("lme4", "lmerTest", "tidyverse", "emmeans", "ggbeeswarm", "ggsignif"))
 
 library(lme4)
 library(lmerTest)
 library(emmeans)
 library(tidyverse)
+library(ggbeeswarm)
+library(ggsignif)
 
+# USER CONFIG
 
-# USER CONFIG — only these two control everything downstream
-
-# csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125512.csv"  # Congenic 6-12 mo
-# csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125505.csv" # Congenic 3-6 mo
-# csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125500.csv"
-# csv_path <- "\\\\fsmresfiles\\fsmresfiles\\Neurology\\Kimchi_Lab\\AnimalProjects\\Camus\\DataCamus\\Summary\\GAMM\\GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125454.csv"  # F1 3-6 mo
-
-# csv_path <- "/Volumes/fsmresfiles/Neurology/Kimchi_Lab/AnimalProjects/Camus/DataCamus/Summary/GAMM/GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125512.csv"  # Congenic 6-12 mo
-# csv_path <- "/Volumes/fsmresfiles/Neurology/Kimchi_Lab/AnimalProjects/Camus/DataCamus/Summary/GAMM/GAMM_Restrict_Substance_Saline_LPS_LightDark_Dark_Strain_TauP301S_008169_x_Congenic_W_20260324-125505.csv"  # Congenic 3-6 mo
-csv_path <- "/Volumes/fsmresfiles/Neurology/Kimchi_Lab/AnimalProjects/Camus/DataCamus/Summary/GAMM/GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125500.csv"
-# csv_path <- "/Volumes/fsmresfiles/Neurology/Kimchi_Lab/AnimalProjects/Camus/DataCamus/Summary/GAMM/GAMM_Restrict_Substance_Saline_LPS_E_Coli_LightDark_Dark_Strain_TauP301S_008169_x_C57_20260324-125454.csv"  # F1 3-6 mo
+# csv_path <- "/Volumes/fsmresfiles/Neurology/Kimchi_Lab/AnimalProjects/Camus/Analysis/AAN2026/LME_Restrict_Substance=Saline,LPS_E.Coli_LightDark=Dark_Strain=5xFAD_x_C57BL_6J_Age_moEst__9_Age_moEst__18_Dose_mg_kg_=0,0.5_Group_Genotype,SubAbbrev_Time_-1to72hr.csv"
+csv_path <- "/Volumes/fsmresfiles/Neurology/Kimchi_Lab/AnimalProjects/Camus/Analysis/AAN 2026/TauF1Old.csv"
 
 
 
-FEATURE  <- "Velocity"     # <-- Single feature to analyze
-HOUR_BIN <- c(60, 72)                   # <-- Hour window e.g. c(6, 30)
+# FEATURE  <- "Velocity"
+FEATURE <- "NestLikelihood" # <-- feature to analyze
+ HOUR_BIN <- c(0, 12)     # <-- hour window to average over
+# HOUR_BIN <- c(48, 60)
+BIN_SIZE <- 1            # <-- rebin resolution in hours before collapsing
 
-# 1. LOAD, FILTER TO FEATURE + HOUR BIN
+# Colors: one per group — edit names to match levels(df_mean$Group)
+group_colors <- c(
+  "WT.Sal"    = "#4878CF",
+  "WT.LPS"    = "#D65F5F",
+  "5xFAD.Sal" = "#6ACC65",
+  "5xFAD.LPS" = "#B47CC7",
+  "TauP301S.LPS" = "#FFA500",
+  "TauP301S.Sal" ="#FFFF00"
+)
+
+# 1. LOAD + FILTER TO FEATURE & HOUR WINDOW
+
+
 df_raw <- read.csv(csv_path, stringsAsFactors = FALSE) %>%
   mutate(
     MouseID   = as.factor(MouseID),
@@ -33,10 +43,8 @@ df_raw <- read.csv(csv_path, stringsAsFactors = FALSE) %>%
     Feature   = as.factor(Feature)
   )
 
-# Show available features so user can verify name exactly
 cat("Available features:", paste(levels(df_raw$Feature), collapse = ", "), "\n")
 
-# Filter to this feature and hour window
 df <- df_raw %>%
   filter(Feature == FEATURE,
          Time_hr >= HOUR_BIN[1],
@@ -44,17 +52,37 @@ df <- df_raw %>%
          !is.na(Value)) %>%
   droplevels()
 
-if (nrow(df) == 0) stop(sprintf("No rows found for Feature='%s'. Check name above.", FEATURE))
+if (nrow(df) == 0) stop(sprintf("No rows for Feature='%s'. Check name above.", FEATURE))
+
+# 2. REBIN to BIN_SIZE hours, then COLLAPSE to one mean per mouse x condition
+
+# Step A: average raw 1-min bins into BIN_SIZE-hour bins
+df <- df %>%
+  mutate(Hour = floor(Time_hr / BIN_SIZE) * BIN_SIZE) %>%
+  group_by(MouseID, Genotype, SubAbbrev, AgeBin, Dose_mg_kg_, Feature, Hour) %>%
+  summarise(Value = mean(Value, na.rm = TRUE), .groups = "drop") %>%
+  rename(Time_hr = Hour)
 
 df$Genotype  <- relevel(df$Genotype,  ref = "WT")
 df$SubAbbrev <- relevel(df$SubAbbrev, ref = "Sal")
+df$Group     <- interaction(df$Genotype, df$SubAbbrev)
 
-cat(sprintf("Feature: %s  |  Hours: [%g, %g]  |  %d rows  |  %d mice\n",
-            FEATURE, HOUR_BIN[1], HOUR_BIN[2], nrow(df), n_distinct(df$MouseID)))
+cat(sprintf("Feature: %s  |  Hours: [%g, %g]  |  BIN_SIZE: %g hr  |  %d bins  |  %d mice\n",
+            FEATURE, HOUR_BIN[1], HOUR_BIN[2], BIN_SIZE, nrow(df), n_distinct(df$MouseID)))
 
-# 2. RAW DISTRIBUTION CHECK (values are FEATURE values)
-vals <- df$Value
+# Step B: collapse time dimension -> one mean per mouse x condition
+# This is what goes into the LME and violin plot
+df_mean <- df %>%
+  group_by(MouseID, Genotype, SubAbbrev, Group) %>%
+  summarise(Value = mean(Value, na.rm = TRUE), .groups = "drop")
 
+cat(sprintf("df_mean: %d rows (one per mouse x condition)  |  %d mice\n",
+            nrow(df_mean), n_distinct(df_mean$MouseID)))
+
+
+# 3. RAW DISTRIBUTION CHECK (on df_mean values)
+
+vals <- df_mean$Value
 par(mfrow = c(1, 3), mar = c(4, 4, 3, 1))
 
 hist(vals, freq = FALSE, col = "lightsteelblue", border = "white",
@@ -66,36 +94,35 @@ qqnorm(vals, pch = 16, col = "steelblue", cex = 0.5,
        main = sprintf("%s\nQ-Q Plot", FEATURE))
 qqline(vals, col = "red", lwd = 2)
 
-df$Group <- interaction(df$Genotype, df$SubAbbrev)
-boxplot(Value ~ Group, data = df, col = "lightsteelblue", las = 2,
-        ylab = FEATURE,
-        main = sprintf("%s\nBy Group", FEATURE))
+boxplot(Value ~ Group, data = df_mean, col = "lightsteelblue", las = 2,
+        ylab = FEATURE, main = sprintf("%s\nBy Group", FEATURE))
 
 sw <- shapiro.test(sample(vals, min(5000, length(vals))))
 cat(sprintf("Shapiro-Wilk: W=%.4f, p=%.4f  %s\n", sw$statistic, sw$p.value,
             ifelse(sw$p.value < 0.05, "-> NON-NORMAL", "-> Normal OK")))
 
-# 3. FIT LME (Value = FEATURE values, filtered above)
-cat(sprintf("\n--- LME: %s ~ Genotype * SubAbbrev + (1|MouseID) ---\n", FEATURE))
 
-m <- lmer(Value ~ Genotype * SubAbbrev + (1 | MouseID), data = df, REML = FALSE)
+# 4. FIT LME on df_mean (one value per mouse x condition)
+
+cat(sprintf("\n--- LME: %s ~ Genotype * SubAbbrev + (1|MouseID) ---\n", FEATURE))
+m <- lmer(Value ~ Genotype * SubAbbrev + (1 | MouseID), data = df_mean, REML = FALSE)
 print(summary(m))
 
-# 4. ANOVA + PAIRWISE
+
+# 5. ANOVA + PAIRWISE
+
 cat("\n--- ANOVA (Type III, Satterthwaite) ---\n")
 print(anova(m, type = 3))
 
 cat("\n--- Pairwise Comparisons (Tukey) ---\n")
 print(pairs(emmeans(m, ~ Genotype * SubAbbrev), adjust = "tukey"))
 
-
-# 5. DIAGNOSTICS (residuals of FEATURE model)
+# 6. DIAGNOSTICS
 par(mfrow = c(2, 2), mar = c(4, 4, 3, 1))
-
 r   <- residuals(m)
 fit <- fitted(m)
 
-plot(r, pch = 16, col = "steelblue", cex = 0.5,
+plot(r, pch = 16, col = "steelblue", cex = 0.6,
      xlab = "Observation", ylab = "Residuals",
      main = sprintf("%s — Residuals", FEATURE))
 abline(h = 0, col = "red", lty = 2)
@@ -104,14 +131,71 @@ hist(r, freq = FALSE, col = "lightsteelblue", border = "white",
      xlab = "Residuals", main = sprintf("%s — Residual Histogram", FEATURE))
 curve(dnorm(x, mean(r), sd(r)), add = TRUE, col = "red", lwd = 2)
 
-qqnorm(r, pch = 16, col = "steelblue", cex = 0.5,
+qqnorm(r, pch = 16, col = "steelblue", cex = 0.6,
        main = sprintf("%s — Residual Q-Q", FEATURE))
 qqline(r, col = "red", lwd = 2)
 
-plot(fit, r, pch = 16, col = "steelblue", cex = 0.5,
+plot(fit, r, pch = 16, col = "steelblue", cex = 0.6,
      xlab = "Fitted Values", ylab = "Residuals",
      main = sprintf("%s — Fitted vs Residuals", FEATURE))
 abline(h = 0, col = "red", lty = 2)
 
+
+# 7. POSTER VIOLIN PLOT (df_mean: one dot per mouse x condition)
+cat("Group levels:", paste(levels(df_mean$Group), collapse = ", "), "\n")
+
+# Extract significant pairs for brackets
+pw     <- as.data.frame(pairs(emmeans(m, ~ Genotype * SubAbbrev), adjust = "tukey"))
+pw_sig <- pw[pw$p.value < 0.05, ]
+
+sig_brackets <- lapply(seq_len(nrow(pw_sig)), function(i) {
+  groups <- trimws(strsplit(as.character(pw_sig$contrast[i]), " - ")[[1]])
+  stars  <- ifelse(pw_sig$p.value[i] < 0.001, "***",
+                   ifelse(pw_sig$p.value[i] < 0.01,  "**", "*"))
+  list(comparisons = groups, label = stars)
+})
+
+p_violin <- ggplot(df_mean, aes(x = Group, y = Value, fill = Group)) +
+  
+  geom_violin(trim = TRUE, alpha = 0.6, color = NA, width = 0.8) +
+  
+  geom_beeswarm(aes(color = Group), size = 2.5, alpha = 0.8, cex = 2) +
+  
+  stat_summary(fun = mean, geom = "crossbar",
+               width = 0.4, fatten = 2,
+               color = "black", linewidth = 0.8) +
+  
+  scale_fill_manual(values  = group_colors) +
+  scale_color_manual(values = group_colors) +
+  
+  labs(
+    title = sprintf("%s  |  %g–%g hr  |  mean per mouse", FEATURE, HOUR_BIN[1], HOUR_BIN[2]),
+    x     = NULL,
+    y     = FEATURE
+  ) +
+  
+  theme_classic(base_size = 16) +
+  theme(
+    plot.title      = element_text(face = "bold", size = 16, hjust = 0.5),
+    axis.title.y    = element_text(face = "bold", size = 15),
+    axis.text.x     = element_text(face = "bold", size = 13, color = "black"),
+    axis.text.y     = element_text(face = "bold", size = 13, color = "black"),
+    axis.line       = element_line(linewidth = 1),
+    axis.ticks      = element_line(linewidth = 0.8),
+    legend.position = "none"
+  )
+
+if (length(sig_brackets) > 0) {
+  for (br in sig_brackets) {
+    p_violin <- p_violin +
+      geom_signif(comparisons = list(br$comparisons),
+                  annotations = br$label,
+                  textsize    = 6,
+                  tip_length  = 0.02,
+                  color       = "black")
+  }
+}
+
+print(p_violin)
 cat("\n====== DONE ======\n")
 
