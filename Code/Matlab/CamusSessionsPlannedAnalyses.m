@@ -186,6 +186,55 @@ end
 % tbl_lme.LightDark(tbl_lme.DurMod >= hours(23)) = {'Dark'};
 % warning('on', 'MATLAB:table:RowsAddedExistingVars');
 
+% %% Spot check: Summarize counts by Age
+% mask = true(height(tbl_sub), 1);
+% 
+% % field_require = {'LightDark', 'Substance', 'Strain', 'Genotype', 'Dose_mg_kg_'};
+% % val_require = {'Dark', 'LPS: E.Coli', '5xFAD x C57BL/6J', 'WT', 0.1};
+% % dur_bin_check = 2;
+% % max_bin = 30;
+% 
+% % field_require = {'LightDark', 'Substance', 'Strain', 'Genotype', 'Dose_mg_kg_'};
+% % % val_require = {'Dark', 'LPS: E.Coli', '5xFAD x C57BL/6J', '5xFAD', 0.5};
+% % val_require = {'Dark', 'LPS: E.Coli', '5xFAD x C57BL/6J', 'WT', 0.5};
+% % dur_bin_check = 1;
+% % max_bin = 14;
+% 
+% % field_require = {'LightDark', 'Substance', 'Strain', 'Genotype', 'Dose_mg_kg_'};
+% % % val_require = {'Dark', 'LPS: E.Coli', 'TauP301S (008169) x C57BL/6J: F1', 'Tau', 0.5};
+% % val_require = {'Dark', 'LPS: E.Coli', 'TauP301S (008169) x C57BL/6J: F1', 'WT', 0.5};
+% % dur_bin_check = 1;
+% % max_bin = 14;
+% 
+% field_require = {'LightDark', 'Substance', 'Strain', 'Genotype', 'Dose_mg_kg_'};
+% val_require = {'Dark', 'LPS: E.Coli', 'TauP301S (008169) x Congenic WT', 'Tau', 0.5};
+% % val_require = {'Dark', 'LPS: E.Coli', 'TauP301S (008169) x Congenic WT', 'WT', 0.5};
+% dur_bin_check = 1;
+% max_bin = 14;
+% 
+% for i_req = 1:numel(field_require)
+%     if ischar(val_require{i_req})
+%         mask = mask & contains(tbl_sub.(field_require{i_req}), val_require{i_req}, 'IgnoreCase', true);
+%     else
+%         mask = mask & tbl_sub.(field_require{i_req}) == val_require{i_req};
+%     end
+%     if i_req == 1    
+%         str_title  = sprintf('%s=%s', field_require{i_req}, StringFromVariousDataTypes(val_require{i_req}));
+%     else
+%         str_title  = sprintf('%s, %s=%s', str_title, field_require{i_req}, StringFromVariousDataTypes(val_require{i_req}));
+%     end
+% end
+% 
+% clf;
+% bin_edges = 0:dur_bin_check:max_bin;
+% histogram(tbl_sub.Age_moEst_(mask), bin_edges);
+% xlim(bin_edges([1, end]));
+% ylabel('Count');
+% xlabel('Age (mo)');
+% set(gca, 'XTick', bin_edges);
+% title(str_title);
+
+
 %% Load and Parse planned analyses
 % file_plan_xls = 'PlannedCamusAnalyses.xlsx';
 file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
@@ -200,12 +249,9 @@ tbl_all_stats = table;  % Accumulates AUC stats across all planned analyses
 for i_plan = 1:size(tbl_plan, 1)
     % Restrict sessions
     str_restrict_criteria = tbl_plan.RestrictCriteria{i_plan};
-    idx_equal = find(str_restrict_criteria == '=');
-    idx_lessthan = find(str_restrict_criteria == '<');
-    idx_greaterthan = find(str_restrict_criteria == '>');
-    idx_compare = sort([idx_equal, idx_lessthan, idx_greaterthan]);
+    [matches, idx_compare_start, idx_compare_end] = regexp(str_restrict_criteria, '<=|>=|<|>|=', 'match');
     idx_semicolon = find(str_restrict_criteria == ';');
-    if numel(idx_semicolon) < numel(idx_compare)
+    if numel(idx_semicolon) < numel(idx_compare_start)
         idx_semicolon(end+1) = numel(str_restrict_criteria) + 1;
     end
     idx_semicolon = [0, idx_semicolon];
@@ -242,18 +288,22 @@ for i_plan = 1:size(tbl_plan, 1)
     end
     mask = true(height(tbl_restrict), 1);
 
-    for i_crit = 1:numel(idx_compare)
-        restrict_field = str_restrict_criteria(idx_semicolon(i_crit)+1 : idx_compare(i_crit)-1);
-        if contains(str_restrict_criteria(idx_compare(i_crit)), '<')
+    for i_crit = 1:numel(idx_compare_start)
+        restrict_field = str_restrict_criteria(idx_semicolon(i_crit)+1 : idx_compare_start(i_crit)-1);
+        if contains(str_restrict_criteria(idx_compare_start(i_crit):idx_compare_end(i_crit)), '<=')
+            compare = '<=';
+        elseif contains(str_restrict_criteria(idx_compare_start(i_crit):idx_compare_end(i_crit)), '>=')
+            compare = '>=';
+        elseif contains(str_restrict_criteria(idx_compare_start(i_crit):idx_compare_end(i_crit)), '<')
             % restrict_field = restrict_field(1:end-1);
             compare = '<';
-        elseif contains(str_restrict_criteria(idx_compare(i_crit)), '>')
+        elseif contains(str_restrict_criteria(idx_compare_start(i_crit):idx_compare_end(i_crit)), '>')
             % restrict_field = restrict_field(1:end-1);
             compare = '>';
         else
             compare = '=';
         end
-        str_value = str_restrict_criteria(idx_compare(i_crit)+1 : idx_semicolon(i_crit+1)-1);
+        str_value = str_restrict_criteria(idx_compare_end(i_crit)+1 : idx_semicolon(i_crit+1)-1);
         idx_comma = find(str_value == ',');
         if numel(idx_comma)==0 || idx_comma(end) < numel(str_value)
             idx_comma(end+1) = numel(str_value)+1;
@@ -267,12 +317,18 @@ for i_plan = 1:size(tbl_plan, 1)
             restrict_value = str_value(idx_comma(i_value)+1:idx_comma(i_value+1)-1);
             if isnumeric(tbl_restrict.(restrict_field))
                 switch(compare)
-                    case('<')
+                    case('<=')
                         mask_temp_value = tbl_restrict.(restrict_field) <= str2double(restrict_value);
-                    case('>')
+                    case('>=')
                         mask_temp_value = tbl_restrict.(restrict_field) >= str2double(restrict_value);
+                    case('<')
+                        mask_temp_value = tbl_restrict.(restrict_field) < str2double(restrict_value);
+                    case('>')
+                        mask_temp_value = tbl_restrict.(restrict_field) > str2double(restrict_value);
                     case('=')
                         mask_temp_value = tbl_restrict.(restrict_field) == str2double(restrict_value);
+                    otherwise
+                        error('Unknown compare string %s', compare);
                 end
             else
                 mask_temp_value = startsWith(tbl_restrict.(restrict_field), restrict_value);
@@ -313,6 +369,10 @@ for i_plan = 1:size(tbl_plan, 1)
     field_sort = tbl_plan.SortField{i_plan};
     fprintf('Field Sort: %s\n', field_sort);
 
+    % Identify field for reporting breakdown of groups if any
+    field_report_breakdown = tbl_plan.ReportBreakdown{i_plan};
+    fprintf('Field Breakdown: %s\n', field_report_breakdown );
+
     % Parse any Time limits on analysis
     if ~ismissing(tbl_plan.HourLimit(i_plan))
         if (iscell(tbl_plan.HourLimit) && sum(ismissing(tbl_plan.HourLimit{i_plan}))==0) || ...
@@ -340,16 +400,16 @@ for i_plan = 1:size(tbl_plan, 1)
     end
     % FigDocked;
     size_fig = [11 6.5];
-    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, [], size_fig, field_sort, str_filename);
+    h_fig = CamusSessionsPlotResults(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, [], size_fig, field_sort, str_filename, field_report_breakdown);
     % h_fig = CamusSessionsPlotResultsSlide(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors);
     % h_fig = CamusSessionsPlotResultsPoster(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % h_fig = CamusSessionsPlotResultsPoster2(tbl_restrict, field_group, hour_plot, dur_bin, dur_bin_new, str_title, col_bin_data, colors, field_sort);
     % close(h_fig); % so as not to get too many figures when going through so many planned analyses
     
-    % Window: Mean value analyses (AUC like, but mean in case data is missing)
-    dur_limit = hours([60 72]);
-    col_random_effect = 'MouseID';
-    temp_colors = reshape(colors, 2, 2);
-    CamusSessionsPlannedAnalysesMixedEffects(tbl_restrict, field_group, dur_limit, str_title, col_bin_data, col_random_effect, temp_colors);
+    % % Window: Mean value analyses (AUC like, but mean in case data is missing)
+    % dur_limit = hours([60 72]);
+    % col_random_effect = 'MouseID';
+    % temp_colors = reshape(colors, 2, 2);
+    % CamusSessionsPlannedAnalysesMixedEffects(tbl_restrict, field_group, dur_limit, str_title, col_bin_data, col_random_effect, temp_colors);
 end
 fprintf('Done\n');

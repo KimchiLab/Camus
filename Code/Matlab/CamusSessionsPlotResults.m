@@ -1,4 +1,4 @@
-function [h_fig, data, x_coords] = CamusSessionsPlotResults(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors, dir_save, size_fig, col_sort, str_filename)
+function [h_fig, data, x_coords] = CamusSessionsPlotResults(tbl_sub, col_group, hour_limit, dur_bin_old, dur_bin_new, str_title, col_bin_data, colors, dir_save, size_fig, col_sort, str_filename, col_report_breakdown)
 
 %% Define various groups & plot settings
 % Define basic plot settings
@@ -44,6 +44,10 @@ plotset.colorbar_scale = 1;
 if exist('col_sort', 'var') && numel(col_sort)
     plotset.sort_vals = tbl_sub.(col_sort);
     plotset.flag_sort = true;
+end
+if exist('col_report_breakdown', 'var') && numel(col_report_breakdown)
+    plotset.sub_classes = tbl_sub.(col_report_breakdown);
+    plotset.flag_sub_classes = true;
 end
 
 % plotset.groups = '';
