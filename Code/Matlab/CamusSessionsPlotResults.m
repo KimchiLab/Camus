@@ -106,12 +106,16 @@ end
 
 % General/Other plot settings
 plotset.flag_title = true;
-% plotset.flag_title = false;
+plotset.patch_dark_alpha = 0.5;
+% plotset.flag_title = false; % cfos poster
+% plotset.patch_dark_alpha = 0; % cfos poster
+
 plotset.legend_loc = 'NorthEast';
 plotset.x_lim = [hours(0) hours(hour_limit(2))];
 % plotset.plot_var = false;
 plotset.plot_var = true;
 plotset.font_size = 14;
+% plotset.font_size = 18; % cfos poster
 plotset.title_font_size = 8;
 plotset.text_raster_fontsize = 8;
 % plotset.line_width = 0.5;
@@ -122,6 +126,7 @@ plotset.line_color_sep = [0.9 0 0];
 % plotset.boundaries = [0.18 0.99, 0.08 0.95];
 % plotset.boundaries = [0.18 0.97, 0.10 0.95];
 plotset.boundaries = [0.2 0.98, 0.13 0.96];
+% plotset.boundaries = [0.24 0.96, 0.13 0.96]; % cfos poster
 % plotset.margins = [0.02 0.02 0.02];
 plotset.margins = [0.02 0.02 0.05];
 plotset.frac_raster_vert = 0.4;
@@ -366,7 +371,7 @@ for i_col_bin_data = 1:numel(col_bin_data)
     for i_patch = 1:numel(dt_on)
         h_patch(i_patch) = patch(grid_peth, [repmat(dt_on(i_patch), 1, 2), repmat(dt_off(i_patch), 1, 2)], [y_lim(1), repmat(y_lim(2), 1, 2), y_lim(1)], ColorPicker('lightgray'));
         set(h_patch(i_patch), 'EdgeColor', 'none');
-        h_patch(i_patch).FaceAlpha = 0.5;
+        h_patch(i_patch).FaceAlpha = plotset.patch_dark_alpha;
     end
 
     % Move patches "underneath"

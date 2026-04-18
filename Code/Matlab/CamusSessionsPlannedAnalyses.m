@@ -61,7 +61,7 @@ end
 
 % Make sure mouse was found enough
 thresh_mouse = 0.9;
-% thresh_mouse = 1;
+thresh_mouse = 1; % For cfos sessions
 num_nan = sum(isnan(vertcat(tbl_sub.bin_MouseCenter_x{:})), 2);
 mean_nan = mean(isnan(vertcat(tbl_sub.bin_MouseCenter_x{:})), 2);
 mask_invalid = mean_nan > thresh_mouse;
@@ -71,6 +71,7 @@ if sum(mask_invalid)
     tbl_sub(mask_invalid, :) = [];
     disp(sortrows(tbl_remove(:, 1:idx_notes), {'DateSession', 'Cage', 'MouseID'}));
 end
+% fprintf('cfos Sessions = %d\n', sum(contains(tbl_sub.Substance, 'cfos')))
 
 % Add Age categories
 tbl_sub.AgeRound = round(tbl_sub.Age_moEst_);
@@ -128,7 +129,7 @@ col_bin_data = {
     % 'bin_NestletVelocityMasked'
     % 'bin_TouchNestletMasked'       
     % 'bin_NestPresent'        
-    'bin_NestLikelihood'     
+    % 'bin_NestLikelihood'     
     % 'bin_TouchNest'          
     % 'bin_DistHeadToNestlet'
     % 'bin_DistHeadToNestletMasked'
