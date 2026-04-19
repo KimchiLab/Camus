@@ -61,7 +61,7 @@ end
 
 % Make sure mouse was found enough
 thresh_mouse = 0.9;
-thresh_mouse = 1; % For cfos sessions
+% thresh_mouse = 1; % For cfos sessions
 num_nan = sum(isnan(vertcat(tbl_sub.bin_MouseCenter_x{:})), 2);
 mean_nan = mean(isnan(vertcat(tbl_sub.bin_MouseCenter_x{:})), 2);
 mask_invalid = mean_nan > thresh_mouse;
@@ -129,7 +129,7 @@ col_bin_data = {
     % 'bin_NestletVelocityMasked'
     % 'bin_TouchNestletMasked'       
     % 'bin_NestPresent'        
-    % 'bin_NestLikelihood'     
+    'bin_NestLikelihood'     
     % 'bin_TouchNest'          
     % 'bin_DistHeadToNestlet'
     % 'bin_DistHeadToNestletMasked'
@@ -195,11 +195,11 @@ end
 % % dur_bin_check = 2;
 % % max_bin = 30;
 % 
-% % field_require = {'LightDark', 'Substance', 'Strain', 'Genotype', 'Dose_mg_kg_'};
-% % % val_require = {'Dark', 'LPS: E.Coli', '5xFAD x C57BL/6J', '5xFAD', 0.5};
+% field_require = {'LightDark', 'Substance', 'Strain', 'Genotype', 'Dose_mg_kg_'};
+% val_require = {'Dark', 'LPS: E.Coli', '5xFAD x C57BL/6J', '5xFAD', 0.5};
 % % val_require = {'Dark', 'LPS: E.Coli', '5xFAD x C57BL/6J', 'WT', 0.5};
-% % dur_bin_check = 1;
-% % max_bin = 14;
+% dur_bin_check = 1;
+% max_bin = 14;
 % 
 % % field_require = {'LightDark', 'Substance', 'Strain', 'Genotype', 'Dose_mg_kg_'};
 % % % val_require = {'Dark', 'LPS: E.Coli', 'TauP301S (008169) x C57BL/6J: F1', 'Tau', 0.5};
@@ -207,11 +207,11 @@ end
 % % dur_bin_check = 1;
 % % max_bin = 14;
 % 
-% field_require = {'LightDark', 'Substance', 'Strain', 'Genotype', 'Dose_mg_kg_'};
-% val_require = {'Dark', 'LPS: E.Coli', 'TauP301S (008169) x Congenic WT', 'Tau', 0.5};
-% % val_require = {'Dark', 'LPS: E.Coli', 'TauP301S (008169) x Congenic WT', 'WT', 0.5};
-% dur_bin_check = 1;
-% max_bin = 14;
+% % field_require = {'LightDark', 'Substance', 'Strain', 'Genotype', 'Dose_mg_kg_'};
+% % val_require = {'Dark', 'LPS: E.Coli', 'TauP301S (008169) x Congenic WT', 'Tau', 0.5};
+% % % val_require = {'Dark', 'LPS: E.Coli', 'TauP301S (008169) x Congenic WT', 'WT', 0.5};
+% % dur_bin_check = 1;
+% % max_bin = 14;
 % 
 % for i_req = 1:numel(field_require)
 %     if ischar(val_require{i_req})
@@ -237,8 +237,7 @@ end
 
 
 %% Load and Parse planned analyses
-% file_plan_xls = 'PlannedCamusAnalyses.xlsx';
-file_plan_xls = 'PlannedCamusAnalyses_EK.xlsx';
+file_plan_xls = 'PlannedCamusAnalyses.xlsx';
 tbl_plan = readtable(fullfile(camus_dir.analysis, file_plan_xls));
 if sum(strcmpi(tbl_plan.Properties.VariableNames, 'FlagSkip'))
     tbl_plan = tbl_plan(tbl_plan.FlagSkip ~= 1, :);
@@ -264,6 +263,7 @@ for i_plan = 1:size(tbl_plan, 1)
 
     % Use different Age Bin limits? Do this before possible AgeBin restrictions
     if ~ismissing(tbl_plan.AgeEdges(i_plan))
+
         if any(tbl_plan.AgeEdges{i_plan} == ';')
             str_bin = tbl_plan.AgeEdges{i_plan};
             idx_edge = find(str_bin == ',');
@@ -371,8 +371,12 @@ for i_plan = 1:size(tbl_plan, 1)
     fprintf('Field Sort: %s\n', field_sort);
 
     % Identify field for reporting breakdown of groups if any
-    field_report_breakdown = tbl_plan.ReportBreakdown{i_plan};
-    fprintf('Field Breakdown: %s\n', field_report_breakdown );
+    if iscell(tbl_plan.ReportBreakdown)
+        field_report_breakdown = tbl_plan.ReportBreakdown{i_plan};
+        fprintf('Field Breakdown: %s\n', field_report_breakdown );
+    else
+        field_report_breakdown = '';
+    end
 
     % Parse any Time limits on analysis
     if ~ismissing(tbl_plan.HourLimit(i_plan))
