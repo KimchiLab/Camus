@@ -11,25 +11,27 @@ library(ggsignif)
 
 # USER CONFIG
 
-# csv_path <- "/Volumes/fsmresfiles/Neurology/Kimchi_Lab/AnimalProjects/Camus/Analysis/AAN2026/LME_Restrict_Substance=Saline,LPS_E.Coli_LightDark=Dark_Strain=5xFAD_x_C57BL_6J_Age_moEst__9_Age_moEst__18_Dose_mg_kg_=0,0.5_Group_Genotype,SubAbbrev_Time_-1to72hr.csv"
-csv_path <- "/Volumes/fsmresfiles/Neurology/Kimchi_Lab/AnimalProjects/Camus/Analysis/AAN 2026/TauF1Old.csv"
+# csv_path <- "/Volumes/fsmresfiles/Neurology/Kimchi_Lab/AnimalProjects/Camus/Analysis/AAN 2026/5xFAD Old.csv"
+ csv_path <- "/Volumes/fsmresfiles/Neurology/Kimchi_Lab/AnimalProjects/Camus/Analysis/AAN 2026/TauF1Old.csv"
 
 
 
 # FEATURE  <- "Velocity"
-FEATURE <- "NestLikelihood" # <-- feature to analyze
- HOUR_BIN <- c(0, 12)     # <-- hour window to average over
+ FEATURE <- "NestLikelihood" # <-- feature to analyze
+# HOUR_BIN <- c(0, 12)     
+# HOUR_BIN <- c(12, 24) # <-- hour window to average over
 # HOUR_BIN <- c(48, 60)
+ HOUR_BIN <- c(60, 72)
 BIN_SIZE <- 1            # <-- rebin resolution in hours before collapsing
 
 # Colors: one per group — edit names to match levels(df_mean$Group)
 group_colors <- c(
-  "WT.Sal"    = "#4878CF",
+  "WT.Sal"    = "grey60",
   "WT.LPS"    = "#D65F5F",
-  "5xFAD.Sal" = "#6ACC65",
+  "5xFAD.Sal" = "#4878CF",
   "5xFAD.LPS" = "#B47CC7",
-  "TauP301S.LPS" = "#FFA500",
-  "TauP301S.Sal" ="#FFFF00"
+  "TauP301S.LPS" = "#4878CF",
+  "TauP301S.Sal" = "#B47CC7"
 )
 
 # 1. LOAD + FILTER TO FEATURE & HOUR WINDOW
