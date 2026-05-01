@@ -75,3 +75,11 @@ This function will preselect camera settings based on the camera device_name and
             cap_set.update({"brightness": 12.0})  # Range -64.0 to 64.0; Default 0.0  
 
 Images can be made darker by making the exposure setting more negative (less time to capture an image) or by decreasing the brightness. We recommend trying a few settings to optimize contrast and avoiding over/under saturation of the camera.
+
+
+### Trouble Shooting Startu
+If you run camus_show_all.cmd or other scripts and the window immediately closes:
+1. Run WIndows Powersheel as Administrator
+1. Go to cd C:\github\camus\code
+1. Run .\camus_show_all.cmd
+1. Now close Windows Powershell and it should run from Desktop
