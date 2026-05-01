@@ -79,7 +79,7 @@ Images can be made darker by making the exposure setting more negative (less tim
 
 ### Trouble Shooting Startu
 If you run camus_show_all.cmd or other scripts and the window immediately closes:
-1. Run WIndows Powersheel as Administrator
-1. Go to cd C:\github\camus\code
-1. Run .\camus_show_all.cmd
-1. Now close Windows Powershell and it should run from Desktop
+1. Run Windows Powershell as Administrator
+1. Go to the code folder: e.g. cd C:\github\camus\code
+1. Run any script such as .\camus_show_all.cmd
+1. The script should now run. After which you can close Windows Powershell and scripts should now run from the Desktop or File Explorer
