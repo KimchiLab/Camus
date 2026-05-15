@@ -339,7 +339,7 @@ FEED_TYPES: List[FeedType] = (
 DRINK_TYPES: List[DrinkType] = (
     _drink_pair("D1_matlab_h20_n10",       dist_head_px=20, dist_nose_px=10) +
     _drink_pair("D2_best_h30_n18",         dist_head_px=30, dist_nose_px=18) +
-    _drink_pair("D3_h60_n35",              dist_head_px=60, dist_nose_px=35) +
+    _drink_pair("D3_h95_n65",              dist_head_px=95, dist_nose_px=65) +
     _drink_pair("D4_tight_h25_n15",        dist_head_px=25, dist_nose_px=15) +
     _drink_pair("D5_verytight_h20_n12",    dist_head_px=20, dist_nose_px=12)
 )
