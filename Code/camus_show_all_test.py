@@ -11,16 +11,17 @@ setup. The actual exposure, brightness, and camera number are:
   - overlaid on each live preview window
   - written to a *_settings.txt file alongside the .avi
 
-Output: Data/show_all test videos/TEST_<timestamp>_cam<N>_<device>.avi
+Output: <script_folder>/Data/show_all test videos/TEST_<timestamp>_cam<N>_<device>.avi
 
-Press 'q' or 'Q' in any preview window to stop all recordings.
+Press 'q' or 'Q' in any preview window to stop all recordings cleanly.
 """
 
 import os
 import os.path
+import time
 import datetime
 import cv2  # OpenCV
-from multiprocessing import Process
+from multiprocessing import Process, Event
 from camus_util import (
     check_platform,
     camus_capture_settings,
@@ -31,14 +32,27 @@ from camus_util import (
 
 # ---- TEST CONFIG: change these while testing ----------------------------
 LED_TYPE = "CamusSplit"   # Pulls exposure=-8.0, brightness=32.0 from camus_util
-OUTPUT_FOLDER = os.path.join("Data", "show_all test videos")
 FILE_PREFIX = "TEST"
 DISPLAY_SCALE = 3         # Preview window = 1/DISPLAY_SCALE of full-res capture
+
+# Anchor the output folder to the SCRIPT's location, not the cwd.
+# This way it doesn't matter whether you launch from a .cmd, an IDE,
+# or a shell -- files always land next to the script.
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+OUTPUT_FOLDER = os.path.join(SCRIPT_DIR, "Data", "show_all test videos")
+
+# How long to give each child to finalize its AVI on shutdown before we give up.
+SHUTDOWN_GRACE_SEC = 5.0
 # -------------------------------------------------------------------------
 
 
 def process_camera(assigned_cam_num, idx_cam, device_name,
-                   num_first_valid_camera, session_timestamp):
+                   num_first_valid_camera, session_timestamp,
+                   output_folder, shutdown_event):
+
+    # Defensive: make sure the folder exists from the child's perspective too.
+    os.makedirs(output_folder, exist_ok=True)
+
     # --- Capture settings (same call ledsplit makes) ---
     cap_set, CAP_CODEC = camus_capture_settings(device_name, LED_TYPE)
 
@@ -47,6 +61,7 @@ def process_camera(assigned_cam_num, idx_cam, device_name,
     if not cap.isOpened():
         print(f'*** Could not open Cam {assigned_cam_num} '
               f'(OpenCV idx {idx_cam}, device {device_name}) ***')
+        shutdown_event.set()  # don't leave the others running forever
         return
 
     # Apply all properties from cap_set
@@ -72,7 +87,7 @@ def process_camera(assigned_cam_num, idx_cam, device_name,
     # --- Set up output video file ---
     safe_device = device_name.replace(' ', '_').replace('/', '_')
     file_base = f'{FILE_PREFIX}_{session_timestamp}_cam{assigned_cam_num}_{safe_device}'
-    file_vid_path = os.path.join(OUTPUT_FOLDER, f'{file_base}.avi')
+    file_vid_path = os.path.join(output_folder, f'{file_base}.avi')
 
     # Save with MJPG to match the capture codec (no transcoding)
     fourcc = cv2.VideoWriter_fourcc(*'MJPG')
@@ -82,10 +97,12 @@ def process_camera(assigned_cam_num, idx_cam, device_name,
     if not file_vid.isOpened():
         print(f'*** Could not open video writer for {file_vid_path} ***')
         cap.release()
+        shutdown_event.set()
         return
+    print(f'    Writing to : {file_vid_path}')
 
     # --- Drop a sidecar settings file so we know what was used for this recording ---
-    file_meta_path = os.path.join(OUTPUT_FOLDER, f'{file_base}_settings.txt')
+    file_meta_path = os.path.join(output_folder, f'{file_base}_settings.txt')
     with open(file_meta_path, 'w') as f:
         f.write(f'Camera Number     : {assigned_cam_num}\n')
         f.write(f'OpenCV Index      : {idx_cam}\n')
@@ -118,37 +135,53 @@ def process_camera(assigned_cam_num, idx_cam, device_name,
     num_frame_in_file = 0
     num_frame_skip_show = 1  # Show every frame; raise this if preview is too heavy
 
-    while True:
-        ret, frame = cap.read()
-        if ret:
-            num_frame_in_file += 1
+    # --- Recording loop. Wrapped in try/finally so the AVI gets finalized
+    #     no matter how we leave (Q, exception, sibling crash, etc.).
+    try:
+        while not shutdown_event.is_set():
+            ret, frame = cap.read()
+            if ret:
+                num_frame_in_file += 1
 
-            # Save the FULL-RES, CLEAN frame to disk (no overlay)
-            file_vid.write(frame)
+                # Save the FULL-RES, CLEAN frame to disk (no overlay)
+                file_vid.write(frame)
 
-            # Show a downscaled copy with overlay info
-            if (0 == (num_frame_in_file % num_frame_skip_show)):
-                disp = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
-                overlay_lines = [
-                    f'Cam {assigned_cam_num} (idx {idx_cam}): {device_name}',
-                    f'Exp: {actual_exp:.1f}   Bright: {actual_bright:.1f}',
-                    f'LED: {LED_TYPE}   Frames: {num_frame_in_file}',
-                ]
-                y = 25
-                for line in overlay_lines:
-                    disp = cv2.putText(disp, line, (10, y), font, fontScale,
-                                       color, thickness, cv2.LINE_AA)
-                    y += 22
-                cv2.imshow(window_name, disp)
+                # Show a downscaled copy with overlay info
+                if (0 == (num_frame_in_file % num_frame_skip_show)):
+                    disp = cv2.resize(frame, (VID_WIDTH, VID_HEIGHT))
+                    overlay_lines = [
+                        f'Cam {assigned_cam_num} (idx {idx_cam}): {device_name}',
+                        f'Exp: {actual_exp:.1f}   Bright: {actual_bright:.1f}',
+                        f'LED: {LED_TYPE}   Frames: {num_frame_in_file}',
+                    ]
+                    y = 25
+                    for line in overlay_lines:
+                        disp = cv2.putText(disp, line, (10, y), font, fontScale,
+                                           color, thickness, cv2.LINE_AA)
+                        y += 22
+                    cv2.imshow(window_name, disp)
 
-        temp_char = cv2.waitKey(1) & 0xFF
-        if temp_char == ord('q') or temp_char == ord('Q'):
+            temp_char = cv2.waitKey(1) & 0xFF
+            if temp_char == ord('q') or temp_char == ord('Q'):
+                # Tell every other camera to wind down too
+                shutdown_event.set()
+                break
+    finally:
+        # GUARANTEED cleanup -- this is what was missing before.
+        try:
             cap.release()
+        except Exception as e:
+            print(f'    Cam {assigned_cam_num}: cap.release() raised: {e}')
+        try:
             file_vid.release()
-            cv2.destroyAllWindows()
-            print(f'Done Cam {assigned_cam_num} ({device_name}): '
-                  f'{num_frame_in_file} frames -> {file_vid_path}')
-            return
+        except Exception as e:
+            print(f'    Cam {assigned_cam_num}: file_vid.release() raised: {e}')
+        try:
+            cv2.destroyWindow(window_name)
+        except Exception:
+            pass
+        print(f'Done Cam {assigned_cam_num} ({device_name}): '
+              f'{num_frame_in_file} frames -> {file_vid_path}')
 
 
 ### MAIN ###
@@ -163,7 +196,7 @@ if __name__ == '__main__':
 
     print('===== Camus SHOW_ALL TEST recording =====')
     print(f'LED type        : {LED_TYPE}')
-    print(f'Output folder   : {os.path.abspath(OUTPUT_FOLDER)}')
+    print(f'Output folder   : {OUTPUT_FOLDER}')
     print(f'Session stamp   : {session_timestamp}')
     print(f'File prefix     : {FILE_PREFIX}')
     print('Press "q" in any preview window to stop all cameras.\n')
@@ -178,6 +211,9 @@ if __name__ == '__main__':
         raise SystemExit
     num_first_valid_camera = int(df.loc[df_row_default, "CameraNum"])
 
+    # Shared shutdown signal across all camera processes
+    shutdown_event = Event()
+
     processes = []
     for idx_cam, temp_path in enumerate(df['DevicePath']):
         if df["Status"][idx_cam] == 'Not found':
@@ -190,6 +226,8 @@ if __name__ == '__main__':
                 df['DeviceName'][idx_cam],
                 num_first_valid_camera,
                 session_timestamp,
+                OUTPUT_FOLDER,
+                shutdown_event,
             ),
         )
         p.start()
@@ -201,16 +239,32 @@ if __name__ == '__main__':
 
     print(f'Started {len(processes)} camera process(es).\n')
 
-    # If any one process exits, terminate all the others (same pattern as show_all)
-    done = False
-    while not done:
-        for p_check in processes:
-            if not p_check.is_alive():
-                for p_end in processes:
-                    p_end.terminate()
-                done = True
+    # Wait until either:
+    #   - someone presses Q in a preview window (-> shutdown_event gets set), or
+    #   - a child process dies on its own (camera unplugged, crash, etc.)
+    try:
+        while True:
+            if shutdown_event.is_set():
                 break
-    for p in processes:
-        p.join()
+            if any(not p.is_alive() for p in processes):
+                # A child died without setting the event. Propagate the shutdown.
+                shutdown_event.set()
+                break
+            time.sleep(0.2)   # don't pin a CPU
+    except KeyboardInterrupt:
+        print('Ctrl-C received, shutting down...')
+        shutdown_event.set()
 
-    print('All cameras stopped. Done.')
+    # Give every child a chance to release its VideoWriter (this is the whole point).
+    print(f'Shutting down -- waiting up to {SHUTDOWN_GRACE_SEC:.0f}s for cameras to finalize files...')
+    for p in processes:
+        p.join(timeout=SHUTDOWN_GRACE_SEC)
+
+    # Force-kill anything still hanging on (e.g. a frozen cap.read()).
+    for p in processes:
+        if p.is_alive():
+            print(f'  PID {p.pid} did not exit in time, terminating.')
+            p.terminate()
+            p.join()
+
+    print(f'All cameras stopped. Files in: {OUTPUT_FOLDER}')
