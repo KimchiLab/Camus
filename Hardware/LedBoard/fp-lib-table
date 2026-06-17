@@ -6,4 +6,5 @@
   (lib (name "LM3671MF_3_3_NOPB")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/LM3671MF_3_3_NOPB")(options "")(descr ""))
   (lib (name "TPS62827DMQR")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/TPS62827DMQR")(options "")(descr ""))
   (lib (name "LD1117S33TR")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/LD1117S33TR")(options "")(descr ""))
+  (lib (name "IR_LEDs")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/IR_LEDs.pretty")(options "")(descr ""))
 )

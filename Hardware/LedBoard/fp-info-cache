@@ -1,4 +1,4 @@
-26740079458625052
+26743868774290869
 Audio_Module
 Reverb_BTDR-1H
 Digital Reverberation Unit, http://www.belton.co.kr/inc/downfile.php?seq=17&file=pdf (footprint from http://www.uk-electronic.de/PDF/BTDR-1.pdf)
@@ -62688,6 +62688,20 @@ Heatsink
 Heatsink_Stonecold_HS-S03_13.21x12.7mm
 Heatsink, Stonecold, HS, https://www.tme.eu/Document/f7f93f538b934e0b08e09747396fb95f/hs-s.pdf
 heatsink
+0
+0
+0
+IR_LEDs
+SST-10-IR-B130
+Infrared (IR) Emitter 850nm (840nm ~ 870nm) 1.5V 350mA 125mW/sr @ 350mA (Typ) 130° 1414 (3535 Metric)
+LED IR SMD Infrared
+0
+3
+3
+IR_LEDs
+Untitled
+
+
 0
 0
 0

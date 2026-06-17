@@ -2035,16 +2035,6 @@
 	)
 	(wire
 		(pts
-			(xy 191.77 97.79) (xy 191.77 95.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "026e2c22-cbb4-498c-8ce4-3a272582f1a8")
-	)
-	(wire
-		(pts
 			(xy 139.7 105.41) (xy 139.7 111.76)
 		)
 		(stroke
@@ -2072,6 +2062,16 @@
 			(type default)
 		)
 		(uuid "092fa0db-5fd8-4a0a-a7dd-d84e583cace5")
+	)
+	(wire
+		(pts
+			(xy 166.37 85.09) (xy 180.34 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0c58c431-451c-45ec-9c1c-3e21b6877d4c")
 	)
 	(wire
 		(pts
@@ -2125,6 +2125,16 @@
 	)
 	(wire
 		(pts
+			(xy 212.09 106.68) (xy 212.09 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c709415-a9e2-450e-a282-249727f925a1")
+	)
+	(wire
+		(pts
 			(xy 46.99 93.98) (xy 46.99 97.79)
 		)
 		(stroke
@@ -2132,26 +2142,6 @@
 			(type solid)
 		)
 		(uuid "2d22c15e-cf3b-4e73-8fbb-e55db464fe09")
-	)
-	(wire
-		(pts
-			(xy 198.12 135.89) (xy 198.12 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2e7e75f7-d31b-41a2-868f-016d08cd57b0")
-	)
-	(wire
-		(pts
-			(xy 233.68 97.79) (xy 233.68 95.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2fc21053-1441-4973-87cc-9533bc8a9b2e")
 	)
 	(wire
 		(pts
@@ -2165,13 +2155,13 @@
 	)
 	(wire
 		(pts
-			(xy 240.03 135.89) (xy 240.03 133.35)
+			(xy 218.44 144.78) (xy 218.44 143.51)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "30f01781-e1cd-4003-a1ab-dcf0d73c7149")
+		(uuid "437a44fa-2e51-45f4-91a1-f354fdb506be")
 	)
 	(wire
 		(pts
@@ -2245,6 +2235,26 @@
 	)
 	(wire
 		(pts
+			(xy 198.12 143.51) (xy 198.12 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5f4679d7-43e8-43e4-adb4-5141d1ef9e05")
+	)
+	(wire
+		(pts
+			(xy 218.44 152.4) (xy 218.44 153.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "63294d7f-8b62-4c0f-865c-54d53e108d57")
+	)
+	(wire
+		(pts
 			(xy 72.39 105.41) (xy 72.39 102.87)
 		)
 		(stroke
@@ -2255,7 +2265,7 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 125.73) (xy 180.34 135.89)
+			(xy 180.34 125.73) (xy 180.34 143.51)
 		)
 		(stroke
 			(width 0)
@@ -2272,16 +2282,6 @@
 			(type default)
 		)
 		(uuid "7046cf72-bd4d-4549-a8ab-53709b4fef2f")
-	)
-	(wire
-		(pts
-			(xy 218.44 135.89) (xy 218.44 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "709c354a-cc67-41b7-b93d-946bd63f81e7")
 	)
 	(wire
 		(pts
@@ -2315,6 +2315,16 @@
 	)
 	(wire
 		(pts
+			(xy 240.03 152.4) (xy 240.03 153.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "802d5fbf-ca2e-4ac7-b271-b0b03d4cc5a1")
+	)
+	(wire
+		(pts
 			(xy 63.5 139.7) (xy 63.5 146.05)
 		)
 		(stroke
@@ -2335,6 +2345,16 @@
 	)
 	(wire
 		(pts
+			(xy 198.12 152.4) (xy 198.12 153.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c2ee20f-7ee1-437b-aaf7-56a0d093a53f")
+	)
+	(wire
+		(pts
 			(xy 66.04 105.41) (xy 72.39 105.41)
 		)
 		(stroke
@@ -2345,16 +2365,6 @@
 	)
 	(wire
 		(pts
-			(xy 173.99 85.09) (xy 180.34 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8f187d76-70b8-4fe3-98de-6a697e50e4b8")
-	)
-	(wire
-		(pts
 			(xy 119.38 106.68) (xy 119.38 105.41)
 		)
 		(stroke
@@ -2362,6 +2372,16 @@
 			(type default)
 		)
 		(uuid "966f2fbc-e275-46e1-86e6-cdb9907dc80b")
+	)
+	(wire
+		(pts
+			(xy 233.68 106.68) (xy 233.68 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b0c61f31-2cfd-406f-bc5b-9e80ee3075db")
 	)
 	(wire
 		(pts
@@ -2385,6 +2405,16 @@
 	)
 	(wire
 		(pts
+			(xy 191.77 106.68) (xy 191.77 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b20a752e-94a5-4910-a54e-3f6aa0c44658")
+	)
+	(wire
+		(pts
 			(xy 180.34 96.52) (xy 180.34 107.95)
 		)
 		(stroke
@@ -2402,16 +2432,6 @@
 			(type default)
 		)
 		(uuid "be3e0f8a-3ae2-4328-85b3-d605f80e3c6d")
-	)
-	(wire
-		(pts
-			(xy 212.09 97.79) (xy 212.09 95.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cc45c704-e44e-427c-8713-edd8c1ffe540")
 	)
 	(wire
 		(pts
@@ -2515,6 +2535,16 @@
 	)
 	(wire
 		(pts
+			(xy 240.03 143.51) (xy 240.03 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fc75e40d-4a14-48df-b32e-9adb286bba29")
+	)
+	(wire
+		(pts
 			(xy 149.86 105.41) (xy 149.86 111.76)
 		)
 		(stroke
@@ -2525,7 +2555,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 240.03 146.05 0)
+		(at 240.03 153.67 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2534,7 +2564,7 @@
 		(fields_autoplaced yes)
 		(uuid "06bfd997-d771-4fc4-8772-f0c76898427e")
 		(property "Reference" "#PWR08"
-			(at 240.03 152.4 0)
+			(at 240.03 160.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2543,7 +2573,7 @@
 			)
 		)
 		(property "Value" "GND2"
-			(at 240.03 151.13 0)
+			(at 240.03 158.75 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2551,7 +2581,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 240.03 146.05 0)
+			(at 240.03 153.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2560,7 +2590,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 240.03 146.05 0)
+			(at 240.03 153.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2569,7 +2599,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 240.03 146.05 0)
+			(at 240.03 153.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2591,7 +2621,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 233.68 107.95 0)
+		(at 233.68 114.3 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2600,7 +2630,7 @@
 		(fields_autoplaced yes)
 		(uuid "09824410-e901-4021-a204-cbcc422a751a")
 		(property "Reference" "#PWR07"
-			(at 233.68 114.3 0)
+			(at 233.68 120.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2609,7 +2639,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 233.68 113.03 0)
+			(at 233.68 119.38 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2617,7 +2647,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 233.68 107.95 0)
+			(at 233.68 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2626,7 +2656,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 233.68 107.95 0)
+			(at 233.68 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2635,7 +2665,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 233.68 107.95 0)
+			(at 233.68 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2657,7 +2687,7 @@
 	)
 	(symbol
 		(lib_id "camus_LED_board-eagle-import:SE03-LP2835S-14100")
-		(at 212.09 102.87 270)
+		(at 212.09 100.33 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2665,7 +2695,7 @@
 		(dnp no)
 		(uuid "0dcd1249-fe6e-49e9-8b5f-be28754b7a4f")
 		(property "Reference" "LED4"
-			(at 217.424 103.378 90)
+			(at 217.424 100.838 90)
 			(effects
 				(font
 					(size 2.032 2.032)
@@ -2675,7 +2705,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 202.7301 98.9869 0)
+			(at 202.7301 96.4469 0)
 			(effects
 				(font
 					(size 3.48 2.958)
@@ -2685,7 +2715,7 @@
 			)
 		)
 		(property "Footprint" "VSMY3850X01-GS08:SE03-LP2835S-14100"
-			(at 212.09 102.87 0)
+			(at 212.09 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2694,7 +2724,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 212.09 102.87 0)
+			(at 212.09 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2703,7 +2733,7 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 212.09 102.87 0)
+			(at 212.09 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2728,7 +2758,7 @@
 	)
 	(symbol
 		(lib_id "camus_LED_board-eagle-import:SE03-LP2835S-14100")
-		(at 240.03 140.97 270)
+		(at 240.03 138.43 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2736,7 +2766,7 @@
 		(dnp no)
 		(uuid "10b6a6b6-d39d-4f8a-8bc2-6c20715efa3c")
 		(property "Reference" "LED8"
-			(at 229.362 140.97 90)
+			(at 229.362 138.43 90)
 			(effects
 				(font
 					(size 2.032 2.032)
@@ -2746,7 +2776,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 230.6701 137.0869 0)
+			(at 230.6701 134.5469 0)
 			(effects
 				(font
 					(size 3.48 2.958)
@@ -2756,7 +2786,7 @@
 			)
 		)
 		(property "Footprint" "VSMY3850X01-GS08:SE03-LP2835S-14100"
-			(at 240.03 140.97 0)
+			(at 240.03 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2765,7 +2795,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 240.03 140.97 0)
+			(at 240.03 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2774,7 +2804,7 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 240.03 140.97 0)
+			(at 240.03 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3160,91 +3190,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R_US")
-		(at 170.18 85.09 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "228d40ed-8184-4528-993a-4f8b2a62d5b7")
-		(property "Reference" "R4"
-			(at 170.18 79.502 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "1.6"
-			(at 170.18 82.042 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 170.434 84.074 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.ctscorp.com/Files/DataSheets/Passives/Resistors/CTS-Resistors-73Lx-73Ex-Series-Datasheet.pdf"
-			(at 170.18 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor, US symbol"
-			(at 170.18 85.09 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufactuer" "CTS Resistor Products"
-			(at 170.18 85.09 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Part No." "73L2R20J"
-			(at 170.18 85.09 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "f53f52f7-ea24-4dcc-9bb7-54f326cb13ed")
-		)
-		(pin "1"
-			(uuid "48617bdd-e597-4164-9718-d0c86388327d")
-		)
-		(instances
-			(project "camus_LED_board"
-				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
-					(reference "R4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 180.34 107.95 0)
 		(unit 1)
@@ -3513,7 +3458,7 @@
 	)
 	(symbol
 		(lib_id "camus_LED_board-eagle-import:SE03-LP2835S-14100")
-		(at 233.68 102.87 270)
+		(at 233.68 100.33 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3521,7 +3466,7 @@
 		(dnp no)
 		(uuid "4270ced9-b7e6-4dfc-91da-eec7a9ee66e2")
 		(property "Reference" "LED6"
-			(at 239.014 103.378 90)
+			(at 239.014 100.838 90)
 			(effects
 				(font
 					(size 2.032 2.032)
@@ -3531,7 +3476,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 224.3201 98.9869 0)
+			(at 224.3201 96.4469 0)
 			(effects
 				(font
 					(size 3.48 2.958)
@@ -3541,7 +3486,7 @@
 			)
 		)
 		(property "Footprint" "VSMY3850X01-GS08:SE03-LP2835S-14100"
-			(at 233.68 102.87 0)
+			(at 233.68 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3550,7 +3495,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 233.68 102.87 0)
+			(at 233.68 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3559,7 +3504,7 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 233.68 102.87 0)
+			(at 233.68 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3718,7 +3663,7 @@
 	)
 	(symbol
 		(lib_id "camus_LED_board-eagle-import:SE03-LP2835S-14100")
-		(at 191.77 102.87 270)
+		(at 191.77 100.33 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3726,7 +3671,7 @@
 		(dnp no)
 		(uuid "55abf3d0-48fc-4b86-88fe-24d4718d043e")
 		(property "Reference" "LED2"
-			(at 197.104 103.378 90)
+			(at 197.104 100.838 90)
 			(effects
 				(font
 					(size 2.032 2.032)
@@ -3736,7 +3681,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 182.4101 98.9869 0)
+			(at 182.4101 96.4469 0)
 			(effects
 				(font
 					(size 3.48 2.958)
@@ -3746,7 +3691,7 @@
 			)
 		)
 		(property "Footprint" "VSMY3850X01-GS08:SE03-LP2835S-14100"
-			(at 191.77 102.87 0)
+			(at 191.77 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3755,7 +3700,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 191.77 102.87 0)
+			(at 191.77 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3764,7 +3709,7 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 191.77 102.87 0)
+			(at 191.77 100.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3782,6 +3727,76 @@
 			(project "camus_LED_board"
 				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
 					(reference "LED2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_US")
+		(at 198.12 148.59 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "55df1a6a-3dab-4450-aeb4-27dccfe62971")
+		(property "Reference" "R7"
+			(at 200.66 147.3199 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "R_US"
+			(at 200.66 149.8599 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 199.136 148.844 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 198.12 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, US symbol"
+			(at 198.12 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "12538603-877a-4fe9-8c1f-eb0bad02c143")
+		)
+		(pin "2"
+			(uuid "58f1d501-839a-4243-ba41-1c8f07f8699d")
+		)
+		(instances
+			(project ""
+				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
+					(reference "R7")
 					(unit 1)
 				)
 			)
@@ -3928,7 +3943,7 @@
 	)
 	(symbol
 		(lib_id "camus_LED_board-eagle-import:SE03-LP2835S-14100")
-		(at 218.44 140.97 270)
+		(at 218.44 138.43 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3936,7 +3951,7 @@
 		(dnp no)
 		(uuid "6d6fc03a-1dc3-42d0-a96f-d78f3e5c137a")
 		(property "Reference" "LED10"
-			(at 205.74 140.97 90)
+			(at 205.74 138.43 90)
 			(effects
 				(font
 					(size 2.032 2.032)
@@ -3946,7 +3961,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 209.0801 137.0869 0)
+			(at 209.0801 134.5469 0)
 			(effects
 				(font
 					(size 3.48 2.958)
@@ -3956,7 +3971,7 @@
 			)
 		)
 		(property "Footprint" "VSMY3850X01-GS08:SE03-LP2835S-14100"
-			(at 218.44 140.97 0)
+			(at 218.44 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3965,7 +3980,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 218.44 140.97 0)
+			(at 218.44 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3974,7 +3989,7 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 218.44 140.97 0)
+			(at 218.44 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4065,7 +4080,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 218.44 146.05 0)
+		(at 218.44 153.67 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4074,7 +4089,7 @@
 		(fields_autoplaced yes)
 		(uuid "86e39bb1-bb3d-4f86-87b0-c672d6966bb1")
 		(property "Reference" "#PWR09"
-			(at 218.44 152.4 0)
+			(at 218.44 160.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4083,7 +4098,7 @@
 			)
 		)
 		(property "Value" "GND2"
-			(at 218.44 151.13 0)
+			(at 218.44 158.75 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4091,7 +4106,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 218.44 146.05 0)
+			(at 218.44 153.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4100,7 +4115,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 218.44 146.05 0)
+			(at 218.44 153.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4109,7 +4124,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 218.44 146.05 0)
+			(at 218.44 153.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4124,6 +4139,76 @@
 			(project "camus_LED_board"
 				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
 					(reference "#PWR09")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_US")
+		(at 218.44 148.59 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "89d6d37f-3c9a-4a5d-ae8d-cd4f27280710")
+		(property "Reference" "R8"
+			(at 220.98 147.3199 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "R_US"
+			(at 220.98 149.8599 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 219.456 148.844 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 218.44 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, US symbol"
+			(at 218.44 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "12538603-877a-4fe9-8c1f-eb0bad02c143")
+		)
+		(pin "2"
+			(uuid "58f1d501-839a-4243-ba41-1c8f07f8699d")
+		)
+		(instances
+			(project ""
+				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
+					(reference "R8")
 					(unit 1)
 				)
 			)
@@ -4256,6 +4341,146 @@
 			(project "camus_LED_board"
 				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
 					(reference "#PWR03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_US")
+		(at 233.68 110.49 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "9888c4da-acd0-4f2e-970c-fe1367040405")
+		(property "Reference" "R6"
+			(at 236.22 109.2199 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "R_US"
+			(at 236.22 111.7599 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 234.696 110.744 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 233.68 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, US symbol"
+			(at 233.68 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "12538603-877a-4fe9-8c1f-eb0bad02c143")
+		)
+		(pin "2"
+			(uuid "58f1d501-839a-4243-ba41-1c8f07f8699d")
+		)
+		(instances
+			(project ""
+				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
+					(reference "R6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_US")
+		(at 212.09 110.49 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "99517dac-ba3a-4267-bcdf-94db4dfde97c")
+		(property "Reference" "R5"
+			(at 214.63 109.2199 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "R_US"
+			(at 214.63 111.7599 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 213.106 110.744 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 212.09 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, US symbol"
+			(at 212.09 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "2"
+			(uuid "2c035e4c-aab0-4481-aece-0f9283142eec")
+		)
+		(pin "1"
+			(uuid "b8f247d6-60a4-4641-8aa6-4905e3daad0f")
+		)
+		(instances
+			(project ""
+				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
+					(reference "R5")
 					(unit 1)
 				)
 			)
@@ -4404,6 +4629,76 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R_US")
+		(at 191.77 110.49 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a575cb45-caf2-4314-8ecd-61fed7ba84aa")
+		(property "Reference" "R4"
+			(at 194.31 109.2199 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "R_US"
+			(at 194.31 111.7599 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 192.786 110.744 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 191.77 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, US symbol"
+			(at 191.77 110.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "00635234-ad97-41c9-a361-c97ccb9364c4")
+		)
+		(pin "2"
+			(uuid "59af287b-0b07-4260-92c4-ea3a3470f8aa")
+		)
+		(instances
+			(project ""
+				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
+					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C")
 		(at 149.86 101.6 0)
 		(unit 1)
@@ -4545,7 +4840,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 180.34 135.89 0)
+		(at 180.34 143.51 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4554,7 +4849,7 @@
 		(fields_autoplaced yes)
 		(uuid "b7225569-5a83-4a47-9b1d-6ae6687ca079")
 		(property "Reference" "#PWR021"
-			(at 180.34 142.24 0)
+			(at 180.34 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4563,7 +4858,7 @@
 			)
 		)
 		(property "Value" "GND2"
-			(at 180.34 140.97 0)
+			(at 180.34 148.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4571,7 +4866,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 180.34 135.89 0)
+			(at 180.34 143.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4580,7 +4875,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 180.34 135.89 0)
+			(at 180.34 143.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4589,7 +4884,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 180.34 135.89 0)
+			(at 180.34 143.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4831,7 +5126,7 @@
 	)
 	(symbol
 		(lib_id "camus_LED_board-eagle-import:SE03-LP2835S-14100")
-		(at 198.12 140.97 270)
+		(at 198.12 138.43 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4839,7 +5134,7 @@
 		(dnp no)
 		(uuid "bccd48dd-1630-4b99-99b0-cafc26fd12c0")
 		(property "Reference" "LED12"
-			(at 185.928 140.716 90)
+			(at 185.928 138.176 90)
 			(effects
 				(font
 					(size 2.032 2.032)
@@ -4849,7 +5144,7 @@
 			)
 		)
 		(property "Value" "SE03-LP2835S-14100"
-			(at 188.7601 137.0869 0)
+			(at 188.7601 134.5469 0)
 			(effects
 				(font
 					(size 3.48 2.958)
@@ -4859,7 +5154,7 @@
 			)
 		)
 		(property "Footprint" "VSMY3850X01-GS08:SE03-LP2835S-14100"
-			(at 198.12 140.97 0)
+			(at 198.12 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4868,7 +5163,7 @@
 			)
 		)
 		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5029/SE03-LP2835S-14100.pdf"
-			(at 198.12 140.97 0)
+			(at 198.12 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4877,7 +5172,7 @@
 			)
 		)
 		(property "Description" "Infrared (IR) Emitter 850nm 1.3V ~ 1.7V 100mA 25mW/sr @ 100mA 100° 2-SMD, No Lead"
-			(at 198.12 140.97 0)
+			(at 198.12 138.43 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5284,7 +5579,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 198.12 146.05 0)
+		(at 198.12 153.67 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5293,7 +5588,7 @@
 		(fields_autoplaced yes)
 		(uuid "d269c980-a1b5-4d16-ac30-7913845669bf")
 		(property "Reference" "#PWR010"
-			(at 198.12 152.4 0)
+			(at 198.12 160.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5302,7 +5597,7 @@
 			)
 		)
 		(property "Value" "GND2"
-			(at 198.12 151.13 0)
+			(at 198.12 158.75 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5310,7 +5605,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 198.12 146.05 0)
+			(at 198.12 153.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5319,7 +5614,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 198.12 146.05 0)
+			(at 198.12 153.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5328,7 +5623,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 198.12 146.05 0)
+			(at 198.12 153.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5503,7 +5798,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 191.77 107.95 0)
+		(at 191.77 114.3 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5512,7 +5807,7 @@
 		(fields_autoplaced yes)
 		(uuid "f1d0238a-2d47-4602-a7cf-af2957e69958")
 		(property "Reference" "#PWR05"
-			(at 191.77 114.3 0)
+			(at 191.77 120.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5521,7 +5816,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 191.77 113.03 0)
+			(at 191.77 119.38 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5529,7 +5824,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 191.77 107.95 0)
+			(at 191.77 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5538,7 +5833,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 191.77 107.95 0)
+			(at 191.77 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5547,7 +5842,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 191.77 107.95 0)
+			(at 191.77 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5642,7 +5937,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 212.09 107.95 0)
+		(at 212.09 114.3 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5651,7 +5946,7 @@
 		(fields_autoplaced yes)
 		(uuid "f9215626-afd8-498c-9dcc-a7ae75654323")
 		(property "Reference" "#PWR06"
-			(at 212.09 114.3 0)
+			(at 212.09 120.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5660,7 +5955,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 212.09 113.03 0)
+			(at 212.09 119.38 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5668,7 +5963,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 212.09 107.95 0)
+			(at 212.09 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5677,7 +5972,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 212.09 107.95 0)
+			(at 212.09 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5686,7 +5981,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 212.09 107.95 0)
+			(at 212.09 114.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5770,6 +6065,76 @@
 			(project ""
 				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
 					(reference "C_IN1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_US")
+		(at 240.03 148.59 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "fcb515ba-6e9b-4d7d-bcd3-2f24e8777511")
+		(property "Reference" "R9"
+			(at 242.57 147.3199 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "R_US"
+			(at 242.57 149.8599 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 241.046 148.844 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 240.03 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor, US symbol"
+			(at 240.03 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "12538603-877a-4fe9-8c1f-eb0bad02c143")
+		)
+		(pin "2"
+			(uuid "58f1d501-839a-4243-ba41-1c8f07f8699d")
+		)
+		(instances
+			(project ""
+				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
+					(reference "R9")
 					(unit 1)
 				)
 			)

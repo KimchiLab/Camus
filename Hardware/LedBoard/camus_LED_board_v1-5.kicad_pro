@@ -670,7 +670,7 @@
         "version": 0
       },
       "model_mode": 4,
-      "workbook_filename": ""
+      "workbook_filename": "camus_LED_board_v1-5.wbk"
     },
     "page_layout_descr_file": "empty.kicad_wks",
     "plot_directory": "",
