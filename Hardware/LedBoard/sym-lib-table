@@ -4,4 +4,5 @@
   (lib (name "TPS62827DMQR")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/TPS62827DMQR/TPS62827DMQR.kicad_sym")(options "")(descr ""))
   (lib (name "SparkFun-LED")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/SparkFun-LED.kicad_sym")(options "")(descr ""))
   (lib (name "IR_LEDs")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/IR_LEDs.kicad_sym")(options "")(descr ""))
+  (lib (name "B2B-PH-SM4-TB")(type "KiCad")(uri "${KIPRJMOD}/custom_libraries/B2B-PH-SM4-TB/B2B-PH-SM4-TB.kicad_sym")(options "")(descr ""))
 )

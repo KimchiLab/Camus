@@ -2450,7 +2450,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3V"
+		(property "Value" "+3.3V_C"
 			(at 119.38 95.25 0)
 			(effects
 				(font
@@ -2813,7 +2813,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "GND_B"
 			(at 64.77 120.65 0)
 			(effects
 				(font
@@ -2967,7 +2967,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "GND_B"
 			(at 58.42 135.89 0)
 			(effects
 				(font
@@ -3033,7 +3033,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3V"
+		(property "Value" "+3.3V_B"
 			(at 58.42 95.25 0)
 			(effects
 				(font
@@ -3185,7 +3185,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "GND_C"
 			(at 125.73 130.81 0)
 			(effects
 				(font
@@ -3403,7 +3403,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "VDD"
+		(property "Value" "V_IN"
 			(at 35.56 38.1 0)
 			(effects
 				(font
@@ -3526,7 +3526,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "55abf3d0-48fc-4b86-88fe-24d4718d043e")
-		(property "Reference" "D3"
+		(property "Reference" "D2"
 			(at 73.66 125.6031 90)
 			(effects
 				(font
@@ -3601,7 +3601,7 @@
 		(instances
 			(project "camus_LED_board"
 				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
-					(reference "D3")
+					(reference "D2")
 					(unit 1)
 				)
 			)
@@ -3617,7 +3617,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "5fe42845-7e43-4b2a-b2f3-8d61c068e031")
-		(property "Reference" "D2"
+		(property "Reference" "D3"
 			(at 134.62 115.4431 90)
 			(effects
 				(font
@@ -3692,7 +3692,7 @@
 		(instances
 			(project "camus_LED_board"
 				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
-					(reference "D2")
+					(reference "D3")
 					(unit 1)
 				)
 			)
@@ -4034,7 +4034,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "GND_C"
 			(at 125.73 120.65 0)
 			(effects
 				(font
@@ -4417,7 +4417,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "GND_B"
 			(at 64.77 130.81 0)
 			(effects
 				(font
@@ -4715,7 +4715,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "GND_C"
 			(at 119.38 135.89 0)
 			(effects
 				(font
@@ -4954,7 +4954,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "GND_C"
 			(at 130.81 152.4 0)
 			(effects
 				(font
@@ -5179,7 +5179,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "GND"
+		(property "Value" "GND_B"
 			(at 69.85 152.4 0)
 			(effects
 				(font
