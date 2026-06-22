@@ -1,0 +1,13 @@
+Reference,Qty,Scaled Qty,Value,DNP,Exclude from BOM,Exclude from Board,Footprint,Datasheet
+C_FB1,1,10,120p,,,,Capacitor_SMD:C_0402_1005Metric_Pad0.74x0.62mm_HandSolder,~
+C_IN1,1,10,4.7u,,,,Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder,https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/catalog/mlcc_commercial_general_en.pdf
+C_OUT1,1,10,22u,,,,Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder,~
+"D1,D2,D3,D4",4,40,"850nm, 130deg, Bin L",,,,IR_LEDs:SST-10-IR-B130,https://download.luminus.com/datasheets/Luminus_SST-10-IR_Datasheet.pdf
+"J1,J2,J3,J4,J5",5,50,S2B-PH-K-S,,,,Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,
+L1,1,10,0.47u,,,,Inductor_SMD:L_1008_2520Metric_Pad1.43x2.20mm_HandSolder,https://search.murata.co.jp/Ceramy/image/img/P02/JELF243B-0019.pdf
+"R1,R3",2,20,3,,,,Resistor_SMD:R_0508_1220Metric_Pad1.12x2.15mm_HandSolder,https://fscdn.rohm.com/en/products/databook/datasheet/passive/resistor/chip_resistor/ltr-e.pdf
+"R2,R4",2,20,0.2,,,,Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,https://www.eaton.com/content/dam/eaton/products/electronic-components/resources/data-sheet/eaton-mfha-automotive-smd-current-sense-resistor-metal-film-data-sheet-elx1178.pdf
+Ren1,1,10,100k,,,,Resistor_SMD:R_0603_1608Metric,https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L
+Rfbb1,1,10,100k,,,,Resistor_SMD:R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,https://www.vishay.com/docs/20035/dcrcwe3.pdf
+Rfbt1,1,10,453k,,,,Resistor_SMD:R_0402_1005Metric_Pad0.72x0.64mm_HandSolder,https://www.vishay.com/docs/20035/dcrcwe3.pdf
+U1,1,10,TPS62827DMQR,,,,TPS62827DMQR:DMQ0006A,https://www.ti.com/lit/gpn/tps62827

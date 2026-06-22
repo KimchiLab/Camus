@@ -1698,12 +1698,6 @@
 		(uuid "01382ca5-80e8-4ca3-b1fc-632860558f8e")
 	)
 	(junction
-		(at 68.58 52.07)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "19cd2103-b593-40d8-8172-bd2124ff9c4a")
-	)
-	(junction
 		(at 115.57 60.96)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1720,6 +1714,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "4ff5f28f-19f2-48e7-a5e6-beb70db00c76")
+	)
+	(junction
+		(at 59.69 52.07)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "780221a2-a29f-4355-a2ef-a378a12426a6")
 	)
 	(junction
 		(at 160.02 52.07)
@@ -1744,12 +1744,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "afa8fdb8-e654-42ff-9eb4-cbee4f686952")
-	)
-	(junction
-		(at 60.96 52.07)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "d88eb817-6d4f-4a14-8814-4ceea8246d2f")
 	)
 	(junction
 		(at 58.42 107.95)
@@ -1875,16 +1869,6 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 68.58) (xy 167.64 71.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "237102f1-aae2-4fc3-8d77-0455e5bfaf19")
-	)
-	(wire
-		(pts
 			(xy 109.22 57.15) (xy 104.14 57.15)
 		)
 		(stroke
@@ -1935,6 +1919,16 @@
 	)
 	(wire
 		(pts
+			(xy 59.69 57.15) (xy 59.69 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "379e2052-9761-4c1a-9a4f-8b7a2a1daf0b")
+	)
+	(wire
+		(pts
 			(xy 160.02 66.04) (xy 167.64 66.04)
 		)
 		(stroke
@@ -1942,6 +1936,16 @@
 			(type default)
 		)
 		(uuid "3cd4e319-a7f2-4e42-90bd-522c10d30d2e")
+	)
+	(wire
+		(pts
+			(xy 67.31 57.15) (xy 68.58 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3da1292b-04ec-40d6-8fac-7af7e9c2299f")
 	)
 	(wire
 		(pts
@@ -1955,13 +1959,13 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 52.07) (xy 68.58 52.07)
+			(xy 167.64 54.61) (xy 167.64 55.88)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "4f21ab5d-d395-46ab-badd-be1eb312f8fe")
+		(uuid "4d182abf-fdde-4dc0-876a-bd65c665539e")
 	)
 	(wire
 		(pts
@@ -2045,6 +2049,16 @@
 	)
 	(wire
 		(pts
+			(xy 167.64 68.58) (xy 167.64 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "617b0921-d88d-4263-99c0-240dd0b1dd21")
+	)
+	(wire
+		(pts
 			(xy 119.38 100.33) (xy 119.38 107.95)
 		)
 		(stroke
@@ -2095,26 +2109,6 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 54.61) (xy 167.64 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8c390b53-78b4-43b2-8600-256e6af41e65")
-	)
-	(wire
-		(pts
-			(xy 60.96 62.23) (xy 68.58 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8cdf36c9-cd44-4460-85f3-81a1a474f60b")
-	)
-	(wire
-		(pts
 			(xy 115.57 60.96) (xy 115.57 59.69)
 		)
 		(stroke
@@ -2162,6 +2156,16 @@
 			(type default)
 		)
 		(uuid "a52ae9f3-3b83-405a-a1f7-5eadafe66319")
+	)
+	(wire
+		(pts
+			(xy 59.69 52.07) (xy 68.58 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "accda9e6-8c59-4d32-89cf-339e199b74ae")
 	)
 	(wire
 		(pts
@@ -2235,16 +2239,6 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 62.23) (xy 60.96 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c0a4339a-0e36-4118-b0e9-2357a74c9139")
-	)
-	(wire
-		(pts
 			(xy 125.73 114.3) (xy 128.27 114.3)
 		)
 		(stroke
@@ -2315,7 +2309,7 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 52.07) (xy 60.96 52.07)
+			(xy 50.8 52.07) (xy 59.69 52.07)
 		)
 		(stroke
 			(width 0)
@@ -2332,16 +2326,6 @@
 			(type default)
 		)
 		(uuid "f39e2e47-bcff-4e44-9b15-3a289c50e9f4")
-	)
-	(wire
-		(pts
-			(xy 68.58 52.07) (xy 68.58 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fff9a617-c933-44f2-ab84-0c21e6ee10af")
 	)
 	(symbol
 		(lib_id "Device:R_US")
@@ -2398,7 +2382,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Eaton - Electronics Division"
+		(property "Sim.Device" ""
 			(at 130.81 142.24 0)
 			(effects
 				(font
@@ -2407,7 +2391,34 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "MFHA1206R2000FC"
+		(property "Sim.Pins" ""
+			(at 130.81 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Eaton - Electronics Division"
+			(at 130.81 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "MFHA1206R2000FC"
+			(at 130.81 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "283-MFHA1206R2000FCCT-ND"
 			(at 130.81 142.24 0)
 			(effects
 				(font
@@ -2568,6 +2579,33 @@
 				(hide yes)
 			)
 		)
+		(property "Sim.Device" ""
+			(at 109.22 52.07 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" ""
+			(at 109.22 52.07 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "490-5111-1-ND"
+			(at 109.22 52.07 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "fdf4828c-d5cd-4ed0-ade4-2cf6be3c190b")
 		)
@@ -2707,6 +2745,51 @@
 				(hide yes)
 			)
 		)
+		(property "Sim.Device" ""
+			(at 58.42 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" ""
+			(at 58.42 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 58.42 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "S2B-PH-SM4-TB"
+			(at 58.42 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "455-S2B-PH-SM4-TBCT-ND"
+			(at 58.42 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "f79d3240-247b-487d-857e-8c631a955396")
 		)
@@ -2724,8 +2807,7 @@
 	)
 	(symbol
 		(lib_id "B2B-PH-SM4-TB:B2B-PH-SM4-TBLFSN")
-		(at 167.64 68.58 0)
-		(mirror x)
+		(at 167.64 66.04 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2733,7 +2815,7 @@
 		(dnp no)
 		(uuid "198df93f-695b-4ac5-8151-eb189b8ac2e3")
 		(property "Reference" "J3"
-			(at 181.61 68.5801 0)
+			(at 181.61 66.0399 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2742,7 +2824,7 @@
 			)
 		)
 		(property "Value" "S2B-PH-K-S"
-			(at 181.61 66.0401 0)
+			(at 181.61 68.5799 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -2752,7 +2834,7 @@
 			)
 		)
 		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
-			(at 167.64 68.58 0)
+			(at 167.64 66.04 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2762,7 +2844,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 167.64 68.58 0)
+			(at 167.64 66.04 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2772,7 +2854,52 @@
 			)
 		)
 		(property "Description" ""
-			(at 167.64 68.58 0)
+			(at 167.64 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Device" ""
+			(at 167.64 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" ""
+			(at 167.64 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 167.64 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "S2B-PH-SM4-TB"
+			(at 167.64 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "455-S2B-PH-SM4-TBCT-ND"
+			(at 167.64 66.04 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2915,7 +3042,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Rohm Semiconductor"
+		(property "Sim.Device" ""
 			(at 130.81 133.35 0)
 			(effects
 				(font
@@ -2924,7 +3051,34 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "LTR10EZPF3R00"
+		(property "Sim.Pins" ""
+			(at 130.81 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Rohm Semiconductor"
+			(at 130.81 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "LTR10EZPF3R00"
+			(at 130.81 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "RHM1216CT-ND"
 			(at 130.81 133.35 0)
 			(effects
 				(font
@@ -3134,7 +3288,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "MuRata "
+		(property "Sim.Device" ""
 			(at 135.89 55.88 90)
 			(effects
 				(font
@@ -3143,7 +3297,34 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "GRM188R60J226MEA0D "
+		(property "Sim.Pins" ""
+			(at 135.89 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "MuRata "
+			(at 135.89 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "GRM188R60J226MEA0D "
+			(at 135.89 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "490-7611-1-ND"
 			(at 135.89 55.88 90)
 			(effects
 				(font
@@ -3286,7 +3467,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "MuRata "
+		(property "Sim.Device" ""
 			(at 125.73 55.88 90)
 			(effects
 				(font
@@ -3295,7 +3476,34 @@
 				(hide yes)
 			)
 		)
-		(property "MRGPART" "GRM1555C1H121JA01D "
+		(property "Sim.Pins" ""
+			(at 125.73 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "MuRata "
+			(at 125.73 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "GRM1555C1H121JA01D "
+			(at 125.73 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "490-1292-1-ND"
 			(at 125.73 55.88 90)
 			(effects
 				(font
@@ -3571,8 +3779,8 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER " "Luminus Devices Inc."
-			(at 69.85 123.19 0)
+		(property "Sim.Device" ""
+			(at 69.85 123.19 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3580,8 +3788,35 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "SST-10-IR-B130-L850-00"
-			(at 69.85 123.19 0)
+		(property "Sim.Pins" ""
+			(at 69.85 123.19 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Luminus Devices Inc."
+			(at 69.85 123.19 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "SST-10-IR-B130-L850-00"
+			(at 69.85 123.19 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "1214-SST-10-IR-B130-L850-00CT-ND"
+			(at 69.85 123.19 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3662,8 +3897,8 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER " "Luminus Devices Inc."
-			(at 130.81 113.03 0)
+		(property "Sim.Device" ""
+			(at 130.81 113.03 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3671,8 +3906,35 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "SST-10-IR-B130-L850-00"
-			(at 130.81 113.03 0)
+		(property "Sim.Pins" ""
+			(at 130.81 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Luminus Devices Inc."
+			(at 130.81 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "SST-10-IR-B130-L850-00"
+			(at 130.81 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "1214-SST-10-IR-B130-L850-00CT-ND"
+			(at 130.81 113.03 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3822,6 +4084,51 @@
 				(hide yes)
 			)
 		)
+		(property "Sim.Device" ""
+			(at 35.56 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" ""
+			(at 35.56 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 35.56 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "S2B-PH-SM4-TB"
+			(at 35.56 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "455-S2B-PH-SM4-TBCT-ND"
+			(at 35.56 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "120dcbe3-762f-4bc5-b9d0-928e80711fad")
 		)
@@ -3892,8 +4199,8 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER " "Luminus Devices Inc."
-			(at 130.81 123.19 0)
+		(property "Sim.Device" ""
+			(at 130.81 123.19 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3901,8 +4208,35 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "SST-10-IR-B130-L850-00"
-			(at 130.81 123.19 0)
+		(property "Sim.Pins" ""
+			(at 130.81 123.19 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Luminus Devices Inc."
+			(at 130.81 123.19 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "SST-10-IR-B130-L850-00"
+			(at 130.81 123.19 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "1214-SST-10-IR-B130-L850-00CT-ND"
+			(at 130.81 123.19 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3983,7 +4317,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Eaton - Electronics Division"
+		(property "Sim.Device" ""
 			(at 69.85 142.24 0)
 			(effects
 				(font
@@ -3992,7 +4326,34 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "MFHA1206R2000FC"
+		(property "Sim.Pins" ""
+			(at 69.85 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Eaton - Electronics Division"
+			(at 69.85 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "MFHA1206R2000FC"
+			(at 69.85 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "283-MFHA1206R2000FCCT-ND"
 			(at 69.85 142.24 0)
 			(effects
 				(font
@@ -4202,8 +4563,8 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER " "Luminus Devices Inc."
-			(at 69.85 113.03 0)
+		(property "Sim.Device" ""
+			(at 69.85 113.03 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4211,8 +4572,35 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "SST-10-IR-B130-L850-00"
-			(at 69.85 113.03 0)
+		(property "Sim.Pins" ""
+			(at 69.85 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Luminus Devices Inc."
+			(at 69.85 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "SST-10-IR-B130-L850-00"
+			(at 69.85 113.03 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "1214-SST-10-IR-B130-L850-00CT-ND"
+			(at 69.85 113.03 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4240,8 +4628,7 @@
 	)
 	(symbol
 		(lib_id "B2B-PH-SM4-TB:B2B-PH-SM4-TBLFSN")
-		(at 167.64 54.61 0)
-		(mirror x)
+		(at 167.64 52.07 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4249,7 +4636,7 @@
 		(dnp no)
 		(uuid "9e061413-b8fe-4efb-9857-25fde1534d9a")
 		(property "Reference" "J2"
-			(at 181.61 54.6101 0)
+			(at 181.61 52.0699 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4258,7 +4645,7 @@
 			)
 		)
 		(property "Value" "S2B-PH-K-S"
-			(at 181.61 52.0701 0)
+			(at 181.61 54.6099 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -4268,7 +4655,7 @@
 			)
 		)
 		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal"
-			(at 167.64 54.61 0)
+			(at 167.64 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4278,7 +4665,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 167.64 54.61 0)
+			(at 167.64 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4288,7 +4675,52 @@
 			)
 		)
 		(property "Description" ""
-			(at 167.64 54.61 0)
+			(at 167.64 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Device" ""
+			(at 167.64 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" ""
+			(at 167.64 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 167.64 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "S2B-PH-SM4-TB"
+			(at 167.64 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "455-S2B-PH-SM4-TBCT-ND"
+			(at 167.64 52.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4366,7 +4798,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Rohm Semiconductor"
+		(property "Sim.Device" ""
 			(at 69.85 133.35 0)
 			(effects
 				(font
@@ -4375,7 +4807,34 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "LTR10EZPF3R00"
+		(property "Sim.Pins" ""
+			(at 69.85 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Rohm Semiconductor"
+			(at 69.85 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "LTR10EZPF3R00"
+			(at 69.85 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "RHM1216CT-ND"
 			(at 69.85 133.35 0)
 			(effects
 				(font
@@ -4576,7 +5035,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Buck Switching Regulator IC Positive Adjustable 0.6V 1 Output 4A 6-VFDFN"
 			(at 86.36 57.15 0)
 			(effects
 				(font
@@ -4585,7 +5044,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Texas Instruments "
+		(property "Sim.Device" ""
 			(at 86.36 57.15 0)
 			(effects
 				(font
@@ -4594,7 +5053,34 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "TPS62827DMQR"
+		(property "Sim.Pins" ""
+			(at 86.36 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments "
+			(at 86.36 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "TPS62827DMQR"
+			(at 86.36 57.15 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "296-TPS62827DMQRCT-ND"
 			(at 86.36 57.15 0)
 			(effects
 				(font
@@ -4816,7 +5302,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Vishay-Dale "
+		(property "Sim.Device" ""
 			(at 115.57 55.88 90)
 			(effects
 				(font
@@ -4825,7 +5311,34 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "CRCW0402453KFKED"
+		(property "Sim.Pins" ""
+			(at 115.57 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Vishay-Dale "
+			(at 115.57 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "CRCW0402453KFKED"
+			(at 115.57 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "541-453KLCT-ND"
 			(at 115.57 55.88 90)
 			(effects
 				(font
@@ -4851,15 +5364,15 @@
 	)
 	(symbol
 		(lib_id "Device:R_US")
-		(at 60.96 55.88 180)
+		(at 63.5 57.15 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(uuid "c7bd177a-e35d-471f-abfb-9fe290907ab5")
-		(property "Reference" "Rpg1"
-			(at 58.42 58.166 90)
+		(property "Reference" "Ren1"
+			(at 65.786 59.69 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4868,7 +5381,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 63.5 58.42 90)
+			(at 66.04 54.61 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4877,7 +5390,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 59.944 55.626 90)
+			(at 63.246 58.166 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4886,7 +5399,7 @@
 			)
 		)
 		(property "Datasheet" "https://yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L"
-			(at 60.96 55.88 0)
+			(at 63.5 57.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4895,7 +5408,7 @@
 			)
 		)
 		(property "Description" "Resistor, US symbol"
-			(at 60.96 55.88 0)
+			(at 63.5 57.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4903,8 +5416,8 @@
 				(hide yes)
 			)
 		)
-		(property "MANFUACTURER" "Yageo "
-			(at 60.96 55.88 90)
+		(property "Sim.Device" ""
+			(at 63.5 57.15 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4912,8 +5425,35 @@
 				(hide yes)
 			)
 		)
-		(property "MFGPART" "RT0603BRD07100KL "
-			(at 60.96 55.88 90)
+		(property "Sim.Pins" ""
+			(at 63.5 57.15 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Yageo "
+			(at 63.5 57.15 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "RT0603BRD07100KL "
+			(at 63.5 57.15 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "YAG1235CT-ND"
+			(at 63.5 57.15 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4930,7 +5470,7 @@
 		(instances
 			(project "camus_LED_board"
 				(path "/f0e643c9-59f2-468f-ab9c-0c6c52ab7407"
-					(reference "Rpg1")
+					(reference "Ren1")
 					(unit 1)
 				)
 			)
@@ -5059,6 +5599,51 @@
 				(hide yes)
 			)
 		)
+		(property "Sim.Device" ""
+			(at 119.38 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" ""
+			(at 119.38 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "JST Sales America Inc."
+			(at 119.38 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "S2B-PH-SM4-TB"
+			(at 119.38 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "455-S2B-PH-SM4-TBCT-ND"
+			(at 119.38 116.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "94241f98-4eeb-4a97-9f5b-61246e8a380e")
 		)
@@ -5128,7 +5713,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufactuer" "Vishay Dale"
+		(property "Sim.Device" ""
 			(at 115.57 66.04 90)
 			(effects
 				(font
@@ -5137,7 +5722,34 @@
 				(hide yes)
 			)
 		)
-		(property "Part No." "CRCW0402100KFKED"
+		(property "Sim.Pins" ""
+			(at 115.57 66.04 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Vishay Dale"
+			(at 115.57 66.04 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "CRCW0402100KFKED "
+			(at 115.57 66.04 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "541-100KLCT-ND"
 			(at 115.57 66.04 90)
 			(effects
 				(font
@@ -5280,7 +5892,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "TDK "
+		(property "Sim.Device" ""
 			(at 50.8 55.88 90)
 			(effects
 				(font
@@ -5289,7 +5901,34 @@
 				(hide yes)
 			)
 		)
-		(property "MRGPART" "C1608X7S1A475K080AC "
+		(property "Sim.Pins" ""
+			(at 50.8 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "TDK "
+			(at 50.8 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Part No" "C1608X7S1A475K080AC "
+			(at 50.8 55.88 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Digikey Part No" "445-14258-1-ND"
 			(at 50.8 55.88 90)
 			(effects
 				(font
