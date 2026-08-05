@@ -1,7 +1,7 @@
 {
   "board": {
     "active_layer": 0,
-    "active_layer_preset": "All Copper Layers",
+    "active_layer_preset": "",
     "auto_track_width": true,
     "hidden_netclasses": [],
     "hidden_nets": [],
@@ -50,7 +50,7 @@
       "conflict_shadows",
       "shapes"
     ],
-    "visible_layers": "00000000_00000000_55555555_57555555",
+    "visible_layers": "00000000_00000000_0000000a_a20022a7",
     "zone_display_mode": 0
   },
   "git": {
@@ -90,14 +90,14 @@
     "col_widths": [
       162,
       147,
-      91,
-      67,
-      91,
-      91,
-      91,
+      92,
+      68,
+      92,
+      92,
+      92,
       71,
-      91,
-      91
+      92,
+      92
     ],
     "custom_group_rules": [],
     "expanded_rows": [],
