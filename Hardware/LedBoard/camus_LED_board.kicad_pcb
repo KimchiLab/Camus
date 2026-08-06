@@ -8250,7 +8250,7 @@
 		(layer "Edge.Cuts")
 		(uuid "fedcf30b-c4ba-411d-9162-b6c8e781bbdb")
 	)
-	(gr_text "Camus LED Board\nv1.6-Side A"
+	(gr_text "Camus LED Board\nv1.7-Side A"
 		(at 201.25 67.25 55)
 		(layer "F.SilkS")
 		(uuid "8fa9fd20-2068-413f-9f20-97b0d5f22f84")
@@ -8262,7 +8262,7 @@
 			(justify bottom)
 		)
 	)
-	(gr_text "Camus LED Board\nv1.6-Side B"
+	(gr_text "Camus LED Board\nv1.7-Side B"
 		(at 222.9125 88.81875 0)
 		(layer "F.SilkS")
 		(uuid "e317b9c9-f9d3-4957-9618-21b7a7dbc83b")
@@ -8274,7 +8274,7 @@
 			(justify bottom)
 		)
 	)
-	(gr_text "Camus LED Board\nv1.6-Side C"
+	(gr_text "Camus LED Board\nv1.7-Side B"
 		(at 194.7 88.85 0)
 		(layer "F.SilkS")
 		(uuid "f764ce3b-5b28-4d5d-8778-00336d234576")
@@ -8311,7 +8311,7 @@
 		)
 	)
 	(gr_text "+"
-		(at 222.75 71.5 90)
+		(at 221 82.5 270)
 		(layer "B.SilkS")
 		(uuid "3c79262a-8c04-4bdc-9ab0-975585e86de2")
 		(effects
@@ -8324,7 +8324,7 @@
 		)
 	)
 	(gr_text "-"
-		(at 212.25 87.75 90)
+		(at 210.4125 102.31875 270)
 		(layer "B.SilkS")
 		(uuid "469854c3-a8b3-45a4-9f68-cfc282f53f59")
 		(effects
@@ -8337,7 +8337,7 @@
 		)
 	)
 	(gr_text "-"
-		(at 205.3875 102.18125 270)
+		(at 207.15 87.5 90)
 		(layer "B.SilkS")
 		(uuid "78e58421-8a0a-46c1-a68d-6e2abe3433be")
 		(effects
@@ -8350,7 +8350,7 @@
 		)
 	)
 	(gr_text "+"
-		(at 207.15 87.5 90)
+		(at 205.3875 102.18125 270)
 		(layer "B.SilkS")
 		(uuid "7f43a64f-5bed-4212-9cd8-5af3bfedaa51")
 		(effects
@@ -8363,7 +8363,7 @@
 		)
 	)
 	(gr_text "-"
-		(at 197 71.564214 90)
+		(at 195.25 82.564214 270)
 		(layer "B.SilkS")
 		(uuid "90621323-da6a-4c45-bc47-2b1d4956fae1")
 		(effects
@@ -8376,7 +8376,7 @@
 		)
 	)
 	(gr_text "+"
-		(at 204.25 60.25 180)
+		(at 214 62.25 0)
 		(layer "B.SilkS")
 		(uuid "ae3e12d9-4c56-4018-b1e7-2a81589494ff")
 		(effects
@@ -8389,7 +8389,7 @@
 		)
 	)
 	(gr_text "-"
-		(at 214 62.25 0)
+		(at 204.25 60.25 180)
 		(layer "B.SilkS")
 		(uuid "b6f9fe6f-948b-4b7b-b385-8125fcd4771d")
 		(effects
@@ -8402,7 +8402,7 @@
 		)
 	)
 	(gr_text "+"
-		(at 210.4125 102.31875 270)
+		(at 212.25 87.75 90)
 		(layer "B.SilkS")
 		(uuid "c8266877-a751-4b83-8bbe-a6c17ac21503")
 		(effects
@@ -8427,7 +8427,7 @@
 		)
 	)
 	(gr_text "-"
-		(at 221 82.5 270)
+		(at 222.75 71.5 90)
 		(layer "B.SilkS")
 		(uuid "d93eb19f-5343-408a-b28f-e109c3d35634")
 		(effects
@@ -8440,7 +8440,7 @@
 		)
 	)
 	(gr_text "+"
-		(at 195.25 82.564214 270)
+		(at 197 71.564214 90)
 		(layer "B.SilkS")
 		(uuid "e902e005-9148-4b23-b6d3-4369015b365c")
 		(effects
@@ -10637,6 +10637,26 @@
 				(xy 200.766842 91.955)
 			)
 		)
+	)
+	(group ""
+		(uuid "42f6aeee-7234-4a96-b435-9f0be02f1a37")
+		(members "ae3e12d9-4c56-4018-b1e7-2a81589494ff" "b6f9fe6f-948b-4b7b-b385-8125fcd4771d")
+	)
+	(group ""
+		(uuid "a9ee6c4e-24c1-47b8-a3cb-60096e8c4bfa")
+		(members "90621323-da6a-4c45-bc47-2b1d4956fae1" "e902e005-9148-4b23-b6d3-4369015b365c")
+	)
+	(group ""
+		(uuid "b794f6c0-c4ce-4b1b-84b0-fb83136f1931")
+		(members "469854c3-a8b3-45a4-9f68-cfc282f53f59" "c8266877-a751-4b83-8bbe-a6c17ac21503")
+	)
+	(group ""
+		(uuid "be972839-4f5c-4354-9ec1-cdbd8e21c6cf")
+		(members "3c79262a-8c04-4bdc-9ab0-975585e86de2" "d93eb19f-5343-408a-b28f-e109c3d35634")
+	)
+	(group ""
+		(uuid "e1b0c0f1-8b7f-4de4-a495-8061a7b1a9c4")
+		(members "78e58421-8a0a-46c1-a68d-6e2abe3433be" "7f43a64f-5bed-4212-9cd8-5af3bfedaa51")
 	)
 	(embedded_fonts yes)
 )
